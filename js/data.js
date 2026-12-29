@@ -214,9 +214,9 @@ K Potassium 19 4 1 0.82 #d9b3ff 1|Ca Calcium 20 4 2 1.00 #c9f27a 1|Sc Scandium 2
 
   /* How much help you get. Levels start at their own tier; you can change it on the start card. */
   const TIERS = [
-    { name: 'Guided', what: 'Hints, pick answers', counts: 1, light: 1, gauge: 1, live: 1, mag: [3, 5], hints: 1, hintCost: 0, tol: 5, slug: 1.7, tries: 3 },
-    { name: 'Standard', what: 'Type your numbers', counts: 0, light: 1, gauge: 1, live: 1, mag: [2, 3], hints: 1, hintCost: 1, tol: 4, slug: 1, tries: 3 },
-    { name: 'Exam', what: 'No help, one try', counts: 0, light: 0, gauge: 0, live: 0, mag: [0, 0], hints: 0, hintCost: 0, tol: 3, slug: 0.85, tries: 1 }
+    { name: 'Guided', what: 'Hints, pick answers, no clock', counts: 1, light: 1, gauge: 1, live: 1, mag: [3, 5], hints: 1, hintCost: 0, tol: 5, slug: 0, tries: 3 },
+    { name: 'Standard', what: 'Type your numbers, race the slug', counts: 0, light: 1, gauge: 1, live: 1, mag: [2, 3], hints: 1, hintCost: 1, tol: 4, slug: 1.2, tries: 3 },
+    { name: 'Exam', what: 'No help, one try, faster slug', counts: 0, light: 0, gauge: 0, live: 0, mag: [0, 0], hints: 0, hintCost: 0, tol: 3, slug: 0.8, tries: 1 }
   ];
 
   /* The whole book, in Atoms First order. a3 marks chapters that match the CHEM 3A catalog topics. */

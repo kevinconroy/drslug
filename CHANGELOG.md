@@ -11,7 +11,10 @@ Players see a short version of this under **Settings**. Update `js/version.js` a
 - The periodic table follows the color code of the common laminated study sheet, with names, masses and solid, liquid and gas marks. Early levels stop at argon, later ones at xenon. The gap in the middle explains the elements in the problem.
 - Each box can show the number that helps: valence electrons, ion charge, electronegativity or subshell. Settings can fix the rows, the number and the colors.
 - Laid out for a computer: the whole table along the bottom, questions beside the board, and keyboard shortcuts. Phones keep the stacked layout.
-- A blackboard and whiteboard look.
+- The opening page is a whiteboard, and the game is played on a blackboard.
+- The next problem's pill flies to the middle of the board and pops open. On a computer the pills wait at the far right, so the question sits next to the board.
+- Dr. Slug races you for a speed bonus on Standard and Exam, with a time worked out from each problem's steps. On Guided he stands still.
+- The periodic table steps aside for problems it can't help with, like significant figures.
 - Background music with its own switch. The first tap is no longer silent.
 - A new Dr. Slug.
 

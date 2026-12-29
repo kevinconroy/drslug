@@ -157,7 +157,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (o.mode === 'rush') { G.bag = []; G.queue = [draw(), draw(), draw()]; G.every = G.pool.some(k => k.includes(':')) ? 62 : 26 + 9 * o.skills.length; G.drop = 0; }
     else { G.queue = o.keys.slice(); G.of = o.keys.length; }
     if (r) { KEEP.forEach(k => { if (r[k] !== undefined && k !== 'name') G[k] = r[k]; }); G.queue = r.left.slice(); }
-    $('map').hidden = true; $('play').hidden = false; $('where').textContent = o.name; G.rows = rows(); $('play').dataset.rows = G.rows; hud(); size(); next();
+    BOARD.show('black'); $('map').hidden = true; $('play').hidden = false; $('where').textContent = o.name; G.rows = rows(); $('play').dataset.rows = G.rows; hud(); size(); next();
   }
   const draw = () => { if (!G.bag.length) { const p = shuffle(G.pool); G.bag = G.solved < 4 ? p.sort((a, b) => item(b).d - item(a).d) : p; } return G.bag.pop(); };
   const hud = () => { $('score').textContent = G.score.toLocaleString(); const m = mult(); $('chain').hidden = m <= 1; $('chain').textContent = '×' + m.toFixed(1); };
@@ -201,14 +201,21 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (!G.queue.length) { if (G.mode !== 'rush') return finish(); G.queue.push(draw()); G.drop = 0; }
     load(G.queue.shift());
   }
+  // Seconds a careful player needs for one step. Dr. Slug takes the total, stretched or squeezed by the difficulty (slug in TIERS; 0 means no race).
+  function stepTime(p, m) {
+    const f = m.forms[0], words = t => String(t || '').replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
+    if (p.k === 'count' && !p.quiz) return 10 + 5 * Object.keys(m.count).length; if (p.k === 'build') return 14 + 6 * f.atoms.length + (has('lone') ? 10 : 0); if (p.k === 'charge' && !p.quiz) return 8 + 4 * f.atoms.length;
+    if (p.t === 'explain') return 75; if (typed(p)) return 60; if (p.quiz) return (p.multi ? 18 : 10) + (words(p.ask) + words(p.sub) + (p.opts || []).reduce((s, o) => s + words(o), 0)) / 2.5; return p.t ? 25 : 15;
+  }
+  const racing = () => !!(S.slug && G.tier.slug && G.mode !== 'rush'), speed = () => Math.round(50 * Math.max(0, 1 - G.clock / G.capT));
   function load(key) {
-    const it = item(key), z = G.card = it.card ? it.make() : null; let m = it;
+    const it = item(key), z = G.card = it.card ? it.make() : null, from = pillAt(key); let m = it;
     if (z) { const f = { atoms: z.atoms.map(a => ({ el: a.el, lp: a.tlp, rad: a.rad })), bonds: z.bonds.map(b => ({ a: b.a, b: b.b, o: b.o })) }; m = { key, name: z.name, html: z.html, text: it.text, fact: z.fact, q: 0, res: 1, centers: [], count: it.count, opt: {}, forms: [f], total: C.placed(f), d: it.d }; G.form = f; }
     G.key = key; G.m = m; G.won = false; G.orb = null; G.glued = false; G.co = null; G.phs = z ? z.phases.filter(p => p.t !== 'explain' || G.mode !== 'rush') : phases(m); G.pi = -1; G.firstMiss = false; G.pts = 0; G.real = z ? [] : C.angles(m).map(q => q.real);
     B = { atoms: [], bonds: [] }; hist = []; G.tell = ''; D = null; arcs = null; A = null; M3 = null; ring = null; busy = false; say('');
     $('formula').innerHTML = m.html; $('formula').className = z ? 'small' : ''; $('cname').innerHTML = m.name; $('zone').classList.remove('done');
-    G.arm = null; G.capT = (z ? 30 : 12 + 5 * m.forms[0].atoms.length + (has('lone') ? 6 : 0)) * G.tier.slug * (G.lv ? 1.1 - .3 * G.lv.n / LEVELS.length : 1); G.clock = 0;
-    place(onTable(G.phs[0])); park(); SLUG.mood(''); tube(); if (z) lay(); else scale(); advance();
+    G.arm = null; G.capT = Math.max(20, G.phs.reduce((s, p) => s + stepTime(p, m), 0) * G.tier.slug); G.clock = 0;
+    place(onTable(G.phs[0])); park(); SLUG.mood(''); tube(); if (z) lay(); else scale(); advance(); fly(key, from);
     if (G.solved === 0 && G.tierN === 0 && G.mode === 'level' && !z) say(G.phs[0].k === 'count' && G.lv.id !== 'lone' ? 'First, add up the valence electrons.' : G.lv.id === 'first' ? 'Drag up a glowing element. Bring the next one close to join them.' : G.lv.id === 'lone' ? 'First, add up the valence electrons. The column numbers below tell you how many each atom has.' : G.lv.id === 'multi' ? 'Tap a bond to make it double, then triple.' : G.lv.teach);
   }
   function advance() {
@@ -235,10 +242,9 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     const st = S.stats[p.k] = S.stats[p.k] || [0, 0], by = G.by[p.k] = G.by[p.k] || [0, 0]; st[1]++; by[1]++; if (f >= .85) { st[0]++; by[0]++; }
     if (f >= .85) { G.chain++; $('chain').classList.remove('pop'); void $('chain').offsetWidth; $('chain').classList.add('pop'); }
     else { G.chain = 0; if (p.t !== 'smash') { (S.tricky[G.key] = S.tricky[G.key] || []).includes(p.k) || S.tricky[G.key].push(p.k); } G.firstMiss = true; G.missed.includes(G.key) || G.missed.push(G.key); }
-    let pts = Math.round(p.base * f * mult()), bonus = 0;
-    if ((p.k === 'build' || G.card && !G.pi) && f > 0 && S.slug && G.mode !== 'rush') bonus = Math.round(50 * Math.max(0, 1 - G.clock / G.capT));
-    G.got += p.base * f; G.max += p.base; G.score += pts + bonus; G.pts += pts + bonus; hud(); save();
-    if (word) pops.push({ x, y: y - 24, t: 0, s: word, big: 1 }); if (pts) pops.push({ x, y: y + 14, t: -.12, s: '+' + pts }); if (bonus > 4) pops.push({ x, y: y + 44, t: -.3, s: `+${bonus} beat the slug`, sm: 1 });
+    const pts = Math.round(p.base * f * mult());
+    G.got += p.base * f; G.max += p.base; G.score += pts; G.pts += pts; hud(); save();
+    if (word) pops.push({ x, y: y - 24, t: 0, s: word, big: 1 }); if (pts) pops.push({ x, y: y + 14, t: -.12, s: '+' + pts });
   }
   const PRAISE2 = ['Nailed it!', 'Locked in!', 'Yes!', 'Spot on!'];
   const PRAISE = ['Perfect octet!', 'Locked in!', 'Nailed it!', 'Stable!', 'Bonded!'];
@@ -253,7 +259,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   function undo() { if (!hist.length || !['build', 'flip'].includes(how(G.phs[G.pi] || {})) || busy) return; const h = JSON.parse(hist.pop()), old = B.atoms;
     B.atoms = h.a.map(a => { const o = old.find(x => x.id === a.id); return o ? Object.assign(o, a) : mk(a.el, a.tx, a.ty, a); }); B.bonds = h.b.map(b => ({ ...b, pl: 1 })); SFX.play('unpair'); say(''); table(); }
   const mk = (el, x, y, o) => ({ id: nid++, el, x, y, tx: x, ty: y, vx: 0, vy: 0, lp: 0, rad: 0, fc: 0, s: .3, sv: 0, ph: Math.random() * 7, sh: 0, al: 1, ...o });
-  const tubeW = () => DESK.matches ? 126 / K : 74; // room kept clear for the waiting pills
+  const tubeW = () => DESK.matches ? ($('panel').hidden ? 84 : 14) / K : 74; // room kept clear on the right: the pills on a phone, the undo buttons on a computer
   const zoneC = () => { const b = bankH(), tw = tubeW(); if (DESK.matches && $('panel').hidden) { const side = Math.min(Z.w * .24, 400 / K); return { x: Z.x + (Z.w - tw) / 2, y: Z.y + 14 + (Z.h - 14 - b) / 2, w: Z.w - tw - 2 * side, h: Z.h - 18 - b }; } const top = DESK.matches ? 120 / K : 88; return { x: Z.x + (Z.w - tw) / 2 + 4, y: Z.y + top + (Z.h - top - b) / 2 - 4, w: Z.w - tw, h: Z.h - top - b }; };
   function scale() { if (!G || !G.m) return; if (G.card) return L; const P = C.flat(G.m.forms[0]), e = Math.max(...P.map(p => Math.abs(p[0])), ...P.map(p => Math.abs(p[1]))) * 2, c = zoneC();
     const old = L; L = clamp(Math.min(c.w, c.h * 1.15) / (e + 1.3), 36, 96); return old; }
@@ -277,9 +283,9 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   // Where things sit. Phone: the question takes the table's place. Computer: the question gets its own sign beside the board, and the table stays put.
   const put = (box, ...els) => els.forEach(e => { if (e.parentNode !== box) box.append(e); });
   function place(onT) {
-    const d = DESK.matches, p = G.phs && G.phs[Math.max(0, G.pi)], cnt = onT && !!p && p.k === 'count', free = d && onT && !cnt, was = $('play').className, btn = ['undo', 'clear', 'hint', 'lock'].map($);
-    $('play').className = d && !free ? 'asks' : ''; $('panel').hidden = !d || free; $('ptable').hidden = !d && !onT; $('con').hidden = onT; $('padQ').hidden = !(d && cnt);
-    if (d) { put($('panel'), $('con')); if (cnt) { put($('panel'), $('pad')); } $('panel').append($('acts')); } else { put($('deck'), $('con')); if ($('pad').parentNode !== $('mid')) $('mid').insertBefore($('pad'), $('chips')); if ($('acts').parentNode !== $('ctl')) $('ctl').prepend($('acts')); }
+    const d = DESK.matches, p = G.phs && G.phs[Math.max(0, G.pi)], cnt = onT && !!p && p.k === 'count', free = d && onT && !cnt, bare = d && !onT && !TABLE.useful(G.key), was = $('play').className, btn = ['undo', 'clear', 'hint', 'lock'].map($);
+    $('play').className = (d && !free ? 'asks' : '') + (bare ? ' bare' : ''); $('panel').hidden = !d || free; $('ptable').hidden = d ? bare : !onT; $('con').hidden = onT; $('padQ').hidden = !(d && cnt);
+    put(d ? $('play') : $('zone'), $('tube')); if (d) { put($('panel'), $('con')); if (cnt) { put($('panel'), $('pad')); } $('panel').append($('acts')); } else { put($('deck'), $('con')); if ($('pad').parentNode !== $('mid')) $('mid').insertBefore($('pad'), $('chips')); if ($('acts').parentNode !== $('ctl')) $('ctl').prepend($('acts')); }
     if (free) { put($('tools'), btn[0], btn[1], btn[2]); put($('side'), btn[3]); } else if (btn.some(b => b.parentNode !== $('acts'))) $('acts').append(...btn);
     if (was !== $('play').className) size(1);
   }
@@ -309,7 +315,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   /* ---------- the tube ---------- */
   const split2 = t => { if (t.length < 9) return t; const m = t.length / 2, sp = [...t].map((c, i) => c === ' ' ? i : -1).filter(i => i > 0).sort((a, b) => Math.abs(a - m) - Math.abs(b - m))[0]; return sp ? t.slice(0, sp) + '<br>' + t.slice(sp + 1) : t.length < 11 ? t : t.slice(0, Math.ceil(m)) + '-<br>' + t.slice(Math.ceil(m)); };
   function tube(entry) {
-    const zh = Z.h * K, row = DESK.matches ? 46 : 35, max = Math.max(4, Math.floor((zh - 40) / row)), q = G.queue.slice(0, G.mode === 'rush' ? 9 : Math.min(9, max)), more = G.queue.length - q.length, T = $('tube');
+    const zh = DESK.matches && $('tube').clientHeight || Z.h * K, row = DESK.matches ? 46 : 35, max = Math.max(4, Math.floor((zh - 40) / row)), q = G.queue.slice(0, G.mode === 'rush' ? 9 : Math.min(9, max)), more = G.queue.length - q.length, T = $('tube');
     G.cap = Math.min(8, max); T.classList.toggle('hot', G.mode === 'rush' && G.queue.length >= G.cap - 1);
     const old = Object.fromEntries([...T.querySelectorAll('button')].map(b => [b.dataset.u, b])); T.querySelectorAll('p').forEach(p => p.remove());
     G.uid = G.uid || new Map(); const seen = {}, keep = new Set();
@@ -318,6 +324,15 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
       const tx = item(k).text; if (k.includes(':')) { b.firstChild.innerHTML = split2(tx); b.firstChild.className = 'two wee'; } else if (tx.length > 6) { b.firstChild.innerHTML = (tx.match(/CH₃O?|NH₂CH₂|COOH|CH₂OH/g) || [tx]).join('<br>'); b.firstChild.className = 'two'; } b.style.bottom = 9 + i * row + 'px'; b.onclick = () => swap(G.queue.indexOf(k)); });
     Object.keys(old).forEach(u => { if (!keep.has(u)) old[u].remove(); });
     if (more > 0) T.insertAdjacentHTML('beforeend', `<p>+${more}</p>`);
+  }
+  const pillAt = key => { const b = [...$('tube').querySelectorAll('button')].find(x => x.dataset.u === key + '_1'), t = $('tube').getBoundingClientRect(), r = b && b.getBoundingClientRect(); return r && r.top > t.top - 4 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: t.left + t.width / 2, y: t.top }; };
+  function fly(key, from) {
+    document.querySelectorAll('.fly').forEach(e => e.remove()); if (calm() || !cv.animate) return; const it = item(key), els = Object.keys(it.count), o = $('play').getBoundingClientRect(), c = zoneC(), x0 = from.x - o.left, y0 = from.y - o.top, x1 = c.x * K, y1 = c.y * K, s = DESK.matches ? 2.3 : 1.9, me = G, ms = 760;
+    const p = document.createElement('div'); p.className = 'fly'; p.setAttribute('aria-hidden', 'true'); p.style.cssText = `--c1:${EL[els[0]].col};--c2:${EL[els[1] || els[0]].col}`; p.innerHTML = `<i></i><i></i><span>${it.text}</span>`; $('play').append(p);
+    const at = (x, y, k, r) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${k}) rotate(${r}deg)`, lift = Math.min(y0, y1) - 46;
+    p.animate([{ transform: at(x0, y0, 1, 0), easing: 'cubic-bezier(.3,0,.6,1)' }, { transform: at((x0 + x1) / 2, lift, 1.5, -14), offset: .32, easing: 'cubic-bezier(.3,.2,.5,1)' }, { transform: at(x1, y1, s, 0), offset: .58, easing: 'ease-out' }, { transform: at(x1, y1, s * 1.08, 0), offset: .68 }, { transform: at(x1, y1, s * 1.08, 0) }], { duration: ms, fill: 'both' }).onfinish = () => p.remove();
+    [...p.querySelectorAll('i')].forEach((h, i) => h.animate([{ transform: 'none', opacity: 1, offset: 0 }, { transform: 'none', opacity: 1, offset: .68, easing: 'ease-out' }, { transform: `translateX(${i ? 46 : -46}px) rotate(${i ? 24 : -24}deg)`, opacity: 0 }], { duration: ms, fill: 'both' })); p.lastChild.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: .66 }, { opacity: 0, offset: .8 }, { opacity: 0 }], { duration: ms, fill: 'both' });
+    cv.animate([{ opacity: 0 }, { opacity: 0, offset: .66 }, { opacity: 1 }], { duration: ms }); setTimeout(() => { if (G === me && G.key === key && !G.won) burst(c.x, c.y, 10); }, ms * .68);
   }
   function swap(i) { const p = G.phs[G.pi]; if (busy || i < 0 || !p || (p.k !== 'build' && G.pi) || G.tries) return say('Finish this one first.'); const k = G.queue[i]; G.queue[i] = G.key; const c = G.clock; load(k); if (G.mode !== 'rush') G.clock = Math.min(c, G.capT * .9); SFX.play('drop'); }
 
@@ -599,6 +614,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   /* solved */
   function solved() {
     if (A) goHome();
+    if (racing() && speed() && G.phs.every(p => p.f)) { const n = speed(), z = zoneC(); G.score += n; G.pts += n; hud(); pops.push({ x: z.x, y: z.y + z.h * .3, t: -.5, s: `+${n} beat the slug`, sm: 1 }); }
     const m = G.m, f = G.form, c0 = m.centers[0]; G.solved++; steps(); if (!G.firstMiss) delete S.tricky[G.key]; if (!G.card && has('lone') && G.phs.every(p => p.k !== 'build' || p.f >= .85)) S.built[G.key] = 1; if (S.run) { S.run = { ...S.run, ...Object.fromEntries(KEEP.map(k => [k, G[k]])), left: G.queue.slice() }; } save();
     G.won = true; busy = true; const src = G.card ? G.card.m3 : C.model(m, f); M3 = src ? { ...src, rx: -.35, ry: .5, t: 0 } : null; ring = null; G.orb = null; const z = zoneC(); burst(z.x, z.y, 40); SFX.play('solve'); SLUG.mood('hop'); say('');
     $('acts').classList.add('off'); place(false); info();
@@ -629,7 +645,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     G = null; $('done').showModal(); if (lost) SFX.play('over'); else [0, 1, 2].slice(0, n).forEach(i => setTimeout(() => SFX.play('star', i), 200 + i * 350));
   }
   $('done').addEventListener('cancel', e => { e.preventDefault(); $('done').close(); home(); });
-  function home() { G = null; B = { atoms: [], bonds: [] }; D = null; A = null; M3 = null; fx = []; pops = []; $('play').hidden = true; $('map').hidden = false; paintMap(); }
+  function home() { G = null; B = { atoms: [], bonds: [] }; D = null; A = null; M3 = null; fx = []; pops = []; $('play').hidden = true; $('map').hidden = false; BOARD.show('white'); paintMap(); }
   $('quit').onclick = home; $('undo').onclick = undo;
   $('clear').onclick = () => { if (busy || !B.atoms.length) return; push(); B = { atoms: [], bonds: [] }; SFX.play('snap'); say(''); table(); };
   $('hint').onclick = () => {
@@ -673,7 +689,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   function quickAdd(el) { // tap or keyboard: place it for you
     if (busy) return; if (!G.m.count[el]) return notHere(el); if (left(el) < 1) return say(`That’s all the ${EL[el].name.toLowerCase()} in ${G.m.text}.`); push(); const c = zoneC(), f = G.m.forms[0];
     const cap = a => Math.max(...f.atoms.map((x, i) => x.el === a.el ? C.nb(f, i).length : 0)) - nbs(a.id).length, o = B.atoms.filter(a => cap(a) > 0 && canTake(a)).sort((p, q) => cap(q) - cap(p) || p.id - q.id)[0];
-    if (!o || m2()) { let best = [c.x, c.y], bd = -1; if (B.atoms.length) for (let i = 0; i < 5; i++) for (let j = 0; j < 6; j++) { const x = Z.x + L * .6 + i / 4 * (Z.w - tubeW() - 6 - L * 1.2), y = Z.y + (DESK.matches ? L * .6 : 96) + j / 5 * (DESK.matches ? Z.h - bankH() - L * 1.2 : Z.h - 110 - L * .5), d = Math.min(L * 1.9, ...B.atoms.map(q => Math.hypot(q.tx - x, q.ty - y))) - Math.hypot(x - c.x, y - c.y) * .15 - (DESK.matches && (x < 330 / K && y < 130 / K || x > Z.w - tubeW() - 90 / K && y < 220 / K) ? 999 : 0); if (d > bd) { bd = d; best = [x, y]; } }
+    if (!o || m2()) { let best = [c.x, c.y], bd = -1; if (B.atoms.length) for (let i = 0; i < 5; i++) for (let j = 0; j < 6; j++) { const x = Z.x + L * .6 + i / 4 * (Z.w - tubeW() - 6 - L * 1.2), y = Z.y + (DESK.matches ? L * .6 : 96) + j / 5 * (DESK.matches ? Z.h - bankH() - L * 1.2 : Z.h - 110 - L * .5), d = Math.min(L * 1.9, ...B.atoms.map(q => Math.hypot(q.tx - x, q.ty - y))) - Math.hypot(x - c.x, y - c.y) * .15 - (DESK.matches && x < 330 / K && y < 130 / K ? 999 : 0); if (d > bd) { bd = d; best = [x, y]; } }
       B.atoms.push(mk(el, ...best)); SFX.play('drop'); if (B.atoms.length === 2) say('Now drag it next to the atom it joins.'); return table(); }
     const used = nbs(o.id).map(n => Math.atan2(by(n.id).ty - o.ty, by(n.id).tx - o.tx)); let best = 0, bs = -1; for (let k = 0; k < 24; k++) { const t = k * 15 * RAD, s = Math.min(Math.PI, ...used.map(u => Math.abs(norm(u - t)))) + .3 * Math.min(2, ...B.atoms.filter(q => q !== o).map(q => Math.hypot(q.tx - o.tx - L * Math.cos(t), q.ty - o.ty - L * Math.sin(t)) / L)); if (s > bs + .001) { bs = s; best = t; } }
     const a = mk(el, o.tx + L * 1.4 * Math.cos(best), o.ty + L * 1.4 * Math.sin(best)); B.atoms.push(a); join({ m: a, o }); say(''); table();
@@ -759,11 +775,12 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     let z = clamp(Math.min((b.clientWidth - 44) / 350, q.parentNode.clientHeight / 250), .9, 2); q.style.zoom = z; while (z > .72 && q.scrollHeight > q.clientHeight + 1) { z *= .95; q.style.zoom = z; }
   }
   new MutationObserver(fitCon).observe($('con'), { childList: true, subtree: true, characterData: true, attributeFilter: ['class', 'hidden'] });
+  let rightW = 74;
   function size(glide) {
-    const was = K, oT = tubeW(), r = $('play').getBoundingClientRect(), z = $('zone').getBoundingClientRect(); if (!r.width) return; const o = { ...Z }; PR = Math.min(2.5, devicePixelRatio || 1); K = DESK.matches ? clamp(Math.min(z.width / 540, z.height / 330), 1, 2.4) : 1; W = r.width / K; H = r.height / K; cv.width = r.width * PR; cv.height = r.height * PR; Z = { x: (z.left - r.left) / K, y: (z.top - r.top) / K, w: z.width / K, h: z.height / K };
+    const was = K, oT = rightW, r = $('play').getBoundingClientRect(), z = $('zone').getBoundingClientRect(); if (!r.width) return; const o = { ...Z }; PR = Math.min(2.5, devicePixelRatio || 1); K = DESK.matches ? clamp(Math.min(z.width / 540, z.height / 330), 1, 2.4) : 1; W = r.width / K; H = r.height / K; cv.width = r.width * PR; cv.height = r.height * PR; Z = { x: (z.left - r.left) / K, y: (z.top - r.top) / K, w: z.width / K, h: z.height / K };
     fitCon();
     if (glide) B.atoms.forEach(a => { a.x *= was / K; a.y *= was / K; });
-    const oL = scale() || L; if (G && G.card) { if (!G.won || !M3) fit(!glide); } else if (o.w && B.atoms.length) { const k = L / oL, cx = o.x + (o.w - oT) / 2, cy = o.y + o.h / 2, nx = Z.x + (Z.w - tubeW()) / 2, ny = Z.y + Z.h / 2; B.atoms.forEach(a => { ['tx', 'hx'].forEach(q => { if (a[q] !== undefined) a[q] = nx + (a[q] - cx) * k; }); ['ty', 'hy'].forEach(q => { if (a[q] !== undefined) a[q] = ny + (a[q] - cy) * k; }); if (!glide) { a.x = a.tx; a.y = a.ty; } }); if (A) layA(); }
+    const oL = scale() || L; if (G && G.card) { if (!G.won || !M3) fit(!glide); } else if (o.w && B.atoms.length) { const k = L / oL, cx = o.x + (o.w - oT) / 2, cy = o.y + o.h / 2, nx = Z.x + (Z.w - (rightW = tubeW())) / 2, ny = Z.y + Z.h / 2; B.atoms.forEach(a => { ['tx', 'hx'].forEach(q => { if (a[q] !== undefined) a[q] = nx + (a[q] - cx) * k; }); ['ty', 'hy'].forEach(q => { if (a[q] !== undefined) a[q] = ny + (a[q] - cy) * k; }); if (!glide) { a.x = a.tx; a.y = a.ty; } }); if (A) layA(); }
     if (G) { tube(); PT.fit(); }
   }
   DESK.addEventListener('change', () => { if (!$('map').hidden) paintMap(); relay(); });
@@ -805,9 +822,13 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (sayT > 0 && (sayT -= dt) <= 0) say('');
     /* clocks */
     const p = G.phs[G.pi], open = document.querySelector('dialog[open]');
-    if (!open && G.mode === 'rush') { G.drop += dt; const ev = G.every * Math.max(.4, Math.pow(.96, G.solved)), k = Math.min(1, G.drop / ev); SLUG.crawl(k); if (k >= 1) { G.drop = 0; G.queue.push(draw()); tube(); SFX.play('drop'); if (G.queue.length > G.cap) return finish(true); } }
-    else if (!open && S.slug && p && (p.k === 'build' || !G.pi) && !busy) { G.clock += dt; const k = Math.min(1, G.clock / G.capT); if (k >= 1 && !G.nap) { G.nap = 1; SLUG.mood('nap'); } if (k < 1) G.nap = 0; SLUG.crawl(k); }
-    if (!S.slug && G.mode !== 'rush') SLUG.crawl(0);
+    if (G.mode === 'rush') { // he brings the next pill
+      if (!open) G.drop += dt; const k = Math.min(1, G.drop / (G.every * Math.max(.4, Math.pow(.96, G.solved)))); SLUG.crawl(k, { go: !open, flag: 'Next pill' });
+      if (k >= 1) { G.drop = 0; G.queue.push(draw()); tube(); SFX.play('drop'); if (G.queue.length > G.cap) return finish(true); } }
+    else if (!racing()) SLUG.rest();
+    else { // he races you for the speed bonus. The clock stops while you read an explanation.
+      const on = !open && !!p && !busy && !G.won; if (on) G.clock += dt; const n = speed(), late = G.clock >= G.capT;
+      if (late && !G.nap) { const z = zoneC(); SLUG.mood('nap'); SFX.play('slug'); pops.push({ x: z.x, y: Z.y + Z.h - 34, t: 0, s: 'Dr. Slug got there first', sm: 1 }); } G.nap = late; SLUG.crawl(Math.min(1, G.clock / G.capT), { go: on && !late, flag: late ? 'No bonus' : DESK.matches ? `+${n} speed bonus` : `+${n}` }); }
     /* physics */
     B.atoms.forEach(a => { const n = 3, h = dt / n, held = D && D.ids && D.ids.has(a.id); for (let i = 0; i < n; i++) { const k = held ? 620 : 210, c = held ? 34 : still ? 29 : 12.5; a.vx += ((a.tx - a.x) * k - a.vx * c) * h; a.vy += ((a.ty - a.y) * k - a.vy * c) * h; a.x += a.vx * h; a.y += a.vy * h; a.sv += ((1 - a.s) * 260 - a.sv * (still ? 32 : 13)) * h; a.s += a.sv * h; } a.sh = Math.max(0, a.sh - dt * 1.8); if (a.bad > 0) a.bad -= dt; a.al += ((a.hide ? 0 : 1) - a.al) * Math.min(1, dt * 9); });
     B.bonds.forEach(b => b.pl = Math.max(0, (b.pl || 0) - dt * 1.5));

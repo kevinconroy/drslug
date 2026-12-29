@@ -2,7 +2,8 @@
    To change the character, edit HERO and RUNNER. Nothing else in the game draws the slug.
      SLUG.mount({ hero, track })   puts the big one in an SVG group and the small one in a box
      SLUG.mood('hop' | 'sad' | 'nap' | '')
-     SLUG.crawl(0 to 1)            how far along the small one has crawled */
+     SLUG.crawl(0 to 1, { go, flag })   how far along he is, whether he's moving, and what's written at the finish line
+     SLUG.rest()                   stand still at the start: nobody is being timed */
 (function (root) {
   const GRADIENTS = `<radialGradient id="ds1" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffdcb8"/><stop offset=".5" stop-color="#ffb27a"/><stop offset="1" stop-color="#e07f45"/></radialGradient><linearGradient id="ds2" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d5e2dc"/></linearGradient><linearGradient id="ds3" x1="0" x2="1"><stop offset="0" stop-color="#ffdcb8"/><stop offset=".5" stop-color="#ffb27a"/><stop offset="1" stop-color="#e07f45"/></linearGradient>`;
 
@@ -17,8 +18,8 @@
     <path d="M162 76c-3-16-8-24-13-32M238 76c3-16 8-24 13-32" stroke="#e07f45" stroke-width="18" stroke-linecap="round" fill="none"/><path d="M161 76c-3-16-8-24-13-32M237 76c3-16 8-24 13-32" stroke="#ffb27a" stroke-width="14" stroke-linecap="round" fill="none"/>
     <path fill="url(#ds1)" d="M116 136c0-42 36-70 84-70s84 28 84 70c0 41-36 65-84 65s-84-24-84-65z"/><path fill="#fff" opacity=".4" d="M137 112c8-18 24-28 44-31 6-1 7 6 1 8-16 4-27 12-34 26-3 6-13 4-11-3z"/><g fill="#e07f45" opacity=".6"><circle cx="243" cy="92" r="5"/><circle cx="256" cy="104" r="4"/><circle cx="262" cy="119" r="3"/></g>
     <ellipse cx="143" cy="157" rx="14" ry="9" fill="#ff7f66" opacity=".55"/><ellipse cx="257" cy="157" rx="14" ry="9" fill="#ff7f66" opacity=".55"/><path d="M174 150c5 25 47 25 52 0-16 6-36 6-52 0z" fill="#8a2f1c"/><path d="M186 165c8-6 20-6 28 0-7 6-21 6-28 0z" fill="#ff8b7b"/><path d="M187 153c8 2 18 2 26 0v6h-26z" fill="#fff"/><path d="M200 153v6" stroke="#e8d9cf" stroke-width="2"/><path d="M169 147c1 3 3 4 6 4M231 147c-1 3-3 4-6 4" stroke="#8a2f1c" stroke-width="4" stroke-linecap="round" fill="none"/>
-    <circle cx="146" cy="38" r="26" fill="#fffdf6"/><path d="M120 38a26 26 0 0 0 52 0 27.3 20.8 0 0 1 -52 0z" fill="#c9d3cc" opacity=".55"/><circle cx="143.92" cy="40.6" r="16.12" fill="#2f7a5f"/><circle cx="143.92" cy="40.6" r="10.4" fill="#1b1f1d"/><circle cx="148.33" cy="35.4" r="4.42" fill="#fff"/><circle cx="139.5" cy="45.80" r="2.08" fill="#fff" opacity=".8"/><circle cx="254" cy="38" r="26" fill="#fffdf6"/><path d="M228 38a26 26 0 0 0 52 0 27.3 20.8 0 0 1 -52 0z" fill="#c9d3cc" opacity=".55"/><circle cx="248.8" cy="40.6" r="16.12" fill="#2f7a5f"/><circle cx="248.8" cy="40.6" r="10.4" fill="#1b1f1d"/><circle cx="253.22" cy="35.4" r="4.42" fill="#fff"/><circle cx="244.38" cy="45.80" r="2.08" fill="#fff" opacity=".8"/>
-    <path fill="#ffb27a" d="M66 212c-10-2-14-14-8-22 5-8 17-9 24-3l14 12-12 20z"/><g transform="translate(62 170) rotate(-6) scale(0.98)"><path d="M-9-44h18v18L30 18c4 8-1 16-10 16h-40c-9 0-14-8-10-16L-9-26z" fill="#e9fbf6" fill-opacity=".38"/><path d="M-19-2h38l11 20c4 8-1 14-9 14h-42c-8 0-13-6-9-14z" fill="#53dd6c"/><path d="M-19-2c8-5 14 4 21 1s10-3 17-1l4 7h-46z" fill="#fff" opacity=".28"/><path d="M-9-44v18L-30 18c-4 8 1 16 10 16h40c9 0 14-8 10-16L9-26v-18" fill="none" stroke="#f2fffb" stroke-width="4" stroke-linejoin="round"/><path d="M-13-45h26" stroke="#f2fffb" stroke-width="6" stroke-linecap="round"/><path d="M-17 4l-7 13" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/><circle cx="5" cy="14" r="4" fill="#fff" opacity=".5"/><circle cx="-7" cy="21" r="2.500" fill="#fff" opacity=".5"/><circle cx="14" cy="23" r="2.500" fill="#fff" opacity=".5"/><circle cx="2" cy="-60" r="5" fill="#53dd6c"/><circle cx="-7" cy="-76" r="3.500" fill="#53dd6c" opacity=".8"/><circle cx="6" cy="-88" r="2.500" fill="#53dd6c" opacity=".6"/></g><path fill="#ffb27a" d="M44 196c5-7 26-13 35-7 6 5 3 13-5 14-8 2-15 4-21 8-8 4-15-7-9-15z"/>
+    <circle cx="146" cy="38" r="26" fill="#fffdf6" stroke="#b9cbc2" stroke-width="2.500"/><path d="M120 38a26 26 0 0 0 52 0 27.3 20.8 0 0 1 -52 0z" fill="#c9d3cc" opacity=".55"/><circle cx="143.92" cy="40.6" r="16.12" fill="#2f7a5f"/><circle cx="143.92" cy="40.6" r="10.4" fill="#1b1f1d"/><circle cx="148.33" cy="35.4" r="4.42" fill="#fff"/><circle cx="139.5" cy="45.80" r="2.08" fill="#fff" opacity=".8"/><circle cx="254" cy="38" r="26" fill="#fffdf6" stroke="#b9cbc2" stroke-width="2.500"/><path d="M228 38a26 26 0 0 0 52 0 27.3 20.8 0 0 1 -52 0z" fill="#c9d3cc" opacity=".55"/><circle cx="248.8" cy="40.6" r="16.12" fill="#2f7a5f"/><circle cx="248.8" cy="40.6" r="10.4" fill="#1b1f1d"/><circle cx="253.22" cy="35.4" r="4.42" fill="#fff"/><circle cx="244.38" cy="45.80" r="2.08" fill="#fff" opacity=".8"/>
+    <path fill="#ffb27a" d="M66 212c-10-2-14-14-8-22 5-8 17-9 24-3l14 12-12 20z"/><g transform="translate(62 170) rotate(-6) scale(0.98)"><path d="M-9-44h18v18L30 18c4 8-1 16-10 16h-40c-9 0-14-8-10-16L-9-26z" fill="#d8f0ea" fill-opacity=".6"/><path d="M-19-2h38l11 20c4 8-1 14-9 14h-42c-8 0-13-6-9-14z" fill="#53dd6c"/><path d="M-19-2c8-5 14 4 21 1s10-3 17-1l4 7h-46z" fill="#fff" opacity=".28"/><path d="M-9-44v18L-30 18c-4 8 1 16 10 16h40c9 0 14-8 10-16L9-26v-18" fill="none" stroke="#86a9a0" stroke-width="4" stroke-linejoin="round"/><path d="M-13-45h26" stroke="#86a9a0" stroke-width="6" stroke-linecap="round"/><path d="M-17 4l-7 13" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/><circle cx="5" cy="14" r="4" fill="#fff" opacity=".5"/><circle cx="-7" cy="21" r="2.500" fill="#fff" opacity=".5"/><circle cx="14" cy="23" r="2.500" fill="#fff" opacity=".5"/><circle cx="2" cy="-60" r="5" fill="#53dd6c"/><circle cx="-7" cy="-76" r="3.500" fill="#53dd6c" opacity=".8"/><circle cx="6" cy="-88" r="2.500" fill="#53dd6c" opacity=".6"/></g><path fill="#ffb27a" d="M44 196c5-7 26-13 35-7 6 5 3 13-5 14-8 2-15 4-21 8-8 4-15-7-9-15z"/>
     <path fill="url(#ds2)" stroke="#b9cbc2" stroke-width="3" stroke-linejoin="round" d="M150 210c-2 26-20 44-42 42-20-2-32-16-38-34l20-16c5 10 11 15 19 14 10-2 16-10 24-18z"/><path d="M76 232c10-2 18-8 23-16" stroke="#b9cbc2" stroke-width="3.500" stroke-linecap="round" fill="none"/>
     <path fill="#ffb27a" d="M264 268c-9-3-14-13-9-20 5-8 17-7 26-1l8 13c-5 8-15 11-25 8z"/><path d="M262 254c5-1 9 0 13 3" stroke="#e07f45" stroke-width="3" stroke-linecap="round" fill="none"/><path fill="#eef4f0" stroke="#b9cbc2" stroke-width="3" stroke-linejoin="round" d="M250 208c26-2 56 10 66 28 5 10 1 19-8 25l-18 12-15-23 12-9c-10-6-22-8-32-8z"/><path d="M279 246c5 4 9 10 11 17" stroke="#b9cbc2" stroke-width="3.500" stroke-linecap="round" fill="none"/></g></g>`;
 
@@ -28,22 +29,29 @@
     <g class="stalks"><path class="stalk" fill="none" stroke="#ffb27a" stroke-width="6" stroke-linecap="round" d="M90 22c-1-4-3-7-5-10"/><path class="stalk" fill="none" stroke="#ffb27a" stroke-width="6" stroke-linecap="round" d="M106 21c1-4 3-7 5-10"/><g><circle cx="84" cy="8" r="8.500" fill="#fffdf6"/><circle cx="86" cy="8.500" r="5" fill="#2f7a5f"/><circle cx="86.500" cy="8.500" r="3" fill="#16211d"/><circle cx="88" cy="6.500" r="1.500" fill="#fff"/><circle cx="112" cy="8" r="8.500" fill="#fffdf6"/><circle cx="114" cy="8.500" r="5" fill="#2f7a5f"/><circle cx="114.500" cy="8.500" r="3" fill="#16211d"/><circle cx="116" cy="6.500" r="1.500" fill="#fff"/></g></g></g>`;
 
   const CSS = `.stalk{transform-origin:50% 100%;transform-box:fill-box}
-.slugB{animation:crawl 1.6s ease-in-out infinite;transform-origin:100% 100%;transform-box:fill-box}
+.slugB{animation:crawl 1.6s ease-in-out infinite;animation-play-state:paused;transform-origin:100% 100%;transform-box:fill-box}
 @keyframes crawl{50%{transform:scaleX(1.05) scaleY(.96)}}
 .track{position:relative;height:30px;max-width:1000px;width:100%;margin:0 auto -5px;z-index:4;pointer-events:none}
 .track .slime{position:absolute;left:0;bottom:4px;height:4px;border-radius:3px;background:#c9ecd6;opacity:.65;width:0}
+.track.go .slugB{animation-play-state:running}
+.track .flag{position:absolute;right:10px;bottom:6px;font:900 13px/1.5 Nunito,sans-serif;padding:0 8px;border-radius:8px;background:#171d1b;color:#ffd02e;white-space:nowrap;font-variant-numeric:tabular-nums}.track .flag:empty{display:none}.track .flag.out{color:#c4cdc9}
+@media(min-width:1000px){.track .flag{right:22px;bottom:9px;font-size:16px}}
 @media(max-height:620px){.track{height:24px}}
 .track svg{position:absolute;bottom:1px;width:var(--slugw,62px);height:calc(var(--slugw,62px)*.55);left:0;overflow:visible}
 .track svg.hop{animation:hop .55s}@keyframes hop{30%{transform:translateY(-20px) rotate(-10deg)}60%{transform:translateY(0) scaleY(.8)}}
 .track svg .stalks{transition:transform .2s;transform-origin:98px 26px}.track svg.sad .stalks{transform:scale(.6,.42)}.track svg.nap .stalks{transform:rotate(38deg) scaleY(.7)}.track svg.nap .slugB{animation-duration:4s}`;
 
-  let runner, slime, track;
+  let runner, slime, track, flag, last = '', reach = 0;
   function mount({ hero, track: box }) {
     if (!root.document.getElementById('slugCss')) { const s = root.document.createElement('style'); s.id = 'slugCss'; s.textContent = CSS; root.document.head.append(s); }
     if (hero) hero.innerHTML = GRADIENTS + HERO;
-    if (box) { track = box; box.innerHTML = `<i class="slime"></i><svg viewBox="0 0 120 62" aria-hidden="true">${RUNNER}</svg>`; slime = box.firstChild; runner = box.lastChild; }
+    if (box) { track = box; box.innerHTML = `<i class="slime"></i><svg viewBox="0 0 120 62" aria-hidden="true">${RUNNER}</svg><b class="flag"></b>`; slime = box.firstChild; runner = box.children[1]; flag = box.lastChild; }
   }
   function mood(m) { if (!runner) return; runner.setAttribute('class', ''); if (m) { void runner.getBoundingClientRect(); runner.setAttribute('class', m); } } // clearing it first restarts the animation
-  function crawl(k) { if (!runner) return; const size = parseFloat(root.getComputedStyle(runner).width) || 62, w = track.clientWidth - size; runner.style.left = k * w + 'px'; slime.style.width = k * w + size * .23 + 'px'; }
-  root.SLUG = { mount, mood, crawl, is: m => !!runner && runner.classList.contains(m) };
+  function crawl(k, { go = false, flag: text = '' } = {}) {
+    if (!runner) return; const size = parseFloat(root.getComputedStyle(runner).width) || 62; if (text !== last) { last = text; flag.textContent = text; flag.classList.toggle('out', k >= 1); reach = text ? flag.offsetWidth + 22 : 0; }
+    const w = track.clientWidth - size - reach; runner.style.left = k * w + 'px'; slime.style.width = k * w + size * .23 + 'px'; track.classList.toggle('go', !!go);
+  }
+  const rest = () => crawl(0);
+  root.SLUG = { mount, mood, crawl, rest, is: m => !!runner && runner.classList.contains(m) };
 })(globalThis);

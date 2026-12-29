@@ -16,7 +16,7 @@ It follows [OpenStax Chemistry: Atoms First 2e](https://openstax.org/details/boo
 | Moles and reactions | Count by weighing, Crack the formula, Mix a solution, What kind of reaction, Grams to grams, What runs out first, Smash and build | 6, 7, 9 |
 | The final | Long questions that mix everything | |
 
-At **Guided**, number questions are multiple choice. At **Standard** and **Exam**, you type the number.
+At **Guided**, number questions are multiple choice. At **Standard** and **Exam**, you type the number. On those two, Dr. Slug also races you for a speed bonus. He never affects your stars.
 
 ## Run it
 

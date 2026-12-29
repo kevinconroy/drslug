@@ -18,7 +18,8 @@
 
      T.look('O')                          explains just one element instead, until T.look() is called
      T.fit()                              call after the window changes size
-     TABLE.get('O') · TABLE.mode(key, step) · TABLE.tip(info) · TABLE.inItem(key, item) */
+     TABLE.get('O') · TABLE.mode(key, step) · TABLE.tip(info) · TABLE.inItem(key, item)
+     TABLE.useful(key)                    is the table any help with this problem? */
 (function (root) {
   const D = (root.DATA || require('./data.js')).ELEMENTS;
   // symbol, name, atomic mass, electronegativity (0 = none listed). A mass in (parentheses) is the longest-lived isotope.
@@ -52,6 +53,8 @@
   const mode = (key, step) => { const q = /^q:([\d.]+)/.exec(key || ''); if (q) { const r = BY_SECTION.find(([re]) => re.test(q[1])); return r ? r[1] : 'mass'; } return BY_STEP[step && step.k] || 'mass'; };
   const value = (e, info) => info === 'none' ? '' : info === 'val' ? (e.v ? e.v + ' e⁻' : '') : info === 'ion' ? ION[e.s] || '' : info === 'en' ? (e.en ? e.en.toFixed(2) : '') : info === 'blk' ? (e.blk === 'd' ? e.p - 1 : e.p) + e.blk : e.m;
   const symbols = text => [...new Set(text.match(/[A-Z][a-z]?/g) || [])].filter(get);
+  // Is the table any help here? Not for sig figs, units, light, energy levels, or how gases and liquids behave.
+  function useful(key) { const q = /^q:(\d+)\.(\d+)/.exec(key); if (q) { const [c, s] = [+q[1], +q[2]]; return [2, 4, 5, 6, 7, 21].includes(c) || c === 3 && s > 3 || c === 10 && s === 1; } return key === 'kmt:race' || !/^(dig|conv|kmt|ph|jump):/.test(key); }
   // The elements a problem is about: a compound's own atoms, or whatever the card draws, balances or names. ("count" on a card mostly just colors its pill.)
   const known = new Map();
   function inItem(key, it) {
@@ -70,7 +73,7 @@
   }
   const tip = info => INFO[info].tip;
   // what the colors and marks mean
-  const FAMS = '<div class="fams">' + ['alkali', 'earth', 'trans', 'other', 'semi', 'non', 'halo', 'noble'].map(k => `<span><i style="--f:${FAMILY[k][1]}"></i>${{ other: 'Other metal', halo: 'Halogen' }[k] || FAMILY[k][0]}</span>`).join('') + ['solid', 'liquid', 'gas'].map(s => `<span><em class="st ${s}"></em>${s[0].toUpperCase() + s.slice(1)}</span>`).join('') + '</div>';
+  const FAMS = '<div class="fams">' + ['alkali', 'earth', 'trans', 'other', 'semi', 'non', 'halo', 'noble'].map(k => `<span><i style="--f:${FAMILY[k][1]}"></i>${{ other: 'Other metal', halo: 'Halogen' }[k] || FAMILY[k][0]}</span>`).join('') + ['solid', 'liquid', 'gas'].map(s => `<span class="${s}s"><em class="st ${s}"></em>${s[0].toUpperCase() + s.slice(1)}</span>`).join('') + '</div>';
 
   /* ---------- how it looks: a phone first, then a wide screen ---------- */
   const CSS = `
@@ -101,24 +104,24 @@
 .pt .hd{font-size:14px}.pt:not([data-rows="3"]) .dh{display:grid;align-self:end;height:16px;font-size:13px;z-index:1}.pt .skip{display:flex;font-size:14px;margin:0 14px}
 .pt .gap,.pt[data-rows="3"] .gap{grid-row:2/5;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) auto;align-items:center;gap:4px 18px;margin:0 14px 20px;text-align:left}.pt[data-rows="3"] .gap{margin-bottom:0}
 .pt .d{padding-top:0}.pt .d::before{content:none}
-.pt .no,.pt .ex,.pt .wt{display:block;white-space:nowrap;letter-spacing:-.2px;font:800 clamp(10px,calc(var(--ch,40px)*.235),16px)/1.05 Nunito}
+.pt .no,.pt .ex,.pt .wt,.pt.named .el .nm{display:block;white-space:nowrap;letter-spacing:-.2px;font:700 var(--sm,10px)/1.1 Nunito}
 .pt .ex{padding:0 .3em;border-radius:.4em;background:#fff;color:#16211d;font-weight:900}.pt .ex:empty{display:none}
-.pt .st{display:block;width:.62em;height:.62em;font-size:clamp(9px,calc(var(--ch,40px)*.24),15px);background:currentColor}.st.gas{border-radius:50%}.st.liquid{border-radius:0 60% 55% 60%;transform:rotate(45deg)}
-/* short boxes: symbol on the left, two numbers on the right */
-.pt .el{grid-template:1fr 1fr/minmax(0,1fr) auto;column-gap:1px;padding:1px 4px 1px 2px}.pt .el .sy{grid-area:1/1/3/2;font:900 clamp(14px,min(1.42vw,calc(var(--ch,40px)*.6)),34px)/1 Nunito}.pt .el .no{grid-area:1/2;justify-self:end;align-self:end}.pt .el .wt{grid-area:2/2;justify-self:end;align-self:start}.pt .el .st{display:none}.pt .el .ex{grid-area:2/2;justify-self:end;align-self:start}.pt .el:has(.ex:not(:empty)) .wt{display:none}
-/* tall boxes: laid out like the printed sheet */
-.pt.stack .el{grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);padding:2px 1px 3px;gap:0}.pt.stack .el .sy{grid-area:1/1;align-self:end;font-size:clamp(17px,calc(var(--ch)*.46),42px)}.pt.stack .el .nm{display:block;grid-area:2/1;font:700 clamp(8.5px,min(calc(var(--ch)*.2),.72vw),14px)/1.1 Nunito;white-space:nowrap;letter-spacing:-.1px}.pt.stack .el .wt{display:block!important;grid-area:3/1;justify-self:center}
-.pt.stack .el .no,.pt.stack .el .st,.pt.stack .el .ex{grid-area:1/1/-1/-1}.pt.stack .el .no{position:absolute;top:2px;left:4px}.pt.stack .el .st{display:block;position:absolute;top:4px;right:4px}.pt.stack .el .ex{position:absolute;top:2px;right:2px}.pt.stack .el:has(.ex:not(:empty)) .st{display:none}
-.pt.stack:is([data-info=ion],[data-info=en],[data-info=blk]) .el .ex:not(:empty){position:static;grid-area:3/1;justify-self:center;margin-bottom:-1px}.pt.stack:is([data-info=ion],[data-info=en],[data-info=blk]) .el:has(.ex:not(:empty)) .wt{display:none!important}.pt.stack:is([data-info=ion],[data-info=en],[data-info=blk]) .el .st{display:block!important}
+.pt .st{display:block;width:.6em;height:.6em;font-size:var(--sm,10px);background:currentColor}.st.gas{border-radius:50%}.st.liquid{border-radius:0 60% 55% 60%;transform:rotate(45deg)}
+/* a box, laid out like the printed sheet: a big letter, small numbers. fit() measures the box and sets --sy (letter) and --sm (numbers). */
+.pt .el{grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);padding:2px 1px 3px}.pt .el .sy{grid-area:1/1;font:900 var(--sy,22px)/.86 Nunito;letter-spacing:-.03em}.pt .el .nm{grid-area:2/1;font-size:min(var(--sm),calc((var(--cw) - 4px)/var(--n)/.56))!important}.pt .el .wt{grid-area:3/1}
+.pt .el .no,.pt .el .st,.pt .el .ex{position:absolute;grid-area:1/1/-1/-1}.pt .el .no{top:2px;left:3px}.pt .el .st{top:4px;right:4px}.pt .el .ex{top:2px;right:2px}.pt .el:has(.ex:not(:empty)) .st{display:none}
+/* no room for a corner mark: the letter moves right of the number, and any extra number takes the mass's place */
+.pt.tall .el .sy{align-self:end}.pt.snug .el .sy{padding-left:calc(var(--sm)*1.25)}.pt.snug .el .st{display:none}.pt:is(.snug,[data-info=ion],[data-info=en],[data-info=blk]) .el .ex:not(:empty){position:static;grid-area:3/1}.pt:is(.snug,[data-info=ion],[data-info=en],[data-info=blk]) .el:has(.ex:not(:empty)) .wt{display:none}
+.pt:not(.snug):is([data-info=ion],[data-info=en],[data-info=blk]) .el .st{display:block!important}
 .pt[data-info=none] .el>:not(.sy):not(.bd){display:none!important}
 .pt .el.on{outline:3px solid #16211d;outline-offset:0;transform:none;animation:wig2 1.6s ease-in-out infinite;box-shadow:0 5px 0 #0003}.pt.still .el.on,.pt .el.used{animation:none}
 .pt .bd{top:-11px;right:-9px;min-width:23px;height:23px;font-size:15px;line-height:23px;border-radius:12px}
 .pt .facts,.pt.still .facts{display:flex;gap:0 22px;justify-content:flex-start;align-items:center}.fact{grid-template-columns:auto auto;justify-items:start;gap:0 13px;text-align:left}
-.fact .tile{width:var(--tile,86px);height:var(--tile,86px);border-radius:5px;grid-template:minmax(0,1fr) auto auto/1fr;padding:4px 2px 6px}.fact .tile .sy{align-self:end;font:900 calc(var(--tile,86px)*.42)/1 Nunito}.fact .tile .nm{display:block;font:700 max(9px,calc(var(--tile,86px)*.125))/1.15 Nunito}.fact .tile .wt{font-size:max(10px,calc(var(--tile,86px)*.14))}
-.fact .tile .no,.fact .tile .ex{font-size:max(11px,calc(var(--tile,86px)*.17))}.fact .tile .no{top:5px;left:6px}.fact .tile .ex{bottom:auto;top:4px;right:4px;padding:1px 4px}.fact .tile .st{position:absolute;top:7px;right:7px;font-size:calc(var(--tile,86px)*.15)}.fact .tile:has(.ex:not(:empty)) .st{display:none}
+.fact .tile{width:var(--tile,86px);height:var(--tile,86px);border-radius:5px;grid-template:minmax(0,1fr) auto auto/1fr;padding:4px 2px 6px}.fact .tile .sy{align-self:end;font:900 calc(var(--tile,86px)*.5)/.86 Nunito;letter-spacing:-.03em}.fact .tile .nm{display:block;font:700 max(9px,calc(var(--tile,86px)*.125))/1.15 Nunito}.fact .tile .wt{font-size:max(10px,calc(var(--tile,86px)*.125))}
+.fact .tile .no,.fact .tile .ex{font-size:max(10px,calc(var(--tile,86px)*.15))}.fact .tile .no{top:5px;left:6px}.fact .tile .ex{bottom:auto;top:4px;right:4px;padding:1px 4px}.fact .tile .st{position:absolute;top:7px;right:7px;font-size:calc(var(--tile,86px)*.15)}.fact .tile:has(.ex:not(:empty)) .st{display:none}
 .small .tile{padding:0}.small .tile .sy{align-self:center;padding-top:6px}.small .tile .nm,.small .tile .wt{display:none}.small .fact .lab b{display:block;font:900 16px/1.05 Nunito}.small .lab .fam{display:none!important}
 .fact .lab{gap:3px;font-size:14px;line-height:1.2;justify-items:start}.fact .lab span{display:block;white-space:nowrap}.fact .lab i{padding:1px 6px}.tight .lab .pr{display:none}
-.fams{display:grid;grid-template-columns:repeat(4,auto);gap:5px 20px;justify-content:start;font-weight:800;font-size:14px;line-height:1.2}.fams span{display:flex;gap:7px;align-items:center;white-space:nowrap}.fams i{width:18px;height:18px;border-radius:3px;background:var(--f)}.fams .st{font-size:22px;margin:0 2px;color:#16211d}
+.fams{display:grid;grid-template-columns:repeat(4,auto);gap:5px 20px;justify-content:start;font-weight:800;font-size:14px;line-height:1.2}.fams span{display:flex;gap:7px;align-items:center;white-space:nowrap}.fams i{width:18px;height:18px;border-radius:3px;background:var(--f)}.fams .solids{grid-column:1}.fams .st{font-size:22px;margin:0 2px;color:#16211d}
 }
 @media(min-width:1000px) and (max-width:1239px) and (min-height:521px){.fams{grid-template-columns:repeat(3,auto);font-size:12.5px;gap:3px 14px}}
 @media(min-width:1200px) and (min-height:521px){.pt .hd em{display:inline}.pt .hd[data-c]{display:block;text-align:center;line-height:20px;white-space:nowrap;font-size:clamp(12px,1vw,15px)}}
@@ -132,7 +135,7 @@
   function mount(box, inside = '') {
     const doc = box.ownerDocument; if (!doc.getElementById('ptCss')) { const s = doc.createElement('style'); s.id = 'ptCss'; s.textContent = CSS; doc.head.append(s); }
     box.classList.add('pt'); box.innerHTML =
-      ALL.map(e => `<button class="el" data-el="${e.s}" data-g="${e.g}" style="grid-area:${e.p + 1}/${e.g + 1};${paint(e)}" aria-label="${e.name}, number ${e.z}, column ${e.g}, row ${e.p}">${inner(e)}</button>`).join('') +
+      ALL.map(e => `<button class="el" data-el="${e.s}" data-g="${e.g}" style="grid-area:${e.p + 1}/${e.g + 1};--n:${e.name.length};${paint(e)}" aria-label="${e.name}, number ${e.z}, column ${e.g}, row ${e.p}">${inner(e)}</button>`).join('') +
       [1, 2, ...span(13, 18)].map(c => `<span class="hd" data-c="${c}" style="grid-area:1/${c + 1}"><em>Column </em>${c}</span>`).join('') + '<span class="skip"><span>Columns 3–12 start in row 4</span></span>' +
       span(3, 12).map(c => `<span class="hd dh" style="grid-area:4/${c + 1}">${c}</span>`).join('') + span(1, 5).map(r => `<span class="hd rw" data-r="${r}" style="grid-area:${r + 1}/1">${r}</span>`).join('') +
       `<div class="gap"><div class="facts"></div>${inside}</div>`;
@@ -140,10 +143,15 @@
     let o = { rows: 5, info: 'mass', tint: true, focus: [], left: {}, columns: [], still: false, samples: [] }, one = '', seen = '';
     const wide = root.matchMedia ? root.matchMedia('(min-width:1000px) and (min-height:521px)') : { matches: true }, huge = root.matchMedia ? root.matchMedia('(min-width:1600px) and (min-height:900px)') : { matches: false };
     const card = e => `<div class="fact"><div class="tile" data-el="${e.s}" style="${paint(e)}">${inner(e, extra(e, o.info))}</div><div class="lab"><b>${e.name}</b>${facts(e, o.info).map(([c, n, w], i) => c === 'fam' ? `<span class="fam${wide.matches ? '' : ' x'}">${w}</span>` : `<span class="${c}${wide.matches || i === 2 ? '' : ' x'}">${n === '' ? '' : `<i class="${c}">${n}</i> `}${wide.matches ? w : w.split(' ')[0]}</span>`).join('')}</div></div>`;
+    // The letter gets as big as the box allows, the numbers stay small.
+    function sizeBoxes(w, h) {
+      const sm = Math.max(8, Math.min(13, h * .19, w * .165)), named = h >= 44 && w >= 44, top = h - 5 - sm * 1.1 * (named ? 2 : 1), under = Math.min((w - 4) / 1.66, (top - sm - 1) / .8), beside = Math.min((w - 6 - sm * 1.2) / 1.62, top / .86), sy = Math.max(12, Math.min(50, under > beside * .92 ? under : beside));
+      const roomy = under > beside * .92 || w >= sy * 1.62 + 2 * (sm * 1.3 + 4); Object.entries({ sy, sm, cw: w }).forEach(([k, v]) => box.style.setProperty('--' + k, v.toFixed(1) + 'px')); box.classList.toggle('named', named); box.classList.toggle('snug', !roomy); box.classList.toggle('tall', under > beside * .92);
+    }
     function fit() { // as many tiles as there's room for, after the buttons and the tip
 const big = wide.matches, W = gap.clientWidth, H = gap.clientHeight, side = big ? [...gap.children].filter(c => c.dataset.side).reduce((s, c) => s + (c.offsetWidth ? c.offsetWidth + 18 : 0), 0) : 0, text = huge.matches ? 226 : 192, free = W - side + 22, room = Math.max(1, Math.floor(free / (big ? 56 + text : 62))), shown = Math.min(room, one ? 1 : o.samples.length || 1);
       if (big && H) { const s = Math.max(46, Math.min(huge.matches ? 118 : 88, H - 30, free / shown - text)); box.style.setProperty('--tile', s + 'px'); box.classList.toggle('tight', H < 112); box.classList.toggle('small', s < 72); }
-      { const c = cells[0].offsetHeight, w_ = cells[0].offsetWidth; if (big && c) { box.style.setProperty('--ch', c + 'px'); box.classList.toggle('stack', c >= 40 && w_ >= 56); } }
+      if (big && cells[0].offsetHeight) sizeBoxes(cells[0].offsetWidth, cells[0].offsetHeight);
       const list = one ? [one] : o.samples.slice(0, room), k = list.join() + o.info + wide.matches; if (k === seen) return; seen = k; facts_.innerHTML = list.length ? list.map(s => card(get(s))).join('') : big ? FAMS : '';
     }
     function look(s) { s = get(s) ? s : ''; if (s === one) return; one = s; fit(); }
@@ -159,6 +167,6 @@ const big = wide.matches, W = gap.clientWidth, H = gap.clientHeight, side = big 
     box.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const c = e.target.closest('.el'); look(c && c.dataset.el); }); box.addEventListener('pointerleave', () => look());
     set({}); return { set, look, fit, cells, get options() { return o; } };
   }
-  root.TABLE = { ALL, INFO, FAMILY, get, mode, value, tip, inItem, mount };
+  root.TABLE = { ALL, INFO, FAMILY, get, mode, value, tip, useful, inItem, mount };
   if (typeof module !== 'undefined') module.exports = root.TABLE;
 })(globalThis);
