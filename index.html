@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Dr. Slug’s Molecules</title>
 <meta name="theme-color" content="#f8fafc">
-<meta name="claude:search" content="A general chemistry game. Players drag atoms up from a periodic table to build Lewis structures, snap bond angles, name shapes, flip resonance forms, smash bonds, paint polar parts, balance equations, find limiting reactants and tune light. Players also build atoms, fill orbitals, count valence electrons, name compounds, weigh out moles and sort reactions. Thirty-three levels follow OpenStax Chemistry: Atoms First 2e, with a build-your-own test. Set in a redwood grove, with a banana slug in a lab coat. Formerly Octet Grove; a bit like Dr. Mario or Candy Crush.">
+<meta name="claude:search" content="A general chemistry game. Players drag atoms up from a periodic table to build Lewis structures, snap bond angles, name shapes, flip resonance forms, smash bonds, paint polar parts, balance equations, find limiting reactants and tune light. Players also build atoms, fill orbitals, count valence electrons, name compounds, weigh out moles and sort reactions. In chain mode, swipe falling atoms into molecules that clear when every atom has a full shell. Thirty-three levels follow OpenStax Chemistry: Atoms First 2e, with a build-your-own test. Set in a redwood grove, with a banana slug in a lab coat. Formerly Octet Grove; a bit like Dr. Mario or Candy Crush.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Nunito:wght@600;800;900&family=Paytone+One&display=swap">
 <style>
@@ -59,7 +59,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
       <g id="slugHero" transform="translate(268 58) scale(1.400)"></g>
     </svg>
     <p class="lede">Build atoms and molecules by hand, and clear Dr. Slug’s test tube one idea at a time.</p>
-    <div class="go"><button class="big" id="goPlay">Play</button><button class="big alt" id="goNext" hidden></button><button class="big alt" id="goDue" hidden></button><button class="big alt" id="goBack" hidden></button><button class="entry" id="goLewis"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M17 20h14" stroke="#0b2136" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="20" r="9.500" fill="#f5473a" stroke="#0b2136" stroke-width="2.500"/><circle cx="36" cy="20" r="7.500" fill="#f6f7f0" stroke="#0b2136" stroke-width="2.500"/><g fill="#e0ab00"><circle cx="8.500" cy="5" r="2.400"/><circle cx="15.500" cy="5" r="2.400"/><circle cx="8.500" cy="35" r="2.400"/><circle cx="15.500" cy="35" r="2.400"/></g></svg><span><b>Lewis structures</b><small>Just build them</small></span></button><button class="entry" id="goRead"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M24 9C18 4 10 4 4 6v27c6-2 14-2 20 3 6-5 14-5 20-3V6c-6-2-14-2-20 3z" fill="#f7f3e3" stroke="#e9b44c" stroke-width="2.500" stroke-linejoin="round"/><path d="M24 9v27M10 13c4-.8 7-.3 10 1.200M10 20c4-.8 7-.3 10 1.200M28 14.200c3-1.500 6-2 10-1.200M28 21.200c3-1.500 6-2 10-1.200" stroke="#0b2136" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span><b>I just read…</b><small>Quiz a section or chapter</small></span></button><button class="big alt" id="goTest">Build a test</button></div>
+    <div class="go"><button class="big" id="goPlay">Play</button><button class="big alt" id="goNext" hidden></button><button class="big alt" id="goDue" hidden></button><button class="big alt" id="goBack" hidden></button><button class="entry" id="goLewis"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M17 20h14" stroke="#0b2136" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="20" r="9.500" fill="#f5473a" stroke="#0b2136" stroke-width="2.500"/><circle cx="36" cy="20" r="7.500" fill="#f6f7f0" stroke="#0b2136" stroke-width="2.500"/><g fill="#e0ab00"><circle cx="8.500" cy="5" r="2.400"/><circle cx="15.500" cy="5" r="2.400"/><circle cx="8.500" cy="35" r="2.400"/><circle cx="15.500" cy="35" r="2.400"/></g></svg><span><b>Lewis structures</b><small>Just build them</small></span></button><button class="entry" id="goChain"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M10 28 24 12 38 28" fill="none" stroke="#0b2136" stroke-width="4" stroke-linejoin="round"/><circle cx="10" cy="28" r="7.500" fill="#f6f7f0" stroke="#0b2136" stroke-width="2.500"/><circle cx="24" cy="12" r="9" fill="#fdc700" stroke="#0b2136" stroke-width="2.500"/><circle cx="38" cy="28" r="7.500" fill="#006aad" stroke="#0b2136" stroke-width="2.500"/></svg><span><b>Chain mode</b><small>Swipe atoms into molecules</small></span></button><button class="entry" id="goRead"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M24 9C18 4 10 4 4 6v27c6-2 14-2 20 3 6-5 14-5 20-3V6c-6-2-14-2-20 3z" fill="#f7f3e3" stroke="#e9b44c" stroke-width="2.500" stroke-linejoin="round"/><path d="M24 9v27M10 13c4-.8 7-.3 10 1.200M10 20c4-.8 7-.3 10 1.200M28 14.200c3-1.500 6-2 10-1.200M28 21.200c3-1.500 6-2 10-1.200" stroke="#0b2136" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span><b>I just read…</b><small>Quiz a section or chapter</small></span></button><button class="big alt" id="goTest">Build a test</button></div>
   </header>
 
   <style>
@@ -158,6 +158,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding-bottom:16px}.strip span{border-radius:7px;background:#fff;color:var(--ink);display:grid;justify-items:center;font:400 18px/1.05 "Paytone One",Nunito;padding:3px 0 5px}.strip small{font:900 11px Nunito}.strip .me{background:var(--slug)}
 @media(max-width:999px),(max-height:520px){#play.roomy #deck{height:clamp(250px,43vh,360px)}.roomy #con{gap:6px}.roomy #con h3.q{font-size:17px}.tut li:not(.now){display:none}.tut:not(:has(.now)) li{display:block}.tut{font-size:14.5px;line-height:1.3}.tut li{padding:6px 9px 6px 34px}.tut li::before{left:7px;top:6px}.tut p{margin-left:-24px}}
 @media(max-width:999px) and (max-height:690px){#play.roomy #deck{height:clamp(236px,39.5vh,300px)}}
+/* chain mode: more board, less deck */
+.hooks{display:flex;flex-wrap:wrap;gap:5px 7px;align-items:center;justify-content:center;font-weight:800;font-size:14px}.hooks span{flex:1 1 100%;font-size:13.5px;opacity:.9}.hooks b{display:flex;align-items:center;gap:6px;background:#00223f99;border-radius:9px;padding:3px 9px 3px 4px;font:400 17px/1 "Paytone One",Nunito}.hooks i{font-style:normal;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--c);color:var(--k);font-size:13px}
+.chainy #steps{display:none}.chainy #cname{line-height:1.2}
+@media(max-width:999px),(max-height:520px){.chainy .goalQ{display:none}#play.chainy .deck{height:clamp(128px,20vh,168px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:9px 10px}.chainy #deck .acts{display:grid;align-content:center;gap:7px;width:auto;min-height:0;margin:0;padding:0}.chainy #clear{display:none}.chainy #con{gap:6px}.chainy #con p{font-size:15px}.chainy #con:has(#note:not(:empty)) .hooks{display:none}}
+@media(max-width:480px){.hooks{gap:4px}.hooks b{padding:2px 6px 2px 3px;gap:4px;font-size:15px}.hooks i{width:21px;height:21px;font-size:12px}}
+.lst small{font-weight:700;opacity:.8;font-size:13px}.album .more{background:none;opacity:.75}
 .nudge{animation:nudge .7s ease-in-out 4}@keyframes nudge{50%{transform:scale(1.14);box-shadow:0 0 0 5px var(--slug)}}
 .eqn .kp{box-shadow:inset 0 0 0 3px #ff6b57}.eqn .kn{box-shadow:inset 0 0 0 3px #c5d2dc}.eqn .ke{box-shadow:inset 0 0 0 3px var(--slug)}#bank small{display:block;font-size:11.5px;font-weight:800;opacity:.85}
 .tiles{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}.tiles button{background:var(--fog);color:var(--ink);font-weight:900;font-size:16px;min-height:44px;padding:4px 13px;border-radius:12px;box-shadow:0 4px 0 #0005}.tiles .on{background:var(--slug)}
@@ -173,6 +179,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--slug);backg
 @media(hover:hover){.opts button:not(.x):not(.y):not(.on):hover,.keys button:hover,#pad button:hover,.eqn button:hover,.tiles button:not(.on):hover,.secb:not(.all):hover{background:#fff}#zone{cursor:default}}
 /* A computer screen: the whole periodic table runs along the bottom, and questions sit on a sign beside the board. */
 @media(min-width:1000px) and (min-height:521px){
+.chainy .card{display:none}.chainy #con .goalQ{font-size:24px}.hooks{font-size:15px}
 #play{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) auto auto;--slugw:84px}
 .hud{grid-area:1/1/2/4;padding:8px 20px 4px;gap:12px}.hud .t{font-size:19px}#score{font-size:28px}#chain{font-size:17px;padding:2px 11px}
 #zone{grid-area:2/1}.ctl{display:contents}
@@ -256,7 +263,7 @@ dialog::backdrop{background:#10151399}dialog[open]{animation:up .28s cubic-bezie
     <label><span>Extra number in each box <small>On a computer. Never on Exam.</small></span><select id="tbInfo"><option value="">Automatic</option><option value="mass">None</option><option value="val">Valence electrons</option><option value="ion">Usual ion charge</option><option value="en">Electronegativity</option><option value="blk">Subshell</option><option value="none">Symbols only</option></select></label>
     <div class="pick"><label><input type="checkbox" id="tbTint"><span>Color the families</span></label></div>
     <p>You’ll always see the atoms a level needs.</p></div></details>
-  <details class="grp keyhelp"><summary>Keyboard shortcuts</summary><ul><li><b>1 to 9</b> pick an answer</li><li><b>Enter</b> locks it in, then goes on</li><li><b>Letters</b> add atoms while you build: C, O, or C then L for Cl</li><li><b>2, 4, 6</b> say how many electrons are in a bond</li><li><b>Backspace</b> undoes a step</li><li><b>?</b> gives a hint</li></ul></details>
+  <details class="grp keyhelp"><summary>Keyboard shortcuts</summary><ul><li><b>1 to 9</b> pick an answer</li><li><b>Enter</b> locks it in, then goes on</li><li><b>Letters</b> add atoms while you build: C, O, or C then L for Cl</li><li><b>2, 4, 6</b> say how many electrons are in a bond</li><li><b>Arrows and Enter</b> pick atoms in chain mode</li><li><b>Backspace</b> undoes a step</li><li><b>?</b> gives a hint</li></ul></details>
   <details class="grp" id="about"><summary>What’s new</summary><div id="aboutIn"></div></details>
   <button class="big alt" id="wipe">Erase my stars and record</button></div></dialog>
 <dialog id="done" aria-labelledby="dnT"><div class="in" id="doneIn"></div></dialog>
@@ -279,6 +286,7 @@ dialog::backdrop{background:#10151399}dialog[open]{animation:up .28s cubic-bezie
 <script src="js/ptable.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/tutor.js"></script>
+<script src="js/chain.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

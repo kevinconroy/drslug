@@ -2,6 +2,15 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.2, December 29, 2026
+
+- **Chain mode** (`js/chain.js`), from the opening page. Atoms sit in staggered columns. Swipe from one to a neighbor to share a pair of electrons, and swipe the same two again to share another. A molecule clears only when every atom is full, then the rest fall and new atoms drop in. Go over and it snaps, says which atom had too many, and drops an extra pill in the tube.
+- The tube sets the goals, in ten ideas: two atoms, oxygen, nitrogen, carbon, double bonds, triple bonds, molecules by name only, electrons in all, shapes, and one row down. A round covers the seven you know least and ends on any molecule with 7 atoms or more. The board can always build the goal, and there's no timer.
+- Guided shows single electrons in gold and lone pairs in pale blue, with a count on each atom you've joined. Exam shows none of that.
+- Every molecule you make goes in a collection of 87. Names and formulas are checked in `tests/chain.test.js`.
+- Chain mode follows the octet rule with no formal charges, so ions, CO, O₃ and the rule breakers stay in the levels.
+- In the atom builder, a hint that arrived late could show up on the next problem. It no longer does.
+
 ## 2.1, December 29, 2026
 
 - **UC Santa Cruz blue and gold.** The blackboard stays, now in a campus blue frame with a gold tray. The opening page looks out past the redwoods to Monterey Bay, and the stars you earn land in the night sky over the same bay (`js/campus.js`). Colors are the university's own: blue `#003c6c` and gold `#fdc700`.

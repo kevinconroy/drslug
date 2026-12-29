@@ -47,7 +47,7 @@
     size: { what: 'atomic mass', tip: 'Bigger going down and left. Tighter grip going up and right.' },
     none: { what: '', tip: 'Point at a box to see more.' },
   };
-  const BY_STEP = { count: 'val', build: 'val', lone: 'val', charge: 'val', flip: 'val', shape: 'val', hybrid: 'val', angle: 'val', line: 'val', orbit: 'val', ion: 'ion', name: 'ion', pull: 'en', polar: 'en', force: 'en', hbond: 'en', paint: 'en', config: 'blk', mo: 'blk', trend: 'size' };
+  const BY_STEP = { link: 'val', count: 'val', build: 'val', lone: 'val', charge: 'val', flip: 'val', shape: 'val', hybrid: 'val', angle: 'val', line: 'val', orbit: 'val', ion: 'ion', name: 'ion', pull: 'en', polar: 'en', force: 'en', hbond: 'en', paint: 'en', config: 'blk', mo: 'blk', trend: 'size' };
   const BY_SECTION = [[/^3\.4/, 'blk'], [/^3\.5/, 'size'], [/^3\.7|^4\.[13]|^2\.5/, 'ion'], [/^4\.2|^10\.1|^11\./, 'en'], [/^4\.|^5\.[123]/, 'val'], [/^5\.4/, 'blk']];
   // which number helps with this step
   const mode = (key, step) => { const q = /^q:([\d.]+)/.exec(key || ''); if (q) { const r = BY_SECTION.find(([re]) => re.test(q[1])); return r ? r[1] : 'mass'; } return BY_STEP[step && step.k] || 'mass'; };

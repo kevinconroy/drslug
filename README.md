@@ -20,6 +20,10 @@ It follows [OpenStax Chemistry: Atoms First 2e](https://openstax.org/details/boo
 
 Each round is a test tube of problems. Get one right and it pops. Miss one and another on the same idea drops in a little later. The tube is clear when every idea is.
 
+## Chain mode
+
+Atoms fall into staggered columns. Each swipe between neighbors shares one pair of electrons, and swiping the same two again makes a double bond. When every atom is full, the molecule clears and more atoms drop in. The tube says what to build: formulas first, then names, electron counts and shapes.
+
 ## Run it
 
 There's nothing to build. Open `index.html`, or serve the folder:
@@ -66,6 +70,7 @@ The first run takes a few minutes and ends by printing the address. Run it again
 
     node tests/chem.test.js        # every Lewis structure, shape and angle
     node tests/cards.test.js       # every question has its right answer on offer
+    node tests/chain.test.js       # chain mode: names, goals, and that every board has an answer
     python3 tests/atoms.check.py   # recomputes every number with separate constants
     node tests/table.test.js       # the periodic table, and which elements it points out
     python3 tests/more.check.py    # the same for reactions, energy, light and big molecules
@@ -81,6 +86,7 @@ The first run takes a few minutes and ends by printing the address. Run it again
 | `js/catalog.js` | More molecules, atoms, names, reactions and short questions, sorted by idea |
 | `js/coach.js` | The ideas in each level, what comes next, and when ideas come back |
 | `js/tutor.js` | The arrows and tags in Guided |
+| `js/chain.js` | Chain mode: the board, its goals and the molecules it can name |
 | `js/scenes.js` | The hands-on steps: orbitals, scales, beakers |
 | `js/book.js` | The questions behind **I just read…**, by chapter and section |
 | `js/slug.js` | Dr. Slug: how he looks, moves and feels |

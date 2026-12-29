@@ -47,7 +47,7 @@
   };
   const DAY = 864e5, GAP = 2, SIZE = 4, slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-'), rnd = n => Math.floor(Math.random() * n);
   const ALL = {}, BYKEY = {}, OF = {}; // idea by id, ideas by problem, ideas by level
-  Object.entries(IDEAS).forEach(([lv, o]) => { OF[lv] = Object.entries(o).map(([name, ks]) => { const I = ALL[`${lv}/${slug(name)}`] = { id: `${lv}/${slug(name)}`, lv, name, core: ks.split(' '), keys: [...new Set([...ks.split(' '), ...((root.IDEA_MORE || {})[`${lv}/${slug(name)}`] || [])])] }; I.keys.forEach(k => (BYKEY[k] = BYKEY[k] || []).push(I)); return I; }); });
+  const add = (lv, o) => { OF[lv] = Object.entries(o).map(([name, ks]) => { const I = ALL[`${lv}/${slug(name)}`] = { id: `${lv}/${slug(name)}`, lv, name, core: ks.split(' '), keys: [...new Set([...ks.split(' '), ...((root.IDEA_MORE || {})[`${lv}/${slug(name)}`] || [])])] }; I.keys.forEach(k => (BYKEY[k] = BYKEY[k] || []).push(I)); return I; }); }; Object.entries(IDEAS).forEach(([lv, o]) => add(lv, o)); // chain.js adds its own
 
   /* Which idea does this problem teach? The same molecule can teach different things in different levels, so say which level. */
   function idea(key, lv) {
@@ -67,7 +67,7 @@
   /* The pills for one round of a level: every idea once, more on the shakiest ones, easy to hard, ending on the level's last problem. */
   function plan(level, know, diff, now = Date.now()) {
     const L = of(level.id), out = [], used = [level.boss], due = i => (know[i.id] || { due: 0 }).due - now, need = L.slice().sort((a, b) => rung(know, a.id) - rung(know, b.id) || due(a) - due(b)), add = i => { const k = example(i, know, diff, used); if (!k) return false; used.push(k); out.push([k, i.id]); return true; };
-    need.forEach(add); for (let r = 0; out.length < SIZE && r < 6; r++) need.forEach(i => { if (out.length < SIZE) add(i); });
+    if (level.most) need.length = Math.min(need.length, level.most); need.forEach(add); for (let r = 0; out.length < SIZE && r < 6; r++) need.forEach(i => { if (out.length < SIZE) add(i); });
     return [...mix(out.sort((a, b) => diff(a[0]) - diff(b[0]))).map(x => x[0]), level.boss];
   }
 
@@ -92,5 +92,5 @@
   const review = (know, diff, n = 6, now) => { const used = []; return due(know, now).slice(0, n).map(id => { const k = example(ALL[id], know, diff, used); if (k) used.push(k); return k; }).filter(Boolean); };
 
   if (root.READ) root.READ.SECTIONS.forEach(s => { const k = s.keys.find(x => x.startsWith('q:')); if (k) idea(k); });
-  root.COACH = { IDEAS, ALL, of, idea, rung, example, plan, mark, extra, tune, due, review };
+  root.COACH = { IDEAS, ALL, add, of, idea, rung, example, plan, mark, extra, tune, due, review };
 })(globalThis);

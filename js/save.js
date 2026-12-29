@@ -1,7 +1,7 @@
 /* Saving. Progress always lives in this browser, so the game works offline.
    If js/config.js names a cloud address (see aws/), it's also backed up there under a short code. */
 (function (root) {
-  const KEY = 'octet-grove-1', API = root.SLUG_CLOUD || '', NEW = () => ({ stars: {}, best: {}, rush: 0, sound: true, music: true, slug: true, calm: false, stats: {}, tricky: {}, test: null, pick: {}, built: {}, lewis: null, table: { rows: 0, info: '', tint: true }, know: {}, seen: {}, run: null, at: 0, wiped: 0 });
+  const KEY = 'octet-grove-1', API = root.SLUG_CLOUD || '', NEW = () => ({ stars: {}, best: {}, rush: 0, sound: true, music: true, slug: true, calm: false, stats: {}, tricky: {}, test: null, pick: {}, built: {}, lewis: null, table: { rows: 0, info: '', tint: true }, know: {}, seen: {}, found: {}, run: null, at: 0, wiped: 0 });
   const obj = x => x && typeof x === 'object' && !Array.isArray(x), read = k => { try { const v = JSON.parse(root.localStorage.getItem(k)); return obj(v) ? v : null; } catch (e) { return null; } };
   let S = null, ok = true, timer = 0, say = null, repaint = null, dirty = false, busy = null;
 
@@ -15,6 +15,7 @@
     ['sound', 'music', 'slug', 'calm'].forEach(k => { if (typeof d[k] === 'boolean') o[k] = d[k]; });
     if (obj(d.pick)) Object.entries(d.pick).forEach(([k, v]) => { if (obj(v) && Array.isArray(v.skills) && [0, 1, 2, 3].includes(v.tier)) o.pick[k] = { skills: v.skills.filter(x => typeof x === 'string'), tier: v.tier }; });
     if (obj(d.seen)) Object.keys(d.seen).forEach(k => { if (d.seen[k]) o.seen[k] = 1; });
+    if (obj(d.found)) Object.keys(d.found).forEach(k => { if (d.found[k]) o.found[k] = 1; });
     if (obj(d.know)) Object.entries(d.know).forEach(([k, v]) => { if (obj(v)) o.know[k] = { r: Math.min(3, Math.floor(num(v.r))), n: num(v.n), m: num(v.m), k: typeof v.k === 'string' ? v.k : '', gap: num(v.gap), due: num(v.due) }; });
     if (obj(d.table)) o.table = { rows: [3, 4, 5].includes(d.table.rows) ? d.table.rows : 0, info: ['mass', 'val', 'ion', 'en', 'blk', 'none'].includes(d.table.info) ? d.table.info : '', tint: d.table.tint !== false };
     if (obj(d.built)) Object.keys(d.built).forEach(k => { if (d.built[k]) o.built[k] = 1; }); if (obj(d.lewis) && typeof d.lewis.kind === 'string' && [0, 1, 2, 3].includes(d.lewis.tier) && [0, 1, 2].includes(d.lewis.n)) o.lewis = { kind: d.lewis.kind, tier: d.lewis.tier, n: d.lewis.n, count: !!d.lewis.count, charge: !!d.lewis.charge };
@@ -25,7 +26,7 @@
     a = clean(a); b = clean(b); if (b.wiped > a.at) return b; if (a.wiped > b.at) return a; const [n, o] = a.at >= b.at ? [a, b] : [b, a], r = { ...o, ...n };
     r.stars = { ...o.stars }; Object.entries(n.stars).forEach(([k, v]) => { r.stars[k] = v.map((x, i) => Math.max(x, (o.stars[k] || [])[i] || 0)); });
     r.best = { ...o.best }; Object.entries(n.best).forEach(([k, v]) => { r.best[k] = Math.max(v, o.best[k] || 0); }); r.rush = Math.max(a.rush, b.rush);
-    r.stats = { ...o.stats }; Object.entries(n.stats).forEach(([k, v]) => { r.stats[k] = o.stats[k] && o.stats[k][1] > v[1] ? o.stats[k] : v; }); r.pick = { ...o.pick, ...n.pick }; r.seen = { ...o.seen, ...n.seen }; r.know = { ...o.know }; Object.entries(n.know).forEach(([k, v]) => { r.know[k] = o.know[k] && o.know[k].n > v.n ? o.know[k] : v; }); r.built = { ...o.built, ...n.built }; r.wiped = Math.max(a.wiped, b.wiped); return r;
+    r.stats = { ...o.stats }; Object.entries(n.stats).forEach(([k, v]) => { r.stats[k] = o.stats[k] && o.stats[k][1] > v[1] ? o.stats[k] : v; }); r.pick = { ...o.pick, ...n.pick }; r.seen = { ...o.seen, ...n.seen }; r.found = { ...o.found, ...n.found }; r.know = { ...o.know }; Object.entries(n.know).forEach(([k, v]) => { r.know[k] = o.know[k] && o.know[k].n > v.n ? o.know[k] : v; }); r.built = { ...o.built, ...n.built }; r.wiped = Math.max(a.wiped, b.wiped); return r;
   }
   const put = () => { try { const t = JSON.stringify(S); root.localStorage.setItem(KEY, t); root.localStorage.setItem(KEY + '-copy', t); ok = true; } catch (e) { ok = false; } };
   function load() { // a second copy covers the rare case where the first one is damaged
