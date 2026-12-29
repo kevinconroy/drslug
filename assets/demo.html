@@ -8,7 +8,7 @@
   body { font-family: Verdana, Geneva, sans-serif; margin: 0; background: #eef7fa; color: #17323f; }
   main { max-width: 960px; margin: 0 auto; padding: 28px 20px 48px; }
   h1 { margin: 0 0 4px; } p { color: #3d6577; }
-  #stage { position: relative; height: 380px; background: linear-gradient(#ffffff, #e3f2f8);
+  #stage { position: relative; height: 420px; background: linear-gradient(#ffffff, #e3f2f8);
            border: 3px solid #cfe3ec; border-radius: 20px; overflow: hidden; }
   #stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 26px;
                   border-top: 3px dashed #b9d9e6; }
@@ -31,7 +31,6 @@
     <button id="right">Glide right →</button>
     <button id="patrol">Patrol</button>
     <button id="wave">Wave</button>
-    <button id="mood">Mood: happy</button>
   </div>
   <p>Library: <code>import { createDrSlug } from "./dr-slug.js"</code> —
      see <code>README.md</code> in this folder.</p>
@@ -39,7 +38,7 @@
 <script type="module">
   import { createDrSlug, DR_SLUG_PROPS } from "./dr-slug.js";
   const slug = createDrSlug(document.querySelector("#stage"),
-    { size: 300, prop: "flask", patrol: true, speed: 46, followPointer: true });
+    { size: 220, prop: "flask", patrol: true, speed: 46 });
   const props = document.querySelector("#props");
   for (const name of Object.keys(DR_SLUG_PROPS)) {
     const b = document.createElement("button");
@@ -51,13 +50,6 @@
   document.querySelector("#right").onclick = () => slug.glideTo(0.98);
   document.querySelector("#patrol").onclick = () => slug.patrol(true);
   document.querySelector("#wave").onclick = () => slug.wave();
-  const moods = ["happy", "thinking", "surprised", "sleepy"];
-  let mi = 0;
-  document.querySelector("#mood").onclick = (e) => {
-    mi = (mi + 1) % moods.length;
-    slug.setMood(moods[mi]);
-    e.target.textContent = "Mood: " + moods[mi];
-  };
 </script>
 </body>
 </html>

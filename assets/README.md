@@ -4,46 +4,54 @@ Dr. Slug is a yellow banana slug lab technician — round glasses, droopy
 eyestalks, white lab coat, test tube rack in his lower hand, and a prop held
 up high in the other. Default facing is right, on no background.
 
+The SVG artwork is a vector trace of the PNG reference frames, verified by
+rendering the SVG and comparing it against the PNG side by side (light and
+dark backgrounds, full figure and detail crops). At rest, the JS library
+renders that traced SVG untransformed, so its static pose matches the PNG.
+
 | File | What it is |
 | --- | --- |
-| `dr-slug.js` | Animation library. Rigged SVG + slug locomotion, no dependencies. |
-| `dr-slug.svg` | Standalone rigged SVG (gentle idle animation built in). |
-| `character-sheet.svg` / `.png` | Model sheet: hero pose, props, expressions, palette, movement notes. |
-| `demo.html` | Interactive demo of the library. Open it in a browser. |
+| `dr-slug.svg` | Static hero pose: flask + test tube rack. |
+| `dr-slug-test-tube.svg` | Static pose holding a green test tube. |
+| `dr-slug-molecule.svg` | Static pose holding a molecule model. |
+| `dr-slug-textbook.svg` | Static pose holding an open chemistry textbook. |
+| `dr-slug.js` | Animation library: renders the traced poses, animates slug locomotion. |
+| `character-sheet.svg` / `.png` | Model sheet: hero pose, prop poses, details, palette, movement notes. |
+| `demo.html` | Interactive demo of the library. Serve over http and open it. |
 | `reference/` | Raster reference frames: transparent PNG per prop, animated GIF + WebP. |
 
 ## Using the animation library
 
 ```html
-<div id="stage" style="position:relative;height:380px"></div>
+<div id="stage" style="position:relative;height:420px"></div>
 <script type="module">
   import { createDrSlug } from "./assets/dr-slug.js";
 
   const slug = createDrSlug(document.querySelector("#stage"), {
-    size: 300,        // px wide
-    prop: "flask",    // flask | test-tube | beaker | molecule | textbook | pointer | banana | none
+    size: 260,        // px wide in the flask pose; height follows
+    prop: "flask",    // flask | test-tube | molecule | textbook
     patrol: true,     // glide back and forth across the stage
     speed: 46,        // average px/sec — he surges and rests like a slug
-    followPointer: true,
+    // assetBase: "./assets/",  // where the dr-slug*.svg poses live;
+    // defaults to the folder this module was loaded from
   });
 
-  slug.hold("molecule");   // swap the prop in his raised hand
+  await slug.ready;        // initial pose loaded and rendered
+  slug.hold("molecule");   // swap the traced pose
   slug.glideTo(0.8);       // fraction of stage width (or px if > 1)
   slug.move(-1);           // head left;  slug.stop() to halt
   slug.patrol(true);       // resume patrolling
-  slug.wave();
-  slug.blink();
-  slug.setMood("thinking"); // happy | thinking | surprised | sleepy
+  slug.wave();             // happy bounce-tilt
   slug.destroy();
 </script>
 ```
 
-He moves the way a real slug does: pedal waves ripple tail → head along his
-foot, his body stretches forward, surges, contracts, and rests a beat before
-the next stride. Eyestalks lag and spring against the acceleration, the coat
-and rack counter-bob, liquid sloshes against the surge, and a slime trail
-fades behind him. At idle he breathes, blinks, and looks around.
+The poses are fetched as SVG files, so serve the page over http (opening
+`demo.html` as a `file://` page may block the fetch).
 
+He moves the way a real slug does: pedal-wave surges — stretch forward,
+surge, contract, rest — with whole-body lean and bob, a soft shadow, and a
+fading slime trail. Turning around mirrors the artwork, name tag included.
 `prefers-reduced-motion` is honored: no automatic movement.
 
 ## Palette
