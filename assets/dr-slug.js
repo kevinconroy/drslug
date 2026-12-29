@@ -126,6 +126,35 @@ const PROP_MOTION = {
                  waveRaise: -7, waveBend: 12, waveOsc: 5 },
 };
 
+
+/* ------------------------------------------------------------------
+   Skeleton (game-engine style, cf. Spine/DragonBones):
+   a bone tree with local rotations, forward kinematics, art bound
+   to bones, clips blended by weight, and secondary motion simulated
+   on top (spring chains for the tail — the body is animated, the
+   tail is simulated, like hair/cape/tail bones in Unity/Unreal).
+
+     root (foot) ─ hip ─ spine ─ chest ─ neck ─ head
+                    │       ├─ shoulder.R ─ elbow.R ─ wrist.R (prop)
+                    │       └─ shoulder.L ─ elbow.L ─ wrist.L (rack)
+                    └─ tail.1 ─ tail.2 ─ ... ─ tail.6 (spring chain)
+
+   Bind pose = the PNG artwork. Clips (idle / crawl / wave / blink)
+   only ever add local rotation deltas, so at rest the rendering is
+   the artwork untransformed. Body bands are linear-blend-skinned
+   between spine/hip/tail bones (weighted offsets, weights sum to 1);
+   arms and head are rigid bone attachments; the tail is a tapered
+   ribbon skinned to the tail chain.
+   ------------------------------------------------------------------ */
+const TAIL = {
+  /* Joint targets in flask-pose units. Rest: tucked under the body,
+     matching the artwork stub. Extended: long tail out to the left,
+     tip curling up (UCSC banana slug reference). */
+  rest:     [[430,1160],[330,1255],[240,1330],[165,1385],[120,1415],[95,1430],[85,1438]],
+  extended: [[430,1160],[290,1235],[125,1300],[-55,1348],[-240,1362],[-415,1328],[-565,1248]],
+  widths:   [190, 168, 142, 114, 84, 52, 14],
+};
+
 const svgCache = new Map();
 function loadSvg(url) {
   if (!svgCache.has(url)) {
@@ -138,6 +167,13 @@ function loadSvg(url) {
 }
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const PAD = { l: 640, r: 200, t: 40, b: 10 }; // pose units around artwork
+function shrinkPoly(points, k) {
+  const pts = points.trim().split(/\s+/).map((pair) => pair.split(",").map(Number));
+  const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+  const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+  return pts.map(([x, y]) => `${(cx + (x - cx) * k).toFixed(1)},${(cy + (y - cy) * k).toFixed(1)}`).join(" ");
+}
 const lerp = (a, b, t) => a + (b - a) * t;
 let uid = 0;
 
@@ -181,7 +217,7 @@ export function createDrSlug(el, options = {}) {
     propPop: 0, waveUntil: -1, waveStart: -1, trailFade: 0, destroyed: false,
     nextBlink: 2 + Math.random() * 2.5, blinkStart: -1, doubleBlink: false,
     velSmooth: 0, anticipation: 0, settle: 0, settleVel: 0,
-    slices: [], lids: [],
+    slices: [], lids: [], tailPath: null, tailJoints: null, tailVel: null, tailAmt: 0,
   };
   const poseWidth = (prop) => height * (POSE_SIZE[prop][0] / POSE_SIZE[prop][1]);
   const stageW = () => el.clientWidth || opts.size;
@@ -202,7 +238,10 @@ export function createDrSlug(el, options = {}) {
       n.tagName !== "title" && n.tagName !== "desc");
     const NS = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    /* Padded viewBox: the raised arm swings past the pose canvas;
+       pad so the hand and held object are never cut off. Wrap size
+       and offset compensate so the character itself stays put. */
+    svg.setAttribute("viewBox", `${-PAD.l} ${-PAD.t} ${w + PAD.l + PAD.r} ${h + PAD.t + PAD.b}`);
     svg.setAttribute("width", "100%");
     svg.setAttribute("height", "100%");
     svg.setAttribute("preserveAspectRatio", "xMidYMax meet");
@@ -276,12 +315,24 @@ export function createDrSlug(el, options = {}) {
     for (const armName of ["rack", "prop"]) {
       for (const bone of ["upper", "fore"]) {
         const hole = document.createElementNS(NS, "polygon");
-        hole.setAttribute("points", ARMS[prop][armName][bone]);
+        hole.setAttribute("points", shrinkPoly(ARMS[prop][armName][bone], 0.93));
         hole.setAttribute("fill", "#000");
         mask.appendChild(hole);
       }
     }
     svg.appendChild(mask);
+    /* Tail ribbon: tapered shape skinned to the spring tail chain,
+       drawn behind the body. At rest it sits under the artwork. */
+    const tailPath = document.createElementNS(NS, "path");
+    tailPath.setAttribute("fill", "url(#slugGrad)");
+    tailPath.setAttribute("stroke", "#1B1B1B");
+    tailPath.setAttribute("stroke-width", "7");
+    tailPath.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(tailPath);
+    state.tailPath = tailPath;
+    const tsx = w / 898, tsy = h / 1453;
+    state.tailJoints = TAIL.rest.map(([x, y]) => [x * tsx, y * tsy]);
+    state.tailVel = TAIL.rest.map(() => [0, 0]);
     state.slices = [];
     regions.forEach((region, i) => {
       const clip = document.createElementNS(NS, "clipPath");
@@ -306,10 +357,19 @@ export function createDrSlug(el, options = {}) {
         /* Erase the arms from the body layer (mask), over a coat patch
            shaped like the torso, so moving arms leave no ghost and
            the coat shows behind them. Arm sprites draw on top. */
+        const blur = document.createElementNS(NS, "filter");
+        blur.setAttribute("id", `${id}-patchblur`);
+        blur.setAttribute("x", "-20%"); blur.setAttribute("y", "-20%");
+        blur.setAttribute("width", "140%"); blur.setAttribute("height", "140%");
+        const fe = document.createElementNS(NS, "feGaussianBlur");
+        fe.setAttribute("stdDeviation", "7");
+        blur.appendChild(fe);
+        svg.appendChild(blur);
         for (const armName of ["rack", "prop"]) {
           const patch = document.createElementNS(NS, "polygon");
           patch.setAttribute("points", ARMS[prop][armName].patch);
-          patch.setAttribute("fill", "url(#coatGrad)");
+          patch.setAttribute("fill", "#F7FBFD");
+          patch.setAttribute("filter", `url(#${id}-patchblur)`);
           g.appendChild(patch);
         }
         const masked = document.createElementNS(NS, "g");
@@ -340,7 +400,10 @@ export function createDrSlug(el, options = {}) {
     buildSlices(svgText, name);
     state.propPop = state.prop ? 1 : 0; // pop on swap, not first render
     state.prop = name;
-    wrap.style.width = `${Math.round(poseWidth(name))}px`;
+    const [pw, ph] = POSE_SIZE[name];
+    wrap.style.width = `${Math.round(poseWidth(name) * (pw + PAD.l + PAD.r) / pw)}px`;
+    wrap.style.height = `${Math.round(height * (ph + PAD.t + PAD.b) / ph)}px`;
+    wrap.style.bottom = `${Math.round(-PAD.b / ph * height)}px`;
     state.x = clamp(state.x, 0, maxX());
     return api;
   }
@@ -465,7 +528,8 @@ export function createDrSlug(el, options = {}) {
     const breathe = Math.sin(t * 1.7) * 0.004 * idleAmt;
     const sway = Math.sin(t * 0.9) * 0.35 * idleAmt;
 
-    wrap.style.transform = `translateX(${state.x}px)`;
+    const padShift = PAD.l / POSE_SIZE[state.prop || opts.prop][0] * poseWidth(state.prop || opts.prop);
+    wrap.style.transform = `translateX(${state.x - padShift}px)`;
     const antic = state.anticipation > 0
       ? Math.sin((0.28 - state.anticipation) / 0.28 * Math.PI) : 0;
     const sx = (state.dir < 0 ? -1 : 1) *
@@ -596,6 +660,54 @@ export function createDrSlug(el, options = {}) {
         slice.g.setAttribute("transform",
           `rotate(${lag.toFixed(3)} ${neckX.toFixed(0)} ${neckY.toFixed(0)})`);
       }
+    }
+
+    /* Tail secondary motion: spring-damper chain. Each joint springs
+       toward its clip target (rest <-> extended by crawl amount,
+       plus the peristaltic wave traveling down the chain) with
+       stiffness falling toward the tip, so the tail lags, overshoots
+       and settles like a real tail bone chain. */
+    if (state.tailPath && state.tailJoints) {
+      state.tailAmt = lerp(state.tailAmt, state.moving ? 1 : 0, clamp(dt * 2.2, 0, 1));
+      const tsx = pw / 898, tsy = ph / 1453;
+      const joints = state.tailJoints;
+      for (let i = 1; i < joints.length; i++) {
+        const depth = i / (joints.length - 1);
+        const wave = Math.sin(state.phase * 2 - depth * 3.4) * 26 * depth * state.tailAmt;
+        const tx = lerp(TAIL.rest[i][0], TAIL.extended[i][0], state.tailAmt) * tsx;
+        const ty = (lerp(TAIL.rest[i][1], TAIL.extended[i][1], state.tailAmt)
+          - Math.max(0, Math.cos(state.phase * 2 - depth * 3.4)) * 20 * depth * state.tailAmt) * tsy;
+        const stiff = 90 * (1 - depth * 0.65);
+        const damp = 2 * Math.sqrt(stiff) * 0.72;
+        const v = state.tailVel[i];
+        v[0] += ((tx + wave * tsx - joints[i][0]) * stiff - v[0] * damp) * dt;
+        v[1] += ((ty - joints[i][1]) * stiff - v[1] * damp) * dt;
+        joints[i][0] += v[0] * dt;
+        joints[i][1] += v[1] * dt;
+      }
+      joints[0] = [TAIL.rest[0][0] * tsx, TAIL.rest[0][1] * tsy];
+      /* Skin: tapered ribbon through the joints. */
+      const left = [], right = [];
+      for (let i = 0; i < joints.length; i++) {
+        const a = joints[Math.max(0, i - 1)], b = joints[Math.min(joints.length - 1, i + 1)];
+        let nx = -(b[1] - a[1]), ny = b[0] - a[0];
+        const len = Math.hypot(nx, ny) || 1; nx /= len; ny /= len;
+        const half = TAIL.widths[i] * tsx / 2;
+        left.push([joints[i][0] + nx * half, joints[i][1] + ny * half]);
+        right.push([joints[i][0] - nx * half, joints[i][1] - ny * half]);
+      }
+      const smoothPath = (pts) => {
+        let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+          d += ` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+        }
+        const last = pts[pts.length - 1];
+        return d + ` L${last[0].toFixed(1)} ${last[1].toFixed(1)}`;
+      };
+      state.tailPath.setAttribute("d",
+        smoothPath(left) + " " + smoothPath(right.reverse()).replace(/^M/, "L") + " Z");
+      state.tailPath.setAttribute("opacity", String(0.25 + state.tailAmt * 0.75));
     }
 
     raf = requestAnimationFrame(frame);
