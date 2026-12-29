@@ -151,7 +151,7 @@ const TAIL = {
      matching the artwork stub. Extended: long tail out to the left,
      tip curling up (UCSC banana slug reference). */
   rest:     [[430,1160],[330,1255],[240,1330],[165,1385],[120,1415],[95,1430],[85,1438]],
-  extended: [[430,1160],[290,1235],[125,1300],[-55,1348],[-240,1362],[-415,1328],[-565,1248]],
+  extended: [[430,1120],[275,1215],[95,1295],[-105,1348],[-315,1365],[-515,1330],[-685,1240]],
   widths:   [280, 252, 218, 178, 132, 80, 20],
 };
 
@@ -167,7 +167,7 @@ function loadSvg(url) {
 }
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const PAD = { l: 640, r: 200, t: 40, b: 10 }; // pose units around artwork
+const PAD = { l: 760, r: 200, t: 40, b: 10 }; // pose units around artwork
 function shrinkPoly(points, k) {
   const pts = points.trim().split(/\s+/).map((pair) => pair.split(",").map(Number));
   const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
@@ -602,6 +602,10 @@ export function createDrSlug(el, options = {}) {
            extends, the lowest bands uncoil — flatten toward the
            ground and stretch back, feeding length into the tail. */
         const uncoil = Math.max(0, depth - 0.55) / 0.45 * state.tailAmt;
+        /* One tail only: the artwork's coiled humps fade out as the
+           ribbon tail extends, so he doesn't sprout three tails. */
+        slice.g.setAttribute("opacity",
+          String(1 - Math.max(0, depth - 0.72) / 0.28 * state.tailAmt * 0.97));
         slice.g.setAttribute("transform",
           `translate(${(dx - uncoil * 46).toFixed(2)} ${(dy + uncoil * 16).toFixed(2)})`);
       } else if (slice.kind === "arm") {
