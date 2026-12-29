@@ -2,6 +2,11 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.2.1, December 29, 2026
+
+- Chain mode bug: after you cleared a molecule that wasn't the goal, the board was refilled for the next pill, so the goal could become impossible (H₂O₂ with no two oxygens side by side). The goal can now always be built.
+- The "bonds each makes" row used numbers that looked like a count of what's left. Each atom now shows its bonds as lines, with no numbers.
+
 ## 2.2, December 29, 2026
 
 - **Chain mode** (`js/chain.js`), from the opening page. Atoms sit in staggered columns. Swipe from one to a neighbor to share a pair of electrons, and swipe the same two again to share another. A molecule clears only when every atom is full, then the rest fall and new atoms drop in. Go over and it snaps, says which atom had too many, and drops an extra pill in the tube.

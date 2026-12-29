@@ -157,15 +157,18 @@
     if (sel && sel !== a && B.near(sel, a)) { const s = sel; if (bump(s, a, A)) { sel = a; settle(a, A); } return; } sel = sel === a ? null : a; A.play('tap'); a.sv = 4;
   }
   function drop(A) { // the cleared molecule goes, everything falls
-    const still = A.still, g = A.next() || A.card.goal, holes = B.clear(T.list), o = B.deal(holes, g, A.soon()); B.atoms.forEach(a => { a.tx = X(a); a.ty = Y(a); }); rain(o.fresh, still); A.play('drop'); if (o.moved) A.say('No way to build it from there, so the board got a shake.'); glow = null; T = {}; cur = null;
+    const still = A.still, g = T.goal && A.next() || A.card.goal, // after a molecule that wasn't the goal, the goal still has to be there
+      holes = B.clear(T.list), o = B.deal(holes, g, A.soon()); B.atoms.forEach(a => { a.tx = X(a); a.ty = Y(a); }); rain(o.fresh, still); A.play('drop'); if (o.moved) A.say('No way to build it from there, so the board got a shake.'); glow = null; T = {}; cur = null;
   }
+  const arms = e => { const n = hooks(e), at = n === 3 ? [-90, 30, 150] : Array.from({ length: n }, (_, i) => 360 / n * i); // an atom with a line for each bond it makes. No numbers: they read as a count of what's left
+    return `<svg viewBox="-20 -20 40 40" role="img" aria-label="${EL[e].name} makes ${s_(n, 'bond')}">${at.map(t => `<path d="M0 0L${(18 * Math.cos(t * Math.PI / 180)).toFixed(1)} ${(18 * Math.sin(t * Math.PI / 180)).toFixed(1)}"/>`).join('')}<circle r="11.5" fill="${EL[e].col}"/><text y="4.6" fill="${EL[e].dark ? '#0b2136' : '#fff'}">${e}</text></svg>`; };
   SC.task.chain = {
     lock: '', check: () => ({ ok: false, soft: 1, msg: '' }), fix() {},
     deck(p, A) {
       const g = A.card.goal, phone = A.phone; helped = snaps = 0; glow = null; path = []; sel = null; tip = null;
       if (run !== A.run || !B) { run = A.run; undo = []; T = {}; lock = 0; cur = null; const b = A.box(), want = phone ? 66 : b.h / 6.5, cols = Math.max(5, Math.min(9, Math.floor((b.w / want - 1) / .866) + 1)), size = b.w / (.866 * (cols - 1) + 1); B = new Board(cols, phone ? Math.max(4, Math.min(9, Math.floor(b.h / size - .45))) : 6); B.deal(B.cell.flatMap((c, x) => c.map((_, y) => [x, y])), g, A.soon()); fit(A, true); rain(B.atoms, A.still); }
       else if (B.ready(g)) { fit(A); undo = []; }
-      const need = [...new Set(['H', 'O', 'N', 'C', 'Cl', ...(g.like ? [] : g.els)])], chips = A.teach && !g.like ? `<div class="hooks"><span>Bonds each makes</span>${need.map(e => `<b style="--c:${EL[e].col};--k:${EL[e].dark ? '#0b2136' : '#fff'}"><i>${e}</i>${hooks(e)}</b>`).join('')}</div>` : '';
+      const need = [...new Set(['H', 'Cl', 'O', 'N', 'C', ...(g.like ? [] : g.els)])].sort((a, b) => hooks(a) - hooks(b)), chips = A.teach && !g.like ? `<div class="hooks"><span>Bonds each atom makes</span>${need.map(arms).join('')}</div>` : '';
       A.con.innerHTML = `<h3 class="q goalQ">${g.like ? g.name : `Build ${g.quiz ? low(g.name) : g.html}`}</h3>${chips}<p id="cnt">${A.tier.gauge ? '' : 'Clear it when every atom is full.'}</p><p id="note" role="status"></p>`; status(A, g);
     },
     down(p, ph, A) { if (lock > 0 || A.busy) return false; const a = hit(p, .55); if (!a) { sel = null; return false; } path = [a]; tip = p; a.sv = 4; A.play('pick', EL[a.el].z); return true; },
