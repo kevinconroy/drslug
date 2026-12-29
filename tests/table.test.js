@@ -1,5 +1,5 @@
 // The periodic table: 54 elements in the right boxes, masses that agree with the questions, and the right elements pointed out in every problem.
-globalThis.window = globalThis; for (const f of ['data', 'chem', 'big', 'cards', 'atoms', 'book', 'ptable']) require(__dirname + '/../js/' + f + '.js');
+globalThis.window = globalThis; for (const f of ['data', 'chem', 'big', 'cards', 'atoms', 'catalog', 'book', 'coach', 'ptable']) require(__dirname + '/../js/' + f + '.js');
 const bad = [], T = TABLE, ORDER = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe'.split(' ');
 const FAM = { hydro: 'H', alkali: 'Li Na K Rb', earth: 'Be Mg Ca Sr', semi: 'B Si Ge As Sb Te', non: 'C N O P S Se', halo: 'F Cl Br I', noble: 'He Ne Ar Kr Xe', other: 'Al Ga In Sn', trans: 'Sc Ti V Cr Mn Fe Co Ni Cu Zn Y Zr Nb Mo Tc Ru Rh Pd Ag Cd' };
 T.ALL.forEach((e, i) => { if (e.s !== ORDER[i] || e.z !== i + 1) bad.push(['order', e.s]); if (!FAM[e.fam].split(' ').includes(e.s)) bad.push(['family', e.s, e.fam]); const d = DATA.ELEMENTS[e.s]; if (d && (d.g !== e.g || d.p !== e.p || d.name !== e.name || d.v !== e.v)) bad.push(['box', e.s]); });

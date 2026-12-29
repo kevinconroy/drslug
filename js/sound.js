@@ -24,6 +24,7 @@
     drop: () => { tone(150, 0, .16, 'sine', .5, 70); puff(0, .06, .15, 500); },
     tick: a => tone(500 + a * 5, 0, .035, 'square', .05),
     mag: () => { tone(110, 0, .1, 'sine', .55, 62); tone(1500, .015, .05, 'square', .09); tone(980, .03, .12, 'triangle', .2, 1320); },
+    pop: c => { const f = 420 + 70 * Math.min(8, c || 0); tone(f, 0, .11, 'sine', .5, f * 2.6); puff(0, .09, .4, 2600); [1, 1.26, 1.5].forEach((k, i) => tone(f * 2 * k, .07 + i * .05, .2, 'triangle', .2)); },
     tap: () => tone(620, 0, .05, 'triangle', .18),
     no: () => { tone(233, 0, .16, 'triangle', .35, 196); tone(175, .14, .26, 'triangle', .35, 130); },
     good: c => { const b = Math.min(5, c || 0); [0, 2, 4, 5].forEach((k, i) => tone(P[Math.min(9, b + k)], i * .075, .24, 'triangle', .28)); },

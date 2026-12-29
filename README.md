@@ -16,7 +16,9 @@ It follows [OpenStax Chemistry: Atoms First 2e](https://openstax.org/details/boo
 | Moles and reactions | Count by weighing, Crack the formula, Mix a solution, What kind of reaction, Grams to grams, What runs out first, Smash and build | 6, 7, 9 |
 | The final | Long questions that mix everything | |
 
-At **Guided**, number questions are multiple choice. At **Standard** and **Exam**, you type the number. On those two, Dr. Slug also races you for a speed bonus. He never affects your stars.
+**Guided** is a tutor: hints, arrows that point from the periodic table to each step, and three tries. **Exam** has no help and one try, and you type your answers. Dr. Slug races you there for a speed bonus, which never affects your stars. Both pick harder or easier problems to match how you're doing.
+
+Each round is a test tube of problems. Get one right and it pops. Miss one and another on the same idea drops in a little later. The tube is clear when every idea is.
 
 ## Run it
 
@@ -76,11 +78,15 @@ The first run takes a few minutes and ends by printing the address. Run it again
 | `js/data.js` | Elements, compounds, levels |
 | `js/chem.js` | Checks Lewis structures, shapes, angles, polarity |
 | `js/cards.js`, `js/atoms.js` | Every question outside the Lewis levels |
+| `js/catalog.js` | More molecules, atoms, names, reactions and short questions, sorted by idea |
+| `js/coach.js` | The ideas in each level, what comes next, and when ideas come back |
+| `js/tutor.js` | The arrows and tags in Guided |
 | `js/scenes.js` | The hands-on steps: orbitals, scales, beakers |
 | `js/book.js` | The questions behind **I just read…**, by chapter and section |
 | `js/slug.js` | Dr. Slug: how he looks, moves and feels |
 | `js/ptable.js` | The periodic table: elements, colors, labels, and options for what to show |
 | `js/board.js` | The blackboard |
+| `js/campus.js` | The redwoods and Monterey Bay, by day and by night |
 | `js/sound.js` | Sound effects and music, all made in code |
 | `js/version.js` | What's new, as players see it |
 | `js/game.js` | Screens, drawing, scoring |

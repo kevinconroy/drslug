@@ -4,8 +4,8 @@
    To change them, edit LOOK (colors), SWIPES (eraser marks) or GHOSTS (old writing that didn't quite wipe off). */
 (function (root) {
   const W = 1600, H = 1000, LOOK = {
-    black: { board: '#262e2b', dust: '235,240,232', strength: 1, ghost: ['235,240,232'], ghostly: .035 },
-    white: { board: '#f7f9f8', dust: '88,112,124', strength: .55, ghost: ['0,122,113', '45,87,164', '200,40,50'], ghostly: .055 },
+    black: { board: '#22292e', dust: '236,240,243', strength: 1, ghost: ['236,240,243'], ghostly: .035 },
+    white: { board: '#f8fafc', dust: '60,100,135', strength: .55, ghost: ['0,60,108', '0,106,173', '190,140,0'], ghostly: .06 },
   };
   // eraser strokes: where it starts, where it ends, how much it bows, how wide
   const SWIPES = [[-60, 150, 760, 90, 60, 120], [420, 260, 1300, 190, -70, 130], [900, 90, 1680, 210, 50, 110], [-80, 420, 620, 520, -60, 140], [500, 560, 1240, 470, 80, 120], [1080, 430, 1700, 560, -50, 150], [40, 760, 820, 690, 60, 130], [760, 800, 1500, 880, -70, 120], [-60, 930, 560, 900, 40, 110], [1180, 720, 1690, 690, 60, 120], [260, 60, 520, 640, 90, 100], [1260, 300, 1420, 940, -80, 110]];

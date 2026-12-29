@@ -112,7 +112,7 @@ K Potassium 19 4 1 0.82 #d9b3ff 1|Ca Calcium 20 4 2 1.00 #c9f27a 1|Sc Scandium 2
   const PARTS = [{ name: 'Atoms', what: 'What an atom is made of, and where its electrons sit.', ids: 'atom measure light jump fill trend'.split(' ') }, { name: 'Ions and bonds', what: 'Why atoms stick together, and what to call them.', ids: 'ionic tug names'.split(' ') }, { name: 'Lewis structures', what: 'The heart of the course. Everything after this uses them.', ids: 'first lone multi chains rules charge resonance'.split(' ') }, { name: 'Shapes and orbitals', what: 'Turn a flat drawing into a real molecule.', ids: 'angle shape polar hybrid sigma mo'.split(' ') }, { name: 'Molecules together', what: 'What makes them stick, melt and move.', ids: 'line forces motion'.split(' ') }, { name: 'Moles and reactions', what: 'Count atoms by weighing them, then react them.', ids: 'mole crack molar types grams recipe energy'.split(' ') }, { name: 'The final', what: '', ids: 'final'.split(' ') }];
   const LEVELS = [
     { id: 'atom', name: 'Build an atom', sec: '2.3', url: OS + '2-3-atomic-structure-and-symbolism', skills: [], tier: 0, kind: 1,
-      teach: 'Protons name it. Neutrons add mass. Electrons set the charge.',
+      teach: 'The number of protons tells you the element. Add the neutrons to get the mass number, and subtract the electrons from the protons to get the charge.',
       pool: 'atom:H-2 atom:C-13 atom:C-14 atom:F-19- atom:Na-23+ atom:Mg-24_2+ atom:Cl-37 atom:Cl-35- iso:B iso:Li', boss: 'iso:Cl' },
     { id: 'measure', name: 'Measure up', sec: '1.5', url: OS + '1-5-measurement-uncertainty-accuracy-and-precision', skills: [], tier: 0, kind: 1,
       teach: 'An answer is only as exact as your worst measurement.',
@@ -212,12 +212,11 @@ K Potassium 19 4 1 0.82 #d9b3ff 1|Ca Calcium 20 4 2 1.00 #c9f27a 1|Sc Scandium 2
       mix: ['res:NO2- res:NO3- res:CO32-', 'vs:BCl3|NCl3 best:N2O best:OCN- best:SCN-', 'en:H2O en:NH3 en:C2H6 en:CH3Cl en:unwater', 'big:uracil big:thymine big:adenine big:alanine big:urea', 'rx:K2O rx:Al2O3 rx:Fe2O3 rx:MgO', 'ph:violet ph:red ph:freq ph:long ph:back', 'big:cytosine big:dopamine big:serotonin big:acetaminophen big:aspirin big:caffeine'], boss: 'big:capsaicin' }
   ].map((l, i) => ({ ...l, n: i + 1, mix: l.mix && l.mix.map(g => g.split(' ')), pool: l.pool ? l.pool.split(' ') : l.mix.flatMap(g => g.split(' ')) }));
 
-  /* How much help you get. Levels start at their own tier; you can change it on the start card. */
-  const TIERS = [
-    { name: 'Guided', what: 'Hints, pick answers, no clock', counts: 1, light: 1, gauge: 1, live: 1, mag: [3, 5], hints: 1, hintCost: 0, tol: 5, slug: 0, tries: 3 },
-    { name: 'Standard', what: 'Type your numbers, race the slug', counts: 0, light: 1, gauge: 1, live: 1, mag: [2, 3], hints: 1, hintCost: 1, tol: 4, slug: 1.2, tries: 3 },
-    { name: 'Exam', what: 'No help, one try, faster slug', counts: 0, light: 0, gauge: 0, live: 0, mag: [0, 0], hints: 0, hintCost: 0, tol: 3, slug: 0.8, tries: 1 }
-  ];
+  /* Two ways to play. Guided is the tutor: hints, arrows and three tries. Exam is on your own. Both pick harder or easier problems to match how you're doing (coach.js).
+     Exam keeps the number 2 because saved stars are stored by number. */
+  const TIERS = [];
+  TIERS[0] = { name: 'Guided', what: 'A tutor shows you each step', counts: 1, light: 1, gauge: 1, live: 1, mag: [3, 5], hints: 1, tol: 5, slug: 0, tries: 3 };
+  TIERS[2] = { name: 'Exam', what: 'No help, one try, type your answers', counts: 0, light: 0, gauge: 0, live: 0, mag: [0, 0], hints: 0, tol: 3, slug: 1.2, tries: 1 };
 
   /* The whole book, in Atoms First order. a3 marks chapters that match the CHEM 3A catalog topics. */
   const BOOK = [

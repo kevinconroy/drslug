@@ -2,6 +2,21 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.1, December 29, 2026
+
+- **UC Santa Cruz blue and gold.** The blackboard stays, now in a campus blue frame with a gold tray. The opening page looks out past the redwoods to Monterey Bay, and the stars you earn land in the night sky over the same bay (`js/campus.js`). Colors are the university's own: blue `#003c6c` and gold `#fdc700`.
+- **You say how many electrons each bond holds.** A new bond starts dashed with a question mark, and you pick 1, 2, 4 or 6 before it counts. Bonds to hydrogen or a halogen ask once per molecule. The board no longer stops you at the right number of dots, either.
+- **A hand shows the moves on your first Lewis structure:** drag an atom from the periodic table, bring the next one close, then add a pair of electrons. Each one shows until you've done it once.
+- The periodic table is set in Barlow Semi Condensed, so the letters are bigger in the same boxes.
+- **A test tube to clear.** The problem you're on glows at the bottom. Get it right and it pops, and the rest fall. Miss it and an extra one on the same idea drops in, two pills later. Rush mode, which added pills on a timer, is gone.
+- **Two modes.** Guided is the tutor. Exam has no help and one try. Both pick harder or easier problems to match how you're doing. Standard is gone, and stars earned there still count.
+- **Ideas.** Every level is split into the ideas it teaches (`js/coach.js`). A round covers each idea at least once. Three dots show how well you know each one, and ideas come back for a quick review after 1, 3 and 7 days, then further apart. After three misses on one idea, it waits for the next review.
+- **The tutor** (`js/tutor.js`). In the atom builder, an arrow carries the number from the periodic table to the control it belongs on, and a "You" tag shows which element you've built so far. When you count valence electrons, the number travels from its column to the atom. Once you know an idea, the tutor waits until you ask, slip or pause.
+- **More problems** (`js/catalog.js`). 752 problems across the ideas, up from 270, with 124 molecules instead of 72. Many have new numbers every time. Checked against outside data in `tests/catalog.check.py`.
+- In the atom builder, electrons are numbered in each shell, with the last one bigger and at the top. The follow-up question shows what changed with a dashed outline.
+- At the end of a round, points count up, each star lands as the bar passes its mark, and Dr. Slug celebrates.
+- Counts beside atoms in Lewis structures have square corners, so they don't look like electrons.
+
 ## 2.0, December 29, 2026
 
 - Counts on everything you build. In the atom builder: protons in red, neutrons in gray, and a number on each shell that turns dark when the shell is complete.

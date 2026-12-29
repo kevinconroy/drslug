@@ -1,9 +1,10 @@
 /* What players see under Settings. Add a line at the top of news with each update, and put the GitHub address in repo to show the "Report a mistake" link. */
 globalThis.SLUG_INFO = {
-  version: '2.0', date: 'December 29, 2026', repo: 'https://github.com/kevinconroy/drslug',
+  version: '2.1', date: 'December 29, 2026', repo: 'https://github.com/kevinconroy/drslug',
   news: [
+    ['2.1', 'December 29, 2026', ['UC Santa Cruz blue and gold, with redwoods and the bay', 'You say how many electrons are in each bond, and a hand shows you how to drag', 'Clear a test tube: get a problem right and its pill pops, miss one and another on the same idea drops in', 'Two modes. Guided is a tutor that points from the periodic table to each step, and Exam has no help', 'Problems get harder or easier to match how you’re doing, and ideas come back for a quick review', 'Three times as many problems', 'Stars and points add up at the end, and Dr. Slug celebrates']],
     ['2.0', 'December 29, 2026', ['Numbers beside every proton, neutron and electron you count', 'Lewis structures has its own button', 'I just read… quizzes you on any section in chapters 1 to 11', 'A color-coded periodic table that explains the elements in each problem', 'Made for a computer screen, with keyboard shortcuts', 'A whiteboard to start on, a blackboard to work on, music, and a new Dr. Slug']],
-    ['1.5', 'December 29, 2026', ['Type your answers on Standard and Exam', 'Energy diagrams, orbital shapes, best structures and solubility']],
+    ['1.5', 'December 29, 2026', ['Type your answers in Exam', 'Energy diagrams, orbital shapes, best structures and solubility']],
     ['1.0', 'December 29, 2026', ['33 levels, from atoms to a CHEM 3A style final']]
   ]
 };

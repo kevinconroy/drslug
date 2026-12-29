@@ -27,8 +27,8 @@
   const NOBLE = [0, 2, 10, 18, 36, 54], METALLOID = 'B Si Ge As Sb Te'.split(' '), GAS = 'H He N O F Ne Cl Ar Kr Xe'.split(' ');
   // the color code: [what it's called, box color, letter color]
   const FAMILY = {
-    hydro: ['Nonmetal', '#2d57a4', '#fff'], alkali: ['Alkali metal', '#a2c02c', '#16211d'], earth: ['Alkaline earth metal', '#e52a67', '#fff'], trans: ['Transition metal', '#00847b', '#fff'], other: ['Metal', '#ed7193', '#16211d'],
-    semi: ['Metalloid', '#f7ac02', '#16211d'], non: ['Nonmetal', '#0daae5', '#16211d'], halo: ['Halogen (nonmetal)', '#d8202a', '#fff'], noble: ['Noble gas', '#00914a', '#fff'],
+    hydro: ['Nonmetal', '#2d57a4', '#fff'], alkali: ['Alkali metal', '#a2c02c', '#0b2136'], earth: ['Alkaline earth metal', '#e52a67', '#fff'], trans: ['Transition metal', '#00847b', '#fff'], other: ['Metal', '#ed7193', '#0b2136'],
+    semi: ['Metalloid', '#f7ac02', '#0b2136'], non: ['Nonmetal', '#0daae5', '#0b2136'], halo: ['Halogen (nonmetal)', '#d8202a', '#fff'], noble: ['Noble gas', '#00914a', '#fff'],
   };
   const familyOf = (s, g) => s === 'H' ? 'hydro' : g === 1 ? 'alkali' : g === 2 ? 'earth' : g < 13 ? 'trans' : METALLOID.includes(s) ? 'semi' : g === 18 ? 'noble' : g === 17 ? 'halo' : ['C', 'N', 'O', 'P', 'S', 'Se'].includes(s) ? 'non' : 'other';
   // charges an intro course expects you to know. A blank box means it varies or it rarely forms an ion.
@@ -54,12 +54,12 @@
   const value = (e, info) => info === 'none' ? '' : info === 'val' ? (e.v ? e.v + ' e⁻' : '') : info === 'ion' ? ION[e.s] || '' : info === 'en' ? (e.en ? e.en.toFixed(2) : '') : info === 'blk' ? (e.blk === 'd' ? e.p - 1 : e.p) + e.blk : e.m;
   const symbols = text => [...new Set(text.match(/[A-Z][a-z]?/g) || [])].filter(get);
   // Is the table any help here? Not for sig figs, units, light, energy levels, or how gases and liquids behave.
-  function useful(key) { const q = /^q:(\d+)\.(\d+)/.exec(key); if (q) { const [c, s] = [+q[1], +q[2]]; return [2, 4, 5, 6, 7, 21].includes(c) || c === 3 && s > 3 || c === 10 && s === 1; } return key === 'kmt:race' || !/^(dig|conv|kmt|ph|jump):/.test(key); }
+  function useful(key) { const q = /^q:(\d+)\.(\d+)/.exec(key); if (q) { const [c, s] = [+q[1], +q[2]]; return [2, 4, 5, 6, 7, 21].includes(c) || c === 3 && s > 3 || c === 10 && s === 1; } return key === 'kmt:race' || !/^(dig|conv|kmt|ph|jump|ask:(measure|light|jump|motion)\/.*):?/.test(key); }
   // The elements a problem is about: a compound's own atoms, or whatever the card draws, balances or names. ("count" on a card mostly just colors its pill.)
   const known = new Map();
   function inItem(key, it) {
     if (known.has(key)) return known.get(key); const [kind, rest] = key.split(':'); let s;
-    if (rest === undefined) s = Object.keys(it.count || {}); else if (/^(q|qn|conv|dig|kmt|ph)$/.test(kind)) s = []; else if (kind === 'jump') s = ['H']; else if (/^(emp|sol)$/.test(kind)) s = Object.keys(it.count || {});
+    if (rest === undefined) s = Object.keys(it.count || {}); else if (/^(q|qn|conv|dig|kmt|ph|ask)$/.test(kind)) s = []; else if (kind === 'jump') s = ['H']; else if (/^(emp|sol)$/.test(kind)) s = Object.keys(it.count || {});
     else { const z = it.make(); s = z.atoms && z.atoms.length ? [...new Set([...z.atoms.map(a => a.el), ...(z.atoms.some(a => a.nh) ? ['H'] : [])])] : z.eq ? z.eq.els : symbols(kind === 'type' ? (z.html || '').replace(/<[^>]*>/g, '') : rest); }
     s = s.filter(get); known.set(key, s); return s;
   }
@@ -77,26 +77,26 @@
 
   /* ---------- how it looks: a phone first, then a wide screen ---------- */
   const CSS = `
-.pt{--dim:.48;display:grid;height:100%;gap:2px;padding:6px 6px 7px 3px;border-radius:12px;background:#fff;color:#16211d;box-shadow:0 0 0 3px #ffffff30,0 3px 0 3px #00000040;grid-template-columns:12px repeat(18,minmax(0,1fr));grid-template-rows:17px repeat(var(--rows,4),minmax(0,1fr))}
-.pt .hd{display:grid;place-items:center;font-weight:900;font-size:13px;line-height:1;color:#3c4a45;letter-spacing:-.6px;border-radius:5px}.pt .hd.lit{background:var(--slug);color:var(--ink)}
+.pt{--pf:"Barlow Semi Condensed",Nunito,sans-serif;--dim:.48;display:grid;height:100%;gap:2px;padding:6px 6px 7px 3px;border-radius:12px;background:#fff;color:#0b2136;box-shadow:0 0 0 3px #ffffff30,0 3px 0 3px #00000040;grid-template-columns:12px repeat(18,minmax(0,1fr));grid-template-rows:17px repeat(var(--rows,4),minmax(0,1fr))}
+.pt .hd{display:grid;place-items:center;font-weight:900;font-size:13px;line-height:1;color:#33485a;letter-spacing:-.6px;border-radius:5px}.pt .hd.lit{background:var(--slug);color:var(--ink)}
 .pt .hd em,.pt .dh,.pt .skip,.pt .no,.pt .st,.pt .ex,.pt .nm,.pt .wt{display:none}.pt .hd em{font-style:normal}
-.pt .skip{grid-area:1/4/2/14;align-items:center;gap:7px;font-weight:800;font-size:11.5px;line-height:1;color:#3c4a45;white-space:nowrap;margin:0 5px}
-.pt .skip::before,.pt .skip::after{content:"";flex:1;height:7px;border:solid #16211d59;border-width:2px 0 0 2px;border-radius:3px 0 0}.pt .skip::after{border-width:2px 2px 0 0;border-radius:0 3px 0 0}
+.pt .skip{grid-area:1/4/2/14;align-items:center;gap:7px;font-weight:800;font-size:11.5px;line-height:1;color:#33485a;white-space:nowrap;margin:0 5px}
+.pt .skip::before,.pt .skip::after{content:"";flex:1;height:7px;border:solid #0b213659;border-width:2px 0 0 2px;border-radius:3px 0 0}.pt .skip::after{border-width:2px 2px 0 0;border-radius:0 3px 0 0}
 .pt[data-rows="3"] .skip{display:flex}
 .pt .gap{grid-column:4/14;grid-row:1/5;margin:0 6px 2px;display:flex;flex-direction:column;justify-content:center;gap:7px;text-align:center}.pt[data-rows="3"] .gap{grid-row:2/5}
-.pt .el{position:relative;background:var(--f);color:var(--l);border-radius:3px;display:grid;place-items:center;touch-action:none;line-height:1;overflow:visible}.pt .sy{font:900 clamp(12.5px,3.4vw,19px)/1 Nunito;letter-spacing:-.5px}
+.pt .el{position:relative;background:var(--f);color:var(--l);border-radius:3px;display:grid;place-items:center;touch-action:none;line-height:1;overflow:visible}.pt .sy{font:700 clamp(12.5px,3.4vw,19px)/1 var(--pf);letter-spacing:-.5px}
 .pt[data-tint=""] .el,.pt[data-tint=""] .tile{--f:#55645e;--l:#fff}
-.pt .d{padding-top:9px}.pt .d::before{content:attr(data-g);position:absolute;top:3px;left:0;right:0;text-align:center;font:800 10px/1 Nunito}
+.pt .d{padding-top:9px}.pt .d::before{content:attr(data-g);position:absolute;top:3px;left:0;right:0;text-align:center;font:700 10px/1 var(--pf)}
 .pt[data-focus] .el:not(.on){opacity:var(--dim)}
-.pt .on{z-index:2;outline:3px solid #16211d;transform:scale(1.12);animation:wig 1.5s ease-in-out infinite;box-shadow:0 5px 0 #0003}.pt .on .sy{font:400 clamp(15px,4vw,24px)/1 "Paytone One",Nunito}
-.pt .bd{position:absolute;top:-9px;right:-7px;min-width:19px;height:19px;border-radius:10px;background:var(--slug);color:var(--ink);font:900 13px/19px Nunito;text-align:center;padding:0 3px;box-shadow:0 0 0 2px #fff}
-.pt .used{filter:grayscale(1);opacity:.6;animation:none;transform:none;box-shadow:none;outline-color:#16211d66}
+.pt .on{z-index:2;outline:3px solid #0b2136;transform:scale(1.12);animation:wig 1.5s ease-in-out infinite;box-shadow:0 5px 0 #0003}.pt .on .sy{font:700 clamp(15px,4vw,24px)/1 var(--pf)}
+.pt .bd{position:absolute;top:-9px;right:-7px;min-width:19px;height:19px;border-radius:10px;background:var(--slug);color:var(--ink);font:700 13px/19px var(--pf);text-align:center;padding:0 3px;box-shadow:0 0 0 2px #fff}
+.pt .used{filter:grayscale(1);opacity:.6;animation:none;transform:none;box-shadow:none;outline-color:#0b213666}
 .pt.still .facts{display:none}
 .pt.still .on{transform:none;animation:none;outline-offset:-2px;box-shadow:none}
 .pt .facts{display:flex;justify-content:center;gap:12px}.pt .facts:empty,.fams{display:none}.fact{display:grid;justify-items:center;gap:5px;align-items:center}
-.fact .tile{position:relative;width:46px;height:46px;border-radius:5px;background:var(--f);color:var(--l);display:grid;place-items:center;touch-action:none;cursor:grab}.fact .tile .sy{font:400 21px/1 "Paytone One",Nunito}
-.fact .tile .no,.fact .tile .ex{display:block;position:absolute;font:900 10px/1 Nunito}.fact .tile .no{top:3px;left:4px}.fact .tile .ex{bottom:2px;right:2px;padding:1px 3px;border-radius:4px;background:#fff;color:#16211d}.pt[data-info=val] .ex{background:var(--slug)!important}
-.fact .lab{display:grid;justify-items:center;font-weight:800;font-size:11.5px;line-height:1.2}.fact .lab b,.fact .lab .x{display:none}.fact .lab i{font-style:normal;display:inline-block;padding:0 4px;border-radius:7px;background:#e3eae6;color:#16211d}.fact .lab .ve{background:var(--slug);border-radius:6px}
+.fact .tile{position:relative;width:46px;height:46px;border-radius:5px;background:var(--f);color:var(--l);display:grid;place-items:center;touch-action:none;cursor:grab}.fact .tile .sy{font:700 21px/1 var(--pf)}
+.fact .tile .no,.fact .tile .ex{display:block;position:absolute;font:700 10px/1 var(--pf)}.fact .tile .no{top:3px;left:4px}.fact .tile .ex{bottom:2px;right:2px;padding:1px 3px;border-radius:4px;background:#fff;color:#0b2136}.pt[data-info=val] .ex{background:var(--slug)!important}
+.fact .lab{display:grid;justify-items:center;font-weight:800;font-size:11.5px;line-height:1.2}.fact .lab b,.fact .lab .x{display:none}.fact .lab i{font-style:normal;display:inline-block;padding:0 4px;border-radius:7px;background:#dfe9f1;color:#0b2136}.fact .lab .ve{background:var(--slug);border-radius:6px;padding-right:5px}
 @keyframes wig{0%,100%{transform:scale(1.1) rotate(-3deg)}50%{transform:scale(1.16) rotate(3deg)}}@keyframes wig2{0%,100%{transform:rotate(-2deg) scale(1.05)}50%{transform:rotate(2deg) scale(1.1)}}
 @media(orientation:landscape) and (max-height:520px){.pt .sy{font-size:12px}.pt .on .sy{font-size:15px}}
 @media(min-width:1000px) and (min-height:521px){
@@ -104,24 +104,25 @@
 .pt .hd{font-size:14px}.pt:not([data-rows="3"]) .dh{display:grid;align-self:end;height:16px;font-size:13px;z-index:1}.pt .skip{display:flex;font-size:14px;margin:0 14px}
 .pt .gap,.pt[data-rows="3"] .gap{grid-row:2/5;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) auto;align-items:center;gap:4px 18px;margin:0 14px 20px;text-align:left}.pt[data-rows="3"] .gap{margin-bottom:0}
 .pt .d{padding-top:0}.pt .d::before{content:none}
-.pt .no,.pt .ex,.pt .wt,.pt.named .el .nm{display:block;white-space:nowrap;letter-spacing:-.2px;font:700 var(--sm,10px)/1.1 Nunito}
-.pt .ex{padding:0 .3em;border-radius:.4em;background:#fff;color:#16211d;font-weight:900}.pt .ex:empty{display:none}
+.pt .hd,.pt .skip,.fact .lab,.fams{font-family:var(--pf);font-weight:700}
+.pt .no,.pt .ex,.pt .wt,.pt.named .el .nm{display:block;white-space:nowrap;letter-spacing:-.2px;font:500 var(--sm,10px)/1.1 var(--pf)}
+.pt .ex{padding:0 .3em;border-radius:.4em;background:#fff;color:#0b2136;font-weight:900}.pt .ex:empty{display:none}
 .pt .st{display:block;width:.6em;height:.6em;font-size:var(--sm,10px);background:currentColor}.st.gas{border-radius:50%}.st.liquid{border-radius:0 60% 55% 60%;transform:rotate(45deg)}
 /* a box, laid out like the printed sheet: a big letter, small numbers. fit() measures the box and sets --sy (letter) and --sm (numbers). */
-.pt .el{grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);padding:2px 1px 3px}.pt .el .sy{grid-area:1/1;font:900 var(--sy,22px)/.86 Nunito;letter-spacing:-.03em}.pt .el .nm{grid-area:2/1;font-size:min(var(--sm),calc((var(--cw) - 4px)/var(--n)/.56))!important}.pt .el .wt{grid-area:3/1}
-.pt .el .no,.pt .el .st,.pt .el .ex{position:absolute;grid-area:1/1/-1/-1}.pt .el .no{top:2px;left:3px}.pt .el .st{top:4px;right:4px}.pt .el .ex{top:2px;right:2px}.pt .el:has(.ex:not(:empty)) .st{display:none}
+.pt .el{grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);padding:2px 1px 3px}.pt .el .sy{grid-area:1/1;font:700 var(--sy,22px)/.86 var(--pf);letter-spacing:-.03em}.pt .el .nm{grid-area:2/1;font-size:min(var(--sm),calc((var(--cw) - 4px)/var(--n)/.45))!important;font-weight:600!important}.pt .el .wt{grid-area:3/1}
+.pt .el .no,.pt .el .st,.pt .el .ex{position:absolute;grid-area:1/1/-1/-1}.pt .el .no{top:2px;left:4px;font-weight:700}.pt .el .st{top:4px;right:4px}.pt .el .ex{top:2px;right:2px}.pt .el:has(.ex:not(:empty)) .st{display:none}
 /* no room for a corner mark: the letter moves right of the number, and any extra number takes the mass's place */
 .pt.tall .el .sy{align-self:end}.pt.snug .el .sy{padding-left:calc(var(--sm)*1.25)}.pt.snug .el .st{display:none}.pt:is(.snug,[data-info=ion],[data-info=en],[data-info=blk]) .el .ex:not(:empty){position:static;grid-area:3/1}.pt:is(.snug,[data-info=ion],[data-info=en],[data-info=blk]) .el:has(.ex:not(:empty)) .wt{display:none}
 .pt:not(.snug):is([data-info=ion],[data-info=en],[data-info=blk]) .el .st{display:block!important}
 .pt[data-info=none] .el>:not(.sy):not(.bd){display:none!important}
-.pt .el.on{outline:3px solid #16211d;outline-offset:0;transform:none;animation:wig2 1.6s ease-in-out infinite;box-shadow:0 5px 0 #0003}.pt.still .el.on,.pt .el.used{animation:none}
+.pt .el.on{outline:3px solid #0b2136;outline-offset:0;transform:none;animation:wig2 1.6s ease-in-out infinite;box-shadow:0 5px 0 #0003}.pt.still .el.on,.pt .el.used{animation:none}
 .pt .bd{top:-11px;right:-9px;min-width:23px;height:23px;font-size:15px;line-height:23px;border-radius:12px}
 .pt .facts,.pt.still .facts{display:flex;gap:0 22px;justify-content:flex-start;align-items:center}.fact{grid-template-columns:auto auto;justify-items:start;gap:0 13px;text-align:left}
-.fact .tile{width:var(--tile,86px);height:var(--tile,86px);border-radius:5px;grid-template:minmax(0,1fr) auto auto/1fr;padding:4px 2px 6px}.fact .tile .sy{align-self:end;font:900 calc(var(--tile,86px)*.5)/.86 Nunito;letter-spacing:-.03em}.fact .tile .nm{display:block;font:700 max(9px,calc(var(--tile,86px)*.125))/1.15 Nunito}.fact .tile .wt{font-size:max(10px,calc(var(--tile,86px)*.125))}
+.fact .tile{width:var(--tile,86px);height:var(--tile,86px);border-radius:5px;grid-template:minmax(0,1fr) auto auto/1fr;padding:4px 2px 6px}.fact .tile .sy{align-self:end;font:700 calc(var(--tile,86px)*.5)/.86 var(--pf);letter-spacing:-.03em}.fact .tile .nm{display:block;font:500 max(9px,calc(var(--tile,86px)*.125))/1.15 var(--pf)}.fact .tile .wt{font-size:max(10px,calc(var(--tile,86px)*.125))}
 .fact .tile .no,.fact .tile .ex{font-size:max(10px,calc(var(--tile,86px)*.15))}.fact .tile .no{top:5px;left:6px}.fact .tile .ex{bottom:auto;top:4px;right:4px;padding:1px 4px}.fact .tile .st{position:absolute;top:7px;right:7px;font-size:calc(var(--tile,86px)*.15)}.fact .tile:has(.ex:not(:empty)) .st{display:none}
-.small .tile{padding:0}.small .tile .sy{align-self:center;padding-top:6px}.small .tile .nm,.small .tile .wt{display:none}.small .fact .lab b{display:block;font:900 16px/1.05 Nunito}.small .lab .fam{display:none!important}
+.small .tile{padding:0}.small .tile .sy{align-self:center;padding-top:6px}.small .tile .nm,.small .tile .wt{display:none}.small .fact .lab b{display:block;font:700 16px/1.05 var(--pf)}.small .lab .fam{display:none!important}
 .fact .lab{gap:3px;font-size:14px;line-height:1.2;justify-items:start}.fact .lab span{display:block;white-space:nowrap}.fact .lab i{padding:1px 6px}.tight .lab .pr{display:none}
-.fams{display:grid;grid-template-columns:repeat(4,auto);gap:5px 20px;justify-content:start;font-weight:800;font-size:14px;line-height:1.2}.fams span{display:flex;gap:7px;align-items:center;white-space:nowrap}.fams i{width:18px;height:18px;border-radius:3px;background:var(--f)}.fams .solids{grid-column:1}.fams .st{font-size:22px;margin:0 2px;color:#16211d}
+.fams{display:grid;grid-template-columns:repeat(4,auto);gap:5px 20px;justify-content:start;font-weight:800;font-size:14px;line-height:1.2}.fams span{display:flex;gap:7px;align-items:center;white-space:nowrap}.fams i{width:18px;height:18px;border-radius:3px;background:var(--f)}.fams .solids{grid-column:1}.fams .st{font-size:22px;margin:0 2px;color:#0b2136}
 }
 @media(min-width:1000px) and (max-width:1239px) and (min-height:521px){.fams{grid-template-columns:repeat(3,auto);font-size:12.5px;gap:3px 14px}}
 @media(min-width:1200px) and (min-height:521px){.pt .hd em{display:inline}.pt .hd[data-c]{display:block;text-align:center;line-height:20px;white-space:nowrap;font-size:clamp(12px,1vw,15px)}}
@@ -145,8 +146,8 @@
     const card = e => `<div class="fact"><div class="tile" data-el="${e.s}" style="${paint(e)}">${inner(e, extra(e, o.info))}</div><div class="lab"><b>${e.name}</b>${facts(e, o.info).map(([c, n, w], i) => c === 'fam' ? `<span class="fam${wide.matches ? '' : ' x'}">${w}</span>` : `<span class="${c}${wide.matches || i === 2 ? '' : ' x'}">${n === '' ? '' : `<i class="${c}">${n}</i> `}${wide.matches ? w : w.split(' ')[0]}</span>`).join('')}</div></div>`;
     // The letter gets as big as the box allows, the numbers stay small.
     function sizeBoxes(w, h) {
-      const sm = Math.max(8, Math.min(13, h * .19, w * .165)), named = h >= 44 && w >= 44, top = h - 5 - sm * 1.1 * (named ? 2 : 1), under = Math.min((w - 4) / 1.66, (top - sm - 1) / .8), beside = Math.min((w - 6 - sm * 1.2) / 1.62, top / .86), sy = Math.max(12, Math.min(50, under > beside * .92 ? under : beside));
-      const roomy = under > beside * .92 || w >= sy * 1.62 + 2 * (sm * 1.3 + 4); Object.entries({ sy, sm, cw: w }).forEach(([k, v]) => box.style.setProperty('--' + k, v.toFixed(1) + 'px')); box.classList.toggle('named', named); box.classList.toggle('snug', !roomy); box.classList.toggle('tall', under > beside * .92);
+      const sm = Math.max(8, Math.min(15, h * .2, w * .19)), named = h >= 44 && w >= 44, top = h - 5 - sm * 1.1 * (named ? 2 : 1), under = Math.min((w - 4) / 1.5, (top - sm - 1) / .8), beside = Math.min((w - 6 - sm * 1.1) / 1.48, top / .86), sy = Math.max(12, Math.min(54, under > beside * .92 ? under : beside));
+      const roomy = under > beside * .92 || w >= sy * 1.45 + 2 * (sm * 1.3 + 4); Object.entries({ sy, sm, cw: w }).forEach(([k, v]) => box.style.setProperty('--' + k, v.toFixed(1) + 'px')); box.classList.toggle('named', named); box.classList.toggle('snug', !roomy); box.classList.toggle('tall', under > beside * .92);
     }
     function fit() { // as many tiles as there's room for, after the buttons and the tip
 const big = wide.matches, W = gap.clientWidth, H = gap.clientHeight, side = big ? [...gap.children].filter(c => c.dataset.side).reduce((s, c) => s + (c.offsetWidth ? c.offsetWidth + 18 : 0), 0) : 0, text = huge.matches ? 226 : 192, free = W - side + 22, room = Math.max(1, Math.floor(free / (big ? 56 + text : 62))), shown = Math.min(room, one ? 1 : o.samples.length || 1);
