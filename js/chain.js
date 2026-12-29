@@ -8,7 +8,7 @@
      CHAIN.name(molecule)            the key of a molecule we have a name for, or null
    The bottom half adds the 'chain' card (CARDS), how it's played (SCENES.task.chain) and how it looks (SCENES.draw.chain). */
 (function (root) {
-  const SC = root.SCENES || { task: {}, draw: {} }, EL = root.DATA.ELEMENTS, COMPOUNDS = root.DATA.COMPOUNDS, C = root.CHEM, rnd = n => Math.floor(Math.random() * n), low = s => s[0].toLowerCase() + s.slice(1), s_ = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const SC = root.SCENES || { task: {}, draw: {} }, EL = root.DATA.ELEMENTS, COMPOUNDS = root.DATA.COMPOUNDS, C = root.CHEM, rnd = n => Math.floor(Math.random() * n), low = s => /^[A-Z]-/.test(s) ? s : s[0].toLowerCase() + s.slice(1), s_ = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const full = el => el === 'H' ? 2 : 8, hooks = el => full(el) - EL[el].v, lone = el => (EL[el].v - hooks(el)) / 2; // hooks: single electrons, so how many bonds it makes
 
   /* ---------- molecules we know the name of ---------- */
@@ -69,8 +69,8 @@
   function goal(r) {
     if (known[r]) return known[r]; if (r[0] === '~') { const L = LIKE[r.slice(1)]; if (!L) return null; const eg = L[2].split(' '); return known[r] = { key: r, like: 1, name: L[1], text: L[0], html: L[0], eg: eg.map(k => GRAPH[k]), els: ['C', 'N'], d: L[3], clue: L[4], fits: L[5] }; }
     const k = r.replace('?', ''), m = GRAPH[k]; if (!m) return null; const f = hill(m), nm = MOLS[k][1], quiz = r[0] === '?', c = counts(m), big = Object.keys(c).sort((a, b) => hooks(b) - hooks(a) || c[a] - c[b])[0], els = Object.keys(c).sort((a, b) => (a === 'H') - (b === 'H'));
-    const multi = m.bonds.filter(b => b.o > 1)[0], clue = m.atoms.length === 2 ? `Each atom has ${s_(hooks(big), 'single electron')}, so they share ${s_(hooks(big), 'pair')}.` : `Start with ${low(EL[big].name)}. It has ${s_(hooks(big), 'single electron')}, so it makes ${s_(hooks(big), 'bond')}.${multi ? ` It shares ${multi.o} pairs with ${m.atoms[multi.a].el === m.atoms[multi.b].el ? 'the other one' : low(EL[m.atoms[m.atoms[multi.a].el === big ? multi.b : multi.a].el].name)}.` : ''}`;
-    return known[r] = { key: r, name: quiz ? nm : nm, text: quiz ? nm : sub(k), html: quiz ? nm : sub(k, 1), quiz, eg: [m], els, d: m.atoms.length + 2 * m.bonds.reduce((s, b) => s + b.o - 1, 0) + 1.5 * (mids(m).length - 1) + (quiz ? 3 : 0) + (DOWN.test(k) ? 1 : 0), clue, fits: x => hill(x) === f };
+    const multis = m.bonds.filter(b => b.o > 1), multi = multis[0], other = multi && EL[m.atoms[m.atoms[multi.a].el === big ? multi.b : multi.a].el].name.toLowerCase(), same2 = multi && m.atoms[multi.a].el === m.atoms[multi.b].el, kinds = multi && [...new Set(multis.map(b => EL[m.atoms[m.atoms[b.a].el === big ? b.b : b.a].el].name.toLowerCase()))], many = multi && !same2 && m.atoms.filter(a => EL[a.el].name.toLowerCase() === other).length, clue = m.atoms.length === 2 ? `Each atom has ${s_(hooks(big), 'single electron')}, so they share ${s_(hooks(big), 'pair')}.` : `Start with ${low(EL[big].name)}. It has ${s_(hooks(big), 'single electron')}, so it makes ${s_(hooks(big), 'bond')}.${multi ? ` It shares ${multi.o} pairs with ${same2 ? `the other ${EL[m.atoms[multi.a].el].name.toLowerCase()}` : multis.length > 1 ? kinds.length > 1 ? kinds.join(' and with ') : `each ${other}` : many > 1 ? `one ${other}` : other}.` : ''}`;
+    return known[r] = { key: r, name: quiz ? nm : nm, text: quiz ? nm : sub(k), html: quiz ? nm : sub(k, 1), quiz, eg: [m], els, d: m.atoms.length + 2 * m.bonds.reduce((s, b) => s + b.o - 1, 0) + 1.5 * (mids(m).length - 1) + (quiz ? 3 : 0) + (DOWN.test(k) ? 1 : 0), clue, near: x => hill(x) === f, fits: x => hill(x) === f && (quiz || name(x) === k) };
   }
 
   /* ---------- the board ---------- */
@@ -131,7 +131,7 @@
     const b = A.box(); d = Math.min(b.w / (.866 * (B.cols - 1) + 1), b.h / (B.rows + .5)); ox = b.x + (b.w - .866 * d * (B.cols - 1)) / 2; oy = b.y + b.h - d / 2 - Math.max(0, b.h - d * (B.rows + .5)) / 2; B.atoms.forEach(a => { a.tx = X(a); a.ty = Y(a); if (now || a.x === undefined) { a.x = a.tx; a.y = a.ty; } });
   }
   const rain = (list, still) => { const n = {}; list.slice().sort((a, b) => a.r - b.r).forEach(a => { n[a.c] = (n[a.c] || 0) + 1; a.tx = X(a); a.ty = Y(a); a.x = a.tx; a.y = still ? a.ty : oy - (B.rows + n[a.c] - .3) * d - a.c * 9; a.vy = 0; }); };
-  const why = (x, n) => `${EL[x.el].name} had ${n} electrons. It only has room for ${full(x.el)}.`;
+  const why = (x, n) => EL[x.el].p > 2 ? `${EL[x.el].name} had ${n} electrons. It can go past 8 in some molecules, but in this game every atom stops at 8.` : `${EL[x.el].name} had ${n} electrons. It only has room for ${full(x.el)}.`;
   function status(A, g) { // what's still missing, in words
     const e = A.$('cnt'); if (!e || !A.tier.gauge) return; const parts = [], seen = new Set(), over = B.atoms.find(x => B.count(x) > full(x.el)); if (over) { e.textContent = `${EL[over.el].name} has ${B.count(over)}. That’s ${B.count(over) - full(over.el)} too many. Slide back before you let go.`; return; } B.bonds.forEach(b => { if (seen.has(b.a)) return; const j = B.judge(b.a); j.list.forEach(x => seen.add(x)); const by = {}; j.short.forEach(x => { by[x.el + B.count(x)] = by[x.el + B.count(x)] || [x, 0]; by[x.el + B.count(x)][1]++; }); Object.values(by).forEach(([x]) => parts.push(`${EL[x.el].name} has ${B.count(x)}, and needs ${full(x.el)}.`)); });
     e.textContent = parts.length ? parts.slice(0, 2).join(' ') : 'Each swipe shares one pair.';
@@ -144,7 +144,7 @@
     if (j.over.length) { const x = j.over[0], n = B.count(x); j.list.forEach(q => { q.sh = 1; }); j.over.forEach(q => { q.bad = 1.6; }); B.bonds.filter(b => j.list.includes(b.a)).forEach(b => A.burst((b.a.x + b.b.x) / 2, (b.a.y + b.b.y) / 2, 5)); B.drop(j.list); undo = []; sel = null; snaps++; A.slip(); A.play('snap'); A.say(why(x, n), true); status(A, g); return; }
     if (!j.full) return;
     const m = B.molecule(j.list), k = name(m), hit = g.fits(m), cx = j.list.reduce((s, q) => s + q.x, 0) / j.list.length, ys = j.list.map(q => q.y), up = Math.min(...ys) - d * .78, cy = up > oy - (B.rows + .1) * d ? up : Math.max(...ys) + d * 1.25, word = k ? MOLS[k][1] : sub(hill(m)), fresh = k && A.found(k), sh = shape(m), s = COMPOUNDS[k] && C.get(k).fact;
-    lock = 1; T = { list: j.list, t: 0, x: cx, y: cy, after: null }; path = []; sel = null; undo = []; const say = hit ? `${word}. ${sh ? `${sh}. ` : ''}${s || ''}` : `${k ? `That’s ${low(word)}` : `${word}, and every atom is full`}.${fresh ? ' One more for your collection.' : ''} Now for the one in the tube.`;
+    lock = 1; T = { list: j.list, t: 0, x: cx, y: cy, after: null }; path = []; sel = null; undo = []; const say = hit ? `${word}. ${sh ? `${sh}. ` : ''}${s || ''}` : `${k ? `That’s ${low(word)}` : `${word}, and every atom is full`}.${fresh ? ' One more for your collection.' : ''} ${!g.like && g.near && g.near(m) ? `Same atoms as ${g.text}, joined in a different order. Try again.` : 'Now for the one in the tube.'}`;
     if (hit) { const f = Math.max(.3, 1 - .4 * snaps - (helped > 1 ? .4 : 0)); T.goal = 1; A.win(f, cx, cy, word); } else { A.bonus(5 * j.list.length, cx, cy, word); A.play('good', 1); }
     if (fresh) A.pop(cx + d * 1.5, cy + 12, 'New!'); A.say(say);
   }

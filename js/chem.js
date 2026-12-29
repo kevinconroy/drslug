@@ -79,22 +79,29 @@
     return out;
   }
 
+  const low = el => ELEMENTS[el].name.toLowerCase(), heavy = (g, i) => nb(g, i).filter(n => g.atoms[n.i].el !== 'H'), pairsOf = g => g.bonds.map(b => [g.atoms[b.a].el, g.atoms[b.b].el].sort().join('-')).filter(x => !/^H-|-H$/.test(x)).sort().join();
+  function order(g, m) { // the right atoms, joined the wrong way: say what goes where
+    const f = m.forms[0], hv = f.atoms.map((_, i) => i).filter(i => f.atoms[i].el !== 'H'), onH = x => new Set(x.bonds.flatMap(b => x.atoms[b.a].el === 'H' ? [x.atoms[b.b].el] : x.atoms[b.b].el === 'H' ? [x.atoms[b.a].el] : []));
+    if (pairsOf(g) === pairsOf(f)) { const want = onH(f), off = [...onH(g)].find(e => !want.has(e)); return off && want.size === 1 ? `The hydrogen goes on ${low([...want][0])}, not on ${low(off)}.` : `Some atoms are on the wrong neighbor. The formula shows what each one holds: ${m.text}.`; }
+    const mids = hv.filter(i => heavy(f, i).length > 1); if (hv.length > 2 && hv.every(i => heavy(f, i).length < 3)) { const ends = hv.filter(i => heavy(f, i).length === 1); if (ends.length === 2) { const path = [ends[0]]; for (let last = -1, at = ends[0]; ;) { const n = heavy(f, at).find(x => x.i !== last); if (!n) break; last = at; at = n.i; path.push(at); } return `The atoms are joined in a different order. The chain is ${path.map(i => f.atoms[i].el).join('–')}.`; } }
+    const c = mids.length ? mids : f.atoms.map((_, i) => i).filter(i => nb(f, i).length > 1).slice(0, 1); if (c.length === 1) return `The atoms are joined in the wrong order. ${ELEMENTS[f.atoms[c[0]].el].name} belongs in the center.`;
+    return `The atoms are joined in a different order. The middle of the chain is ${c.map(i => f.atoms[i].el).join('–')}, and the other atoms branch off it.`;
+  }
+
   /* Look at a drawing and say what to fix first. */
   function check(g, m, lone) {
     const have = {}; g.atoms.forEach(a => have[a.el] = (have[a.el] || 0) + 1);
     const miss = Object.keys(m.count).filter(e => (have[e] || 0) < m.count[e]);
     if (miss.length) return { stage: 'atoms', msg: 'Still to add: ' + list(miss.map(e => (m.count[e] - (have[e] || 0)) + ' ' + e)) + '.', bad: [] };
     const ps = parts(g);
-    if (ps.length > 1) { const p = ps.sort((a, b) => a.length - b.length)[0]; return { stage: 'float', msg: `${ELEMENTS[g.atoms[p[0]].el].name} has no bond yet. Drag it closer to its neighbor.`, bad: p }; }
+    if (ps.length > 1) { const p = ps.sort((a, b) => a.length - b.length)[0]; return { stage: 'float', msg: p.length < 2 ? `${ELEMENTS[g.atoms[p[0]].el].name} has no bond yet. Drag it closer to its neighbor.` : `Your drawing is in ${ps.length} pieces. Join this ${low(g.atoms[p.find(i => g.atoms[i].el !== 'H') ?? p[0]].el)} to the rest of the molecule.`, bad: p.length < 2 ? p : [p.find(i => g.atoms[i].el !== 'H') ?? p[0]] }; }
     let best = null;
     m.forms.forEach(t => maps(g, t).forEach(map => { const bad = wrong(g, t, map, lone); if (!best || bad.size < best.bad.size) best = { t, map, bad }; }));
     if (best && !best.bad.size) return { ok: true, form: best.t, map: best.map, bad: [] };
     const twoH = g.atoms.findIndex((a, i) => a.el === 'H' && nb(g, i).length > 1);
     if (twoH >= 0) return { stage: 'skeleton', msg: 'Hydrogen can hold only 2 electrons. So it makes 1 bond and goes on the outside.', bad: [twoH] };
     if (!best) {
-      const f = m.forms[0], mid = f.atoms.map((a, i) => ({ a, n: nb(f, i).length })).filter(x => x.n > 1).map(x => x.a.el);
-      const chain = mid.length > 1;
-      return { stage: 'skeleton', msg: chain ? `The atoms are joined in a different order. These sit in the middle: ${mid.join(', ')}.` : `The atoms are joined in the wrong order. ${ELEMENTS[mid[0]].name} belongs in the center.`, bad: [] };
+      return { stage: 'skeleton', msg: order(g, m), bad: [] };
     }
     const bad = [...best.bad];
     if (lone) {
@@ -103,13 +110,13 @@
       if (p < m.total) return { stage: 'count', short: 1, msg: `You’ve used ${p} of ${m.total} electrons. ${m.total - p} more to place.`, bad };
       const odd = best.t.atoms.findIndex(a => a.rad); if (odd >= 0 && !g.atoms[best.map.indexOf(odd)].rad) return { stage: 'octet', msg: root.WORKED ? root.WORKED.odd(m).say : `The single electron goes on ${ELEMENTS[best.t.atoms[odd].el].name.toLowerCase()}.`, bad: [best.map.indexOf(odd)] };
       for (const i of bad) { const e = ELEMENTS[g.atoms[i].el], need = around(best.t, best.map[i]), now = around(g, i); if (now <= need || g.atoms[i].el === 'H') continue;
-        if (need < 8 && !best.t.atoms[best.map[i]].rad) return { stage: 'octet', msg: g.atoms[i].lp ? `${e.name} has only ${e.v} electrons to share, so it stops at ${need}. Move its lone pair to an atom that is short.` : `${e.name} has only ${e.v} electrons to share, so it stops at ${need}. A double bond would give its neighbor a positive formal charge.`, bad: [i] };
+        if (need < 8 && !best.t.atoms[best.map[i]].rad) return { stage: 'octet', msg: g.atoms[i].lp ? `${e.name} has only ${e.v} electrons to share, so it stops at ${need}. Move its lone pair to an atom that is short.` : `${e.name} has only ${e.v} electrons to share, so it stops at ${need}. ${(n => n ? `${ELEMENTS[n].name} keeps its own pairs, because it pulls electrons harder.` : '')((nb(best.t, best.map[i]).map(x => best.t.atoms[x.i].el).find(x => x !== 'H')))}`, bad: [i] };
         if (e.p > 2 && m.opt.usual) return { stage: 'octet', msg: `${e.name} can go past 8, but the usual drawings here use ${m.opt.usual}.`, bad: [i] }; }
       for (const i of bad) { const need = around(best.t, best.map[i]), now = around(g, i), nm = ELEMENTS[g.atoms[i].el].name;
-        if (now < need) return { stage: 'octet', msg: `${nm} has ${now} electrons and needs ${need}${need === 8 ? ' to fill its outer shell' : ''}. ${best.t.bonds.some(b => b.o > 1) ? 'If no electrons are left, a neighbor can share another pair.' : 'Move a lone pair onto it.'}`, bad: [i] };
+        if (now < need) return { stage: 'octet', msg: `${nm} has ${now} electrons and needs ${need}${need === 8 ? ' to fill its outer shell' : ''}. ${need > 8 ? `The outside atoms are full, so the last electrons go on ${nm.toLowerCase()}. Atoms from row 3 down can hold more than 8.` : best.t.bonds.some(b => b.o > 1) ? 'If no electrons are left, a neighbor can share another pair.' : 'Move a lone pair onto it.'}`, bad: [i] };
         if (now > need) return { stage: 'octet', msg: ELEMENTS[g.atoms[i].el].p === 2 && need === 8 ? `${nm} has ${now} electrons. It is in row 2, and row 2 atoms can hold only 8.` : best.t.atoms[best.map[i]].rad && root.WORKED ? `${nm} has ${now}, but it stops at ${need}. ${root.WORKED.odd(m).say}` : `${nm} has ${now} electrons, but it needs only ${need} here.`, bad: [i] }; }
-      const ch = bad.find(i => fc(g, i) !== 0);
-      if (ch !== undefined) return { stage: 'charge', msg: `The electron count works, but ${ELEMENTS[g.atoms[ch].el].name} has a formal charge of ${sign(fc(g, ch))}. The best drawing has formal charges closest to 0.`, bad };
+      const off = bad.filter(i => fc(g, i) !== fc(best.t, best.map[i])), ch = off.sort((a, b) => fc(g, b) - fc(g, a))[0]; // an atom whose charge is wrong here, a + first
+      if (ch !== undefined) { const e = g.atoms[ch].el, n = sumO(g, ch), use = 8 - ELEMENTS[e].v; return { stage: 'charge', msg: `Every atom has enough electrons, but this ${low(e)} makes ${n} bond${n > 1 ? 's' : ''}, and ${low(e)} usually makes ${use}. That gives it a formal charge of ${sign(fc(g, ch))}. The best drawing keeps the charges closest to 0.`, bad: [ch] }; }
       return { stage: 'octet', msg: 'The atoms and the total are correct, but some electrons are on the wrong atom. Check the number beside each atom.', bad };
     }
     for (const i of bad) { const need = sumO(best.t, best.map[i]), now = sumO(g, i), nm = ELEMENTS[g.atoms[i].el].name;

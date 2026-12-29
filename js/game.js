@@ -179,7 +179,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
         const near = sn => Object.entries(C.EPG).filter(([k]) => Math.abs(k - sn) < 3).map(e => e[1]);
         if (s.lp) Q('shape', i, { ask: `What’s the electron-pair geometry around ${nm(i)}?`, right: s.epg, opts: pick(s.epg, near(s.sn)), why: `${regs}, so the electron-pair geometry is ${low(s.epg)}.`, clue: regs + '.' });
         Q('shape', i, { ask: s.lp ? `Now ignore the lone ${odd ? 'electron' : s.lp > 1 ? 'pairs' : 'pair'}. What’s the molecular structure?` : `What’s the molecular structure around ${nm(i)}?`, right: s.shape,
-          opts: pick(s.shape, Object.entries(C.SHAPE).filter(([k]) => Math.abs(+k[0] - s.sn) < 2).map(e => e[1]), s.epg), why: s.lp ? `Leave out the lone ${odd ? 'electron' : s.lp > 1 ? 'pairs' : 'pair'} and the atoms alone are ${low(s.shape)}.` : `${regs} and no lone pairs: ${low(s.shape)}.`, clue: s.lp ? `Cover up the lone pair${s.lp > 1 ? 's' : ''}. What do the atoms alone look like?` : regs + '.' });
+          opts: pick(s.shape, Object.entries(C.SHAPE).filter(([k]) => Math.abs(+k[0] - s.sn) < 2).map(e => e[1]), s.epg), why: s.lp ? `${s.sn} regions spread out as ${/^[aeio]/i.test(s.epg) ? 'an' : 'a'} ${low(s.epg)} shape. ${odd ? 'The lone electron takes' : s.lp > 1 ? `Lone pairs take ${s.lp}` : 'A lone pair takes'} ${s.lp > 1 && !odd ? 'of them' : '1 of them'}, so the ${s.n} atom${s.n > 1 ? 's' : ''} left make ${s.shape === 'Linear' ? 'a straight line' : `a ${low(s.shape)} shape`}.` : `${regs} and no lone pairs: ${low(s.shape)}.`, clue: s.lp ? `Cover up the lone pair${s.lp > 1 ? 's' : ''}. What do the atoms alone look like?` : regs + '.' });
       }
       if (has('hybrid')) Q('hybrid', i, { ask: `What’s the hybridization of ${nm(i)}?`, right: s.hyb, opts: Object.values(C.HYB), five: 1, why: `${regs}, so ${s.sn} orbitals mix: ${s.hyb}.`, clue: `${regs}. You need one hybrid orbital for each.` });
     });
@@ -191,9 +191,9 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     const f = m.forms[0], p = C.polar(m), mids = f.atoms.filter((_, i) => C.nb(f, i).length > 1).length;
     if (!m.centers.length) { const [a, b] = f.atoms.map(x => EL[x.el]); return a.s === b.s ? 'Both atoms pull equally hard.' : m.key === 'CO' ? 'Polar, but only barely. Oxygen pulls harder, but the extra lone pair on carbon almost cancels it out.' : m.key === 'NO' ? 'Polar, but only barely. The pull toward oxygen is almost canceled out.' : `${a.en > b.en ? a.name : b.name} pulls harder on the shared electrons.`; }
     if (m.key === 'O3') return 'The middle oxygen carries a + charge and the ends share a −. In a bent shape, those don’t cancel.';
-    if (m.key === 'PH3') return 'P and H pull almost equally, but the lone pair sits on one side, so the electrons aren’t spread evenly.';
+    if (m.key === 'PH3' || m.key === 'AsH3') return `${m.key === 'PH3' ? 'P' : 'As'} and H pull almost equally, but the lone pair sits on one side, so the electrons aren’t spread evenly.`;
     const s = C.site(f, m.centers[0]), out = new Set(C.nb(f, m.centers[0]).map(n => f.atoms[n.i].el));
-    if (!p) return f.atoms.every(a => a.el === 'C' || a.el === 'H') ? 'The shape is even and the C–H bonds barely pull.' : s.lp ? 'The lone pairs are spread evenly, so the shape is balanced and the pulls cancel.' : 'The pulls are equal and evenly spread, so they cancel.';
+    if (!p) return f.atoms.every(a => a.el === 'C' || a.el === 'H') ? 'The shape is even and the C–H bonds barely pull.' : mids > 1 ? 'The two halves face opposite ways, so their pulls cancel.' : s.lp ? 'The lone pairs are spread evenly, so the shape is balanced and the pulls cancel.' : 'The pulls are equal and evenly spread, so they cancel.';
     if (mids > 1) return 'The pulls around its atoms don’t line up to cancel, so one side ends up more negative.';
     if (out.size > 1 && !s.lp) return 'The outer atoms don’t all pull equally, so one side wins.';
     return s.lp ? `The ${low(s.shape).replace('T-shaped', 'T')} shape is lopsided, so the pulls add up instead of canceling.` : 'The pulls don’t cancel.';
@@ -533,7 +533,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (typeof s !== 'string') return null; if (s in nums) return nums[s]; const m = s.match(/^([+−]?)([\d,]*\.?\d+)(?: × 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+))?(?: ?(\D.*))?$/);
     return nums[s] = !m || !UNITS.test(m[4] || '') || !m[4] && !m[3] ? null : { v: +((m[1] === '−' ? '-' : '') + m[2].replace(/,/g, '') + 'e' + (m[3] ? [...m[3]].map(c => c === '⁻' ? '-' : EXPO.indexOf(c)).join('') : 0)), unit: m[4] || '', signed: !!m[1], sci: !!m[3] };
   }
-  const typed = p => !!(p && p.quiz && !p.multi && G.tierN > 0 && readNum(p.right));
+  const typed = p => !!(p && p.quiz && !p.multi && G.tierN > 0 && !/^Which\b/.test(p.ask) && readNum(p.right)); // "Which of these" needs its choices
   const showNum = s => { const [m, e] = s.split('e'); return (m.replace('-', '−') || (e === undefined ? '' : '1')) + (e === undefined ? '' : ` × 10${[...e].map(c => c === '-' ? '⁻' : EXPO[c]).join('') || '<i>□</i>'}`); };
   function conNum(p) {
     const n = readNum(p.right), K = [1, 2, 3, 4, 5, 'x', 6, 7, 8, 9, 0, '.', ...(n.sci || n.signed ? ['-'] : []), ...(n.sci ? ['e'] : [])], T = { x: '⌫', '-': '+/−', e: '×10<sup>x</sup>' }, A1 = { x: 'Delete', '-': 'Change the sign', e: 'Times ten to the power', '.': 'Decimal point' };
@@ -551,7 +551,8 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   }
   function lockNum(p) {
     const n = readNum(p.right), v = G.num.endsWith('e') || /[e]-$/.test(G.num) ? NaN : parseFloat(G.num), c = mid(); if (!/\d/.test(G.num) || isNaN(v)) { SFX.play('tap'); return say('Type a number first.'); }
-    const tol = /^(K|°C|kJ|%|mmHg)$/.test(n.unit) ? .004 : .011, near = (a, b) => Math.abs(a - b) <= tol * Math.abs(b), show = f => { paintNum(p, 1); score(f, c.x, c.y, f ? G.tries ? 'Got it' : 'Yes!' : ''); say(p.why); after(readTime(p.why) + (f ? 0 : 600), advance, 1); };
+    const deg = /°C/.test(p.ask) && /^(K|°C)$/.test(n.unit) && n.v % 1 === 0, tol = n.unit === 'amu' ? .001 : /^(K|°C|kJ|%|mmHg)$/.test(n.unit) ? .004 : .011, near = (a, b) => Math.abs(a - b) <= (deg ? .2 : tol * Math.abs(b)), show = f => { paintNum(p, 1); score(f, c.x, c.y, f ? G.tries ? 'Got it' : 'Yes!' : ''); say(p.why); after(readTime(p.why) + (f ? 0 : 600), advance, 1); };
+    if (near(v, n.v) && /^Write\b/.test(p.ask) && n.sci && !(G.num.includes('e') && Math.abs(parseFloat(G.num.split('e')[0])) >= 1 && Math.abs(parseFloat(G.num.split('e')[0])) < 10)) { SFX.play('tap'); return say('That’s the same number, but not in scientific notation. Use a number from 1 to 10, times a power of ten.'); }
     if (near(v, n.v)) { SFX.play('good', G.chain); SLUG.mood('hop'); burst(c.x, c.y, 16); return show(F()); }
     const off = v ? Math.log10(Math.abs(v / n.v)) : 0, ten = Math.abs(off) > .5 && Math.abs(off - Math.round(off)) < .005, tip = near(-v, n.v) ? 'Right size, wrong sign.' : ten ? n.sci ? 'Right digits. Check the power of ten.' : 'Right digits, but the decimal point is off. Check your units.' : `Not ${showNum(G.num)}.`;
     if (miss(`${tip} ${G.tier.hints && !ten ? p.clue || '' : ''}`)) show(0); else { G.num = ''; paintNum(p); }

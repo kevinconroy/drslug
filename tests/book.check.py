@@ -18,7 +18,7 @@ R=[ # words in the question, how to work it out from the numbers in it
  (r'pressure of ([\d.]+) mol of gas in ([\d.]+) L at 300 K',lambda n,v:n*8.314462/101.325*300/v),
  (r'one mole of gas take up at 0 °C',lambda:8.314462*273.15/101.325),
  (r'O₂ at ([\d.]+) atm and N₂ at ([\d.]+) atm',lambda a,b:a+b),
- (r'1.0 mol He and 3.0 mol Ne share a tank at ([\d.]+) atm',lambda t:t/4),
+ (r'1.00 mol He and 3.00 mol Ne share a tank at ([\d.]+) atm',lambda t:t/4),
  (r'over water at ([\d.]+) mmHg. Water vapor is ([\d.]+)',lambda a,b:a-b),
  (r'liters of H₂ react with ([\d.]+) L of N₂',lambda v:3*v),
  (r'He is ([\d.]+) g/mol and \S+ is ([\d.]+) g/mol',lambda a,b:math.sqrt(b/a)),

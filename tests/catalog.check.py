@@ -98,7 +98,7 @@ for c in D['cards']:
         m=re.match(r'([\d.]+) ([×÷−]) ([\d.]+) = ([\d.]+)',Q[1]['ask'])
         if m: a,b=float(m[1]),float(m[3]); v=a*b if m[2]=='×' else a/b if m[2]=='÷' else a-b; chk(abs(v-float(m[4]))<1e-9 and float(Q[1]['right'])==float(f'{v+1e-9:.{len(Q[1]["right"].replace(".","").lstrip("0"))}g}'),k,Q[1]['ask'])
     if ty=='mol':
-        M=mass(r); mol=float(re.search(r'out ([\d.]+) mol',Q[1]['ask'])[1]); chk(near(num(Q[0]['right']),M,.002),k,(Q[0]['right'],M)); chk(near(num(Q[2]['right']),mol*6.02214e23),k,Q[2]['right']); sy=re.search(r' g of (\w+) in',Q[3]['why'])[1]; chk(near(num(Q[3]['right']),100*E(sy).atomic_weight*parse(r)[sy]/M,.004),k,Q[3]['right'])
+        M=mass(r); mol=float(re.search(r'out ([\d.]+) mol',Q[1]['ask'])[1]); chk(near(num(Q[0]['right']),M,.002),k,(Q[0]['right'],M)); chk(near(num(Q[2]['right']),mol*6.02214e23),k,Q[2]['right']); sy=len(Q)>3 and re.search(r' g of (\w+) in',Q[3]['why'])[1]; chk(len(Q)>3 or len(parse(r))<2,k,'no percent step'); chk(not sy or near(num(Q[3]['right']),100*E(sy).atomic_weight*parse(r)[sy]/M,.004),k,Q[-1]['right'])
     if ty=='emp':
         el=c['els']; m=[float(re.search(r'([\d.]+)% ',Q[0]['ask'])[1])/E(el[0]).atomic_weight]; chk(near(num(Q[0]['right']),m[0]),k,Q[0]['right']); M=sum(E(e).atomic_weight*w for e,w in zip(el,c['want'])); chk(all(abs(p-100*E(e).atomic_weight*w/M)<.1 for p,e,w in zip(c['pct'],el,c['want'])) and math.gcd(*c['want'])==1,k,(c['pct'],c['want']))
         if len(Q)>2: mm=float(re.search(r'weighs ([\d.]+)',Q[2]['ask'])[1]); chk(near(mass(Q[2]['right']),mm,.003),k,(Q[2]['right'],mm))

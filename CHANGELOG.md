@@ -2,6 +2,19 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.3.1, December 29, 2026
+
+Two independent reviewers read every question, answer and explanation. No Lewis structure was wrong. What they found, now fixed:
+
+- **Ranking hints.** The hint for ions with the same number of electrons, and for the pairs that break the trend (Mg and Al, P and S), pointed to the wrong order.
+- **What's wrong with a drawing.** A molecule in two pieces said "Oxygen has no bond yet" when it had one. A wrong order of atoms now gets the chain spelled out (C–O–C). A formal charge message blamed an atom that was right.
+- **Exam.** "Which is the coldest?" and two others showed a number pad and no choices. 26.85 °C is accepted for 300 K. The unweighted average of an element's isotopes no longer passes. "Write 18,600 in scientific notation" needs scientific notation.
+- **Sig figs** in density, molarity, gas and heat questions match the numbers given.
+- **Chain mode** goals written as formulas need the atoms in that order: CH₃CHO no longer accepts vinyl alcohol. Sulfur, phosphorus and chlorine say they can pass 8 outside this game.
+- **Reasons.** The worked answers follow the book for atoms past row 2, say why the H in an acid sits on oxygen, and say which atom shares and why. Shape, light, mole and force explanations show the steps instead of repeating the answer.
+- Names: tetraphosphorus decaoxide, and H₂⁺ is a hydrogen molecule minus one electron.
+- The pill in the tube no longer gives away the orbital or the mystery formula.
+
 ## 2.3, December 29, 2026
 
 - **Hint** (Guided only) works through the right answer and says why at each step. On a Lewis structure it builds the molecule in front of you, in the book's order (`js/worked.js`), then clears it so you can build it yourself. Everywhere else it fills in the answer with the reason. A hinted step earns 60% of its points, doesn't count toward mastering the idea, and adds an extra pill.
