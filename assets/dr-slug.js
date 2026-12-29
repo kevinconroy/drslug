@@ -152,7 +152,7 @@ const TAIL = {
      tip curling up (UCSC banana slug reference). */
   rest:     [[430,1160],[330,1255],[240,1330],[165,1385],[120,1415],[95,1430],[85,1438]],
   extended: [[430,1160],[290,1235],[125,1300],[-55,1348],[-240,1362],[-415,1328],[-565,1248]],
-  widths:   [190, 168, 142, 114, 84, 52, 14],
+  widths:   [280, 252, 218, 178, 132, 80, 20],
 };
 
 const svgCache = new Map();
@@ -598,7 +598,12 @@ export function createDrSlug(el, options = {}) {
         const trail = depth * depth * 30 * (0.55 + 0.45 * Math.sin(wavePhase - 1.2));
         const dx = (Math.sin(wavePhase) * amp - trail) * movingAmt;
         const dy = -Math.max(0, Math.cos(wavePhase)) * (1 + depth * 5) * movingAmt;
-        slice.g.setAttribute("transform", `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+        /* The rear foot hump is the tail coiled up: as the tail
+           extends, the lowest bands uncoil — flatten toward the
+           ground and stretch back, feeding length into the tail. */
+        const uncoil = Math.max(0, depth - 0.55) / 0.45 * state.tailAmt;
+        slice.g.setAttribute("transform",
+          `translate(${(dx - uncoil * 46).toFixed(2)} ${(dy + uncoil * 16).toFixed(2)})`);
       } else if (slice.kind === "arm") {
         /* Independent two-bone arms. Shoulder swings with lag behind
            the stride; the elbow counter-bends so the held prop stays
