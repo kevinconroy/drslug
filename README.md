@@ -16,9 +16,9 @@ It follows [OpenStax Chemistry: Atoms First 2e](https://openstax.org/details/boo
 | Moles and reactions | Count by weighing, Crack the formula, Mix a solution, What kind of reaction, Grams to grams, What runs out first, Smash and build | 6, 7, 9 |
 | The final | Long questions that mix everything | |
 
-**Guided** is a tutor: hints, arrows that point from the periodic table to each step, and three tries. **Exam** has no help and one try, and you type your answers. Dr. Slug races you there for a speed bonus, which never affects your stars. Both pick harder or easier problems to match how you're doing.
+**Guided** is a tutor: arrows point from the periodic table to each step, **Hint** works through the answer and says why, and you get three tries. **Exam** has no help and one try, and you type your answers. Dr. Slug races you there for a speed bonus, which never affects your stars. Both pick harder or easier problems to match how you're doing.
 
-Each round is a test tube of problems. Get one right and it pops. Miss one and another on the same idea drops in a little later. The tube is clear when every idea is.
+Each round is a test tube of problems. Get one right and it pops. Miss one and another on the same idea drops in a little later. The tube is clear when every idea is. **Skip** sends a problem to the top of the tube.
 
 ## Chain mode
 
@@ -70,6 +70,7 @@ The first run takes a few minutes and ends by printing the address. Run it again
 
     node tests/chem.test.js        # every Lewis structure, shape and angle
     node tests/cards.test.js       # every question has its right answer on offer
+    node tests/worked.test.js      # the steps Hint shows, for every molecule
     node tests/chain.test.js       # chain mode: names, goals, and that every board has an answer
     python3 tests/atoms.check.py   # recomputes every number with separate constants
     node tests/table.test.js       # the periodic table, and which elements it points out
@@ -86,6 +87,7 @@ The first run takes a few minutes and ends by printing the address. Run it again
 | `js/catalog.js` | More molecules, atoms, names, reactions and short questions, sorted by idea |
 | `js/coach.js` | The ideas in each level, what comes next, and when ideas come back |
 | `js/tutor.js` | The arrows and tags in Guided |
+| `js/worked.js` | The worked answers Hint shows, step by step, with reasons |
 | `js/chain.js` | Chain mode: the board, its goals and the molecules it can name |
 | `js/scenes.js` | The hands-on steps: orbitals, scales, beakers |
 | `js/book.js` | The questions behind **I just read…**, by chapter and section |

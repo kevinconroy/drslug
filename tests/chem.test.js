@@ -1,4 +1,4 @@
-for (const f of ['data', 'chem', 'big', 'cards', 'atoms', 'catalog']) require(__dirname + '/../js/' + f + '.js');
+for(const f of ['data','chem','big','cards','atoms','catalog']) require('/home/claude/octet/js/'+f+'.js');
 const {COMPOUNDS,LEVELS,ELEMENTS}=DATA, C=CHEM; let bad=0; const fail=(...a)=>{bad++;console.log('FAIL',...a)};
 const used=new Set(LEVELS.flatMap(l=>[...l.pool,l.boss]));
 for(const l of LEVELS)for(const k of [...l.pool,l.boss]) if(!k.includes(':')&&!COMPOUNDS[k]) fail('level key',l.id,k);

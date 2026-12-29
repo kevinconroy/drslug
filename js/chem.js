@@ -85,12 +85,12 @@
     const miss = Object.keys(m.count).filter(e => (have[e] || 0) < m.count[e]);
     if (miss.length) return { stage: 'atoms', msg: 'Still to add: ' + list(miss.map(e => (m.count[e] - (have[e] || 0)) + ' ' + e)) + '.', bad: [] };
     const ps = parts(g);
-    if (ps.length > 1) { const p = ps.sort((a, b) => a.length - b.length)[0]; return { stage: 'float', msg: `${ELEMENTS[g.atoms[p[0]].el].name} isn’t joined to anything yet. Drag it closer.`, bad: p }; }
+    if (ps.length > 1) { const p = ps.sort((a, b) => a.length - b.length)[0]; return { stage: 'float', msg: `${ELEMENTS[g.atoms[p[0]].el].name} has no bond yet. Drag it closer to its neighbor.`, bad: p }; }
     let best = null;
     m.forms.forEach(t => maps(g, t).forEach(map => { const bad = wrong(g, t, map, lone); if (!best || bad.size < best.bad.size) best = { t, map, bad }; }));
     if (best && !best.bad.size) return { ok: true, form: best.t, map: best.map, bad: [] };
     const twoH = g.atoms.findIndex((a, i) => a.el === 'H' && nb(g, i).length > 1);
-    if (twoH >= 0) return { stage: 'skeleton', msg: 'Hydrogen can only hold one bond, so it always goes on the outside.', bad: [twoH] };
+    if (twoH >= 0) return { stage: 'skeleton', msg: 'Hydrogen can hold only 2 electrons. So it makes 1 bond and goes on the outside.', bad: [twoH] };
     if (!best) {
       const f = m.forms[0], mid = f.atoms.map((a, i) => ({ a, n: nb(f, i).length })).filter(x => x.n > 1).map(x => x.a.el);
       const chain = mid.length > 1;
@@ -101,19 +101,19 @@
       const p = placed(g);
       if (p > m.total) return { stage: 'count', msg: `That’s ${p} electrons, but ${m.text} only has ${m.total} to share. Take ${p - m.total} away.`, bad };
       if (p < m.total) return { stage: 'count', short: 1, msg: `You’ve used ${p} of ${m.total} electrons. ${m.total - p} more to place.`, bad };
-      const odd = best.t.atoms.findIndex(a => a.rad); if (odd >= 0 && !g.atoms[best.map.indexOf(odd)].rad) return { stage: 'octet', msg: `The single electron sits on ${ELEMENTS[best.t.atoms[odd].el].name.toLowerCase()}, the less electronegative atom.`, bad: [best.map.indexOf(odd)] };
+      const odd = best.t.atoms.findIndex(a => a.rad); if (odd >= 0 && !g.atoms[best.map.indexOf(odd)].rad) return { stage: 'octet', msg: root.WORKED ? root.WORKED.odd(m).say : `The single electron goes on ${ELEMENTS[best.t.atoms[odd].el].name.toLowerCase()}.`, bad: [best.map.indexOf(odd)] };
       for (const i of bad) { const e = ELEMENTS[g.atoms[i].el], need = around(best.t, best.map[i]), now = around(g, i); if (now <= need || g.atoms[i].el === 'H') continue;
-        if (need < 8 && !best.t.atoms[best.map[i]].rad) return { stage: 'octet', msg: g.atoms[i].lp ? `${e.name} is fine with ${need} here. Move its lone pair to an atom that’s short.` : `${e.name} is fine with ${need} here. A double bond would give its neighbor a positive formal charge.`, bad: [i] };
+        if (need < 8 && !best.t.atoms[best.map[i]].rad) return { stage: 'octet', msg: g.atoms[i].lp ? `${e.name} has only ${e.v} electrons to share, so it stops at ${need}. Move its lone pair to an atom that is short.` : `${e.name} has only ${e.v} electrons to share, so it stops at ${need}. A double bond would give its neighbor a positive formal charge.`, bad: [i] };
         if (e.p > 2 && m.opt.usual) return { stage: 'octet', msg: `${e.name} can go past 8, but the usual drawings here use ${m.opt.usual}.`, bad: [i] }; }
       for (const i of bad) { const need = around(best.t, best.map[i]), now = around(g, i), nm = ELEMENTS[g.atoms[i].el].name;
-        if (now < need) return { stage: 'octet', msg: `${nm} has ${now} electrons around it and wants ${need}. Check for a lone pair in the wrong place${best.t.bonds.some(b => b.o > 1) ? ', or a bond that should be double or triple' : ''}.`, bad: [i] };
-        if (now > need) return { stage: 'octet', msg: ELEMENTS[g.atoms[i].el].p === 2 && need === 8 ? `${nm} has ${now} electrons around it. Second-row atoms like ${nm.toLowerCase()} can’t go past 8.` : `${nm} has ${now} electrons around it, but only needs ${need} here.`, bad: [i] }; }
+        if (now < need) return { stage: 'octet', msg: `${nm} has ${now} electrons and needs ${need}${need === 8 ? ' to fill its outer shell' : ''}. ${best.t.bonds.some(b => b.o > 1) ? 'If no electrons are left, a neighbor can share another pair.' : 'Move a lone pair onto it.'}`, bad: [i] };
+        if (now > need) return { stage: 'octet', msg: ELEMENTS[g.atoms[i].el].p === 2 && need === 8 ? `${nm} has ${now} electrons. It is in row 2, and row 2 atoms can hold only 8.` : best.t.atoms[best.map[i]].rad && root.WORKED ? `${nm} has ${now}, but it stops at ${need}. ${root.WORKED.odd(m).say}` : `${nm} has ${now} electrons, but it needs only ${need} here.`, bad: [i] }; }
       const ch = bad.find(i => fc(g, i) !== 0);
-      if (ch !== undefined) return { stage: 'charge', msg: `The electron count works, but ${ELEMENTS[g.atoms[ch].el].name} ends up with a formal charge of ${sign(fc(g, ch))}. Another arrangement keeps charges closer to zero.`, bad };
-      return { stage: 'octet', msg: 'Right atoms and electrons, but in the wrong spots. Check each atom’s count.', bad };
+      if (ch !== undefined) return { stage: 'charge', msg: `The electron count works, but ${ELEMENTS[g.atoms[ch].el].name} has a formal charge of ${sign(fc(g, ch))}. The best drawing has formal charges closest to 0.`, bad };
+      return { stage: 'octet', msg: 'The atoms and the total are correct, but some electrons are on the wrong atom. Check the number beside each atom.', bad };
     }
     for (const i of bad) { const need = sumO(best.t, best.map[i]), now = sumO(g, i), nm = ELEMENTS[g.atoms[i].el].name;
-      if (now !== need) return { stage: 'octet', msg: `${nm} makes ${need} bond${need > 1 ? 's' : ''} here, and you have ${now}. Tap a bond to change it.`, bad: [i] }; }
+      if (now !== need) return { stage: 'octet', msg: `${nm} has ${ELEMENTS[g.atoms[i].el].v} valence electron${ELEMENTS[g.atoms[i].el].v > 1 ? 's' : ''}, so it makes ${need} bond${need > 1 ? 's' : ''}. You have ${now}. Tap a bond to change it.`, bad: [i] }; }
     return { stage: 'octet', msg: 'Close. Check which bonds are double or triple.', bad };
   }
   const sign = n => n > 0 ? '+' + n : n < 0 ? '−' + -n : '0';

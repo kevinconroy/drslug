@@ -97,10 +97,10 @@
       const n = m.atoms.length, deg = i => m.bonds.filter(b => b.a === i || b.b === i).length, seq = [], from = [], seen = new Set(), start = m.atoms.map((_, i) => i).sort((a, b) => deg(b) - deg(a))[0], q = [[start, -1]]; seen.add(start);
       while (q.length) { const [i, p] = q.shift(); seq.push(i); from.push(p); m.bonds.forEach(b => { const j = b.a === i ? b.b : b.b === i ? b.a : -1; if (j >= 0 && !seen.has(j)) { seen.add(j); q.push([j, i]); } }); }
       const at = Array(n), used = new Set(), mixed = L => { for (let i = L.length - 1; i > 0; i--) { const j = rnd(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; }, fits = (i, c, r) => !used.has(c * 99 + r) && (free && free(c, r) || this.cell[c][r] && this.cell[c][r].el === m.atoms[i].el); let tries = 0;
-      const go = k => { if (k === n) return true; if (tries++ > 4000) return false; const i = seq[k], L = k ? this.around(...at[from[k]]) : this.cell.flatMap((col, c) => col.map((_, r) => [c, r])); for (const [c, r] of mixed(L)) if (fits(i, c, r)) { at[i] = [c, r]; used.add(c * 99 + r); if (go(k + 1)) return true; used.delete(c * 99 + r); } return false; };
+      const go = k => { if (k === n) return true; if (tries++ > 20000) return false; const i = seq[k], L = k ? this.around(...at[from[k]]) : this.cell.flatMap((col, c) => col.map((_, r) => [c, r])); for (const [c, r] of mixed(L)) if (fits(i, c, r)) { at[i] = [c, r]; used.add(c * 99 + r); if (go(k + 1)) return true; used.delete(c * 99 + r); } return false; };
       return go(0) ? at : null;
     }
-    solve(g) { for (const m of g.eg) { const at = this.find(m); if (at) return { m, at }; } return null; }
+    solve(g) { for (let n = 0; n < 2; n++) for (const m of g.eg) { const at = this.find(m); if (at) return { m, at }; } return null; }
     /* Fill the empty cells. Mostly at random, with more of what's coming up, but the goal can always be built. Returns the new atoms, and moved: true if the old ones had to be shaken up. */
     deal(holes, g, soon = []) {
       const W = { ...BASE }, add = (x, k) => x && x.eg.forEach(m => m.atoms.forEach(a => { W[a.el] = (W[a.el] || 0) + k / x.eg.length; })); add(g, 1.1); soon.forEach(x => add(x, .4)); const els = Object.keys(W), sum = els.reduce((s, e) => s + W[e], 0), size = this.cols * this.rows;
@@ -137,7 +137,7 @@
     e.textContent = parts.length ? parts.slice(0, 2).join(' ') : 'Each swipe shares one pair.';
   }
   function bump(a, b, A) { // share a pair
-    const o = B.link(a, b); if (!o) { A.play('tap'); A.say('Three pairs is the most two atoms can share.'); return false; } undo.push([a, b]); glow = null; const x = B.bond(a, b); x.pl = 1; a.sv = b.sv = 5; A.play(o > 1 ? 'order' : 'bond', o); A.say(''); A.seen(o > 1 ? 'twice' : 'link'); return true;
+    const o = B.link(a, b); if (!o) { A.play('tap'); A.say('Three pairs is the most two atoms can share.'); return false; } undo.push([a, b]); const x = B.bond(a, b); x.pl = 1; a.sv = b.sv = 5; A.play(o > 1 ? 'order' : 'bond', o); A.say(''); A.seen(o > 1 ? 'twice' : 'link'); return true;
   }
   function settle(a, A) { // you let go: full, too many, or not done yet?
     const j = B.judge(a), g = A.card.goal; status(A, g); if (j.list.length < 2) return;
@@ -163,7 +163,7 @@
   const arms = e => { const n = hooks(e), at = n === 3 ? [-90, 30, 150] : Array.from({ length: n }, (_, i) => 360 / n * i); // an atom with a line for each bond it makes. No numbers: they read as a count of what's left
     return `<svg viewBox="-20 -20 40 40" role="img" aria-label="${EL[e].name} makes ${s_(n, 'bond')}">${at.map(t => `<path d="M0 0L${(18 * Math.cos(t * Math.PI / 180)).toFixed(1)} ${(18 * Math.sin(t * Math.PI / 180)).toFixed(1)}"/>`).join('')}<circle r="11.5" fill="${EL[e].col}"/><text y="4.6" fill="${EL[e].dark ? '#0b2136' : '#fff'}">${e}</text></svg>`; };
   SC.task.chain = {
-    lock: '', check: () => ({ ok: false, soft: 1, msg: '' }), fix() {},
+    check: () => ({ ok: false, soft: 1, msg: '' }), fix() {},
     deck(p, A) {
       const g = A.card.goal, phone = A.phone; helped = snaps = 0; glow = null; path = []; sel = null; tip = null;
       if (run !== A.run || !B) { run = A.run; undo = []; T = {}; lock = 0; cur = null; const b = A.box(), want = phone ? 66 : b.h / 6.5, cols = Math.max(5, Math.min(9, Math.floor((b.w / want - 1) / .866) + 1)), size = b.w / (.866 * (cols - 1) + 1); B = new Board(cols, phone ? Math.max(4, Math.min(9, Math.floor(b.h / size - .45))) : 6); B.deal(B.cell.flatMap((c, x) => c.map((_, y) => [x, y])), g, A.soon()); fit(A, true); rain(B.atoms, A.still); }
@@ -176,7 +176,7 @@
     up(p, ph, A) { const a = path[path.length - 1], n = path.length, moved = undo.moved; path = []; tip = null; if (!a || lock > 0) return; if (n === 1) return tap(a, A); sel = null; settle(a, A); },
     undo(A) { const u = undo.pop(); if (!u || lock > 0) return; B.unlink(...u); sel = null; A.play('unpair'); status(A, A.card.goal); A.say(''); },
     wipe(A) { if (!B.bonds.length || lock > 0) return; B.bonds = []; undo = []; sel = null; A.play('snap'); status(A, A.card.goal); A.say(''); },
-    hint(A) { helped++; const g = A.card.goal; if (helped < 2) return A.say(g.clue + ' Ask again and I’ll point out the atoms, for fewer points.'); const s = B.solve(g); glow = s && s.at.map(([c, r]) => B.cell[c][r]); A.say('These will do it.'); },
+    hint(A) { if (!helped) A.slip(); helped = 2; const g = A.card.goal; B.bonds = []; undo = []; const s = B.solve(g); if (!s) return; const at = s.at.map(([c, r]) => B.cell[c][r]), k = name(s.m); glow = { at, bonds: s.m.bonds.map(b => ({ a: at[b.a], b: at[b.b], o: b.o })) }; status(A, g); A.say(`${g.clue}${g.like && k ? ` ${MOLS[k][1]} works.` : ''} Swipe the dashed lines.`); }, // the answer, drawn in dashes
     key(k, A) { // arrows move, Enter or space picks an atom and shares with the next one
       if (lock > 0) return false; const mv = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k]; if (mv) { cur = cur || { c: Math.floor(B.cols / 2), r: Math.floor(B.rows / 2) - mv[1] }; cur = { c: Math.max(0, Math.min(B.cols - 1, cur.c + mv[0])), r: Math.max(0, Math.min(B.rows - 1, cur.r + mv[1])) }; A.play('tick', 60); return true; }
       if ((k === 'Enter' || k === ' ') && cur) { tap(B.cell[cur.c][cur.r], A); return true; } if (k === 'Escape' && sel) { sel = null; return true; } return false;
@@ -195,9 +195,10 @@
       if (a.y < a.ty - .5 || a.vy < 0) { a.vy = (a.vy || 0) + 2600 * dt; a.y += a.vy * dt; if (a.y > a.ty) { a.y = a.ty; a.vy = a.vy > 260 ? -a.vy * .22 : 0; } } else { a.y += (a.ty - a.y) * Math.min(1, dt * 14); a.vy = 0; } });
     const px = a => a.x + (a.sh ? Math.sin(A.T * 60) * 6 * a.sh : 0), done = T.list || [], glowOn = done.length ? Math.min(1, T.t * 6) : 0, gone = a => { const i = done.indexOf(a); return i < 0 ? 0 : Math.max(0, Math.min(1, (T.t - .7 - i * .02) / .2)); };
     if (cur) { const a = B.cell[cur.c][cur.r]; g.strokeStyle = '#fff'; g.lineWidth = 3; g.setLineDash([6, 6]); g.beginPath(); g.arc(a.tx, a.ty, d * .47, 0, 7); g.stroke(); g.setLineDash([]); }
-    if (glow) { g.fillStyle = `rgba(253,199,0,${still ? .6 : .55 + .25 * Math.sin(A.T * 6)})`; glow.forEach(a => { g.beginPath(); g.arc(a.x, a.y, d * .5, 0, 7); g.fill(); }); }
+    if (glow) { g.fillStyle = `rgba(253,199,0,${still ? .6 : .55 + .25 * Math.sin(A.T * 6)})`; glow.at.forEach(a => { g.beginPath(); g.arc(a.x, a.y, d * .5, 0, 7); g.fill(); }); }
     if (live.size || done.length) { g.strokeStyle = done.length ? `rgba(253,199,0,${.4 * glowOn})` : '#fdc70038'; g.lineWidth = d * .8; g.lineCap = 'round'; B.bonds.forEach(b => A.line(px(b.a), b.a.y, px(b.b), b.b.y)); }
     B.bonds.forEach(b => { b.pl = Math.max(0, (b.pl || 0) - dt * 2); const k = 1 - gone(b.a); if (k <= 0) return; g.globalAlpha = k; A.rods(px(b.a), b.a.y, px(b.b), b.b.y, b.o, Math.max(3.5, d * .075), still ? 0 : Math.sin(A.T * 40) * 8 * b.pl); g.globalAlpha = 1; });
+    if (glow) { g.strokeStyle = '#fdc700'; g.lineWidth = 4; g.lineCap = 'round'; glow.bonds.forEach(b => { const o = (B.bond(b.a, b.b) || { o: 0 }).o, n = b.o - o, dx = b.b.x - b.a.x, dy = b.b.y - b.a.y, l = Math.hypot(dx, dy) || 1; for (let i = 0; i < n; i++) { const k = (i - (n - 1) / 2) * 9; g.setLineDash([5, 6]); g.lineDashOffset = still ? 0 : -A.T * 16; A.line(b.a.x - dy / l * k, b.a.y + dx / l * k, b.b.x - dy / l * k, b.b.y + dx / l * k); } }); g.setLineDash([]); }
     if (path.length && tip) { const a = path[path.length - 1]; g.strokeStyle = '#fdc700'; g.lineWidth = 4; g.lineCap = 'round'; g.setLineDash([2, 10]); A.line(a.x, a.y, tip.x, tip.y); g.setLineDash([]); }
     const dir = {}; B.bonds.forEach(b => { [[b.a, b.b], [b.b, b.a]].forEach(([a, z]) => { (dir[a.id] = dir[a.id] || []).push(Math.atan2(z.ty - a.ty, z.tx - a.tx)); }); });
     B.atoms.forEach(a => {

@@ -1,7 +1,8 @@
 /* What players see under Settings. Add a line at the top of news with each update, and put the GitHub address in repo to show the "Report a mistake" link. */
 globalThis.SLUG_INFO = {
-  version: '2.2.1', date: 'December 29, 2026', repo: 'https://github.com/kevinconroy/drslug',
+  version: '2.3', date: 'December 29, 2026', repo: 'https://github.com/kevinconroy/drslug',
   news: [
+    ['2.3', 'December 29, 2026', ['A Hint button in Guided works through the answer and says why', 'Skip a question and it moves to the end, so you can come back to it', 'The board says what the next step is', 'One Submit button, always in the same place', 'Your valence electrons are labeled, and the first structure of each game shows how to assign them', 'NO and other odd counts add up, and the game says which atom gets the single electron']],
     ['2.2.1', 'December 29, 2026', ['Chain mode: the molecule you’re asked for can always be built, even after you clear a different one', 'Build a test opens again']],
     ['2.2', 'December 29, 2026', ['Chain mode: swipe falling atoms into molecules, and they clear when every atom is full', 'Collect 87 molecules, from hydrogen to acetone']],
     ['2.1', 'December 29, 2026', ['UC Santa Cruz blue and gold, with redwoods and the bay', 'You say how many electrons are in each bond, and a hand shows you how to drag', 'Clear a test tube: get a problem right and its pill pops, miss one and another on the same idea drops in', 'Two modes. Guided is a tutor that points from the periodic table to each step, and Exam has no help', 'Problems get harder or easier to match how you’re doing, and ideas come back for a quick review', 'Three times as many problems', 'Stars and points add up at the end, and Dr. Slug celebrates']],

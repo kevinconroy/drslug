@@ -2,6 +2,17 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.3, December 29, 2026
+
+- **Hint** (Guided only) works through the right answer and says why at each step. On a Lewis structure it builds the molecule in front of you, in the book's order (`js/worked.js`), then clears it so you can build it yourself. Everywhere else it fills in the answer with the reason. A hinted step earns 60% of its points, doesn't count toward mastering the idea, and adds an extra pill.
+- **Skip** moves a problem to the end of the test tube, and you come back to it. A finished electron count stays finished.
+- **Submit** replaces Lock it in, Lock the ions and the rest. It's always in the same place, right under the test tube.
+- After the electron count, the empty board says what's next: "Step 2 of 2, Now draw Cl₂". Exam gave no sign that there was a second step.
+- The row of dots is labeled **Valence electrons**, and the first structure of each game shows how to assign them.
+- **Odd numbers of electrons.** Tapping an atom always added a pair, so NO could reach 12 of 11. A tap now adds the single electron when only one is left, and the game says which atom gets it and why.
+- Messages in Guided give the reason, in short sentences.
+- Elements you've used stay lit in the periodic table and can still be tapped. The number goes away once there are none left to place.
+
 ## 2.2.1, December 29, 2026
 
 - Chain mode bug: after you cleared a molecule that wasn't the goal, the board was refilled for the next pill, so the goal could become impossible (H₂O₂ with no two oxygens side by side). The goal can now always be built.

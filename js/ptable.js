@@ -90,7 +90,7 @@
 .pt[data-focus] .el:not(.on){opacity:var(--dim)}
 .pt .on{z-index:2;outline:3px solid #0b2136;transform:scale(1.12);animation:wig 1.5s ease-in-out infinite;box-shadow:0 5px 0 #0003}.pt .on .sy{font:700 clamp(15px,4vw,24px)/1 var(--pf)}
 .pt .bd{position:absolute;top:-9px;right:-7px;min-width:19px;height:19px;border-radius:10px;background:var(--slug);color:var(--ink);font:700 13px/19px var(--pf);text-align:center;padding:0 3px;box-shadow:0 0 0 2px #fff}
-.pt .used{filter:grayscale(1);opacity:.6;animation:none;transform:none;box-shadow:none;outline-color:#0b213666}
+.pt .used{animation:none;transform:none;box-shadow:none}.pt .used .bd{display:none}
 .pt.still .facts{display:none}
 .pt.still .on{transform:none;animation:none;outline-offset:-2px;box-shadow:none}
 .pt .facts{display:flex;justify-content:center;gap:12px}.pt .facts:empty,.fams{display:none}.fact{display:grid;justify-items:center;gap:5px;align-items:center}
