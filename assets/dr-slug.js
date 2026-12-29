@@ -358,9 +358,9 @@ export function createDrSlug(el, options = {}) {
     const footErase = document.createElementNS(NS, "polygon");
     const fx = w / 898, fy = h / 1453;
     footErase.setAttribute("points",
-      [[605,1295],[765,1295],[825,1470],[585,1470]].map(([x,y]) => `${x*fx},${y*fy}`).join(" "));
+      [[585,1315],[750,1315],[805,1470],[568,1470]].map(([x,y]) => `${x*fx},${y*fy}`).join(" "));
     footErase.setAttribute("fill", "#000");
-    footErase.setAttribute("opacity", "0");
+    footErase.setAttribute("opacity", "1");
     footMask.appendChild(footErase);
     svg.appendChild(footMask);
     state.footErase = footErase;
@@ -708,7 +708,7 @@ export function createDrSlug(el, options = {}) {
        and settles like a real tail bone chain. */
     if (state.tailPath && state.tailJoints) {
       state.tailAmt = lerp(state.tailAmt, state.moving ? 1 : 0, clamp(dt * 2.2, 0, 1));
-      if (state.footErase) state.footErase.setAttribute("opacity", String(state.tailAmt));
+      if (state.footErase) state.footErase.setAttribute("opacity", "1"); // front foot removed from drawing
       const tsx = pw / 898, tsy = ph / 1453;
       const joints = state.tailJoints;
       for (let i = 1; i < joints.length; i++) {
