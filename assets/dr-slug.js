@@ -161,7 +161,7 @@ export function createDrSlug(el, options = {}) {
     x: 0, dir: 1, speed: opts.speed, moving: false,
     patrol: opts.patrol && !reduced, target: null,
     phase: Math.random() * Math.PI * 2, t: 0, prop: null,
-    propPop: 0, waveUntil: -1, trailFade: 0, destroyed: false,
+    propPop: 0, waveUntil: -1, waveStart: -1, trailFade: 0, destroyed: false,
     nextBlink: 2 + Math.random() * 2.5, blinkStart: -1, doubleBlink: false,
     velSmooth: 0, anticipation: 0, settle: 0, settleVel: 0,
     slices: [], lids: [],
@@ -345,7 +345,7 @@ export function createDrSlug(el, options = {}) {
     state.target = null;
     return api;
   }
-  function wave() { state.waveUntil = state.t + 1.1; return api; }
+  function wave() { state.waveStart = state.t; state.waveUntil = state.t + 1.7; return api; }
   function blink() { if (state.blinkStart < 0) { state.blinkStart = state.t; state.doubleBlink = false; } return api; }
   function destroy() {
     state.destroyed = true;
@@ -427,8 +427,11 @@ export function createDrSlug(el, options = {}) {
     state.propPop = Math.max(0, state.propPop - dt * 3.2);
     const pop = 1 + Math.sin(Math.min(1, state.propPop) * Math.PI) * 0.05;
     const waving = t < state.waveUntil;
-    const waveTilt = waving ? Math.sin((state.waveUntil - t) * 16) * 3.2 : 0;
-    const waveHop = waving ? Math.abs(Math.sin((state.waveUntil - t) * 8)) * -height * 0.02 : 0;
+    /* Wave is a keyframed arm clip (see arm code); the body only
+       adds a small head-tilt toward the wave and a gentle bounce. */
+    const waveEnv = waving ? Math.sin(clamp((t - state.waveStart) / 1.7, 0, 1) * Math.PI) : 0;
+    const waveTilt = waveEnv * 1.6;
+    const waveHop = waveEnv * -height * 0.006;
 
     /* Idle life: breathing + sway, fading out while moving. */
     const idleAmt = idleOn ? clamp(1 - movingAmt, 0, 1) : 0;
@@ -503,15 +506,32 @@ export function createDrSlug(el, options = {}) {
            rotates — a real kinematic chain, not a rigid slice. */
         const arm = ARMS[state.prop || opts.prop][slice.arm];
         const isProp = slice.arm === "prop";
-        const waveAmt = waving ? Math.sin((state.waveUntil - t) * 16) : 0;
         let shoulderRot, elbowRot;
         if (isProp) {
           shoulderRot = Math.sin(state.phase - 1.3) * 3.2 * movingAmt
-            + Math.sin(t * 1.7 - 0.8) * 1.0 * idleAmt
-            + (waving ? -14 + waveAmt * 6 : 0);
+            + Math.sin(t * 1.7 - 0.8) * 1.0 * idleAmt;
           elbowRot = Math.sin(state.phase - 1.9) * -5.0 * movingAmt
-            + Math.sin(t * 1.7 - 1.3) * -1.6 * idleAmt
-            + (waving ? 20 + waveAmt * 14 : 0);
+            + Math.sin(t * 1.7 - 1.3) * -1.6 * idleAmt;
+          if (waving) {
+            /* Stick-figure wave, keyframed on the joints:
+               anticipate (dip) -> raise (shoulder lifts upper arm to
+               near-horizontal, elbow bends forearm vertical) -> wave
+               (oscillation lives at the elbow, shoulder nearly still,
+               slight lag) -> lower. Angles are deltas from bind pose. */
+            const wt = t - state.waveStart;
+            const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+            const raise = smooth((wt - 0.18) / 0.34) * (1 - smooth((wt - 1.32) / 0.34));
+            const anticipate = Math.sin(clamp(wt / 0.18, 0, 1) * Math.PI) * (wt < 0.18 ? 1 : 0);
+            const osc = wt > 0.52 && wt < 1.32
+              ? Math.sin((wt - 0.52) * Math.PI * 2 * 2.1) : 0;
+            const oscEnv = smooth((wt - 0.52) / 0.12) * (1 - smooth((wt - 1.20) / 0.12));
+            shoulderRot = shoulderRot * (1 - raise)
+              + raise * (-26) + anticipate * 6
+              + osc * oscEnv * 3;            // shoulder barely moves
+            elbowRot = elbowRot * (1 - raise)
+              + raise * 42 + anticipate * -8
+              + osc * oscEnv * 13;           // wave lives at the elbow
+          }
         } else {
           shoulderRot = Math.sin(state.phase - 0.6) * 1.6 * movingAmt
             + Math.sin(t * 1.7 - 0.4) * 0.5 * idleAmt;
