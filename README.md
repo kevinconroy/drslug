@@ -38,7 +38,7 @@ It's laid out for a computer and works on phones and tablets too, with a mouse, 
 2. Add a line to `CHANGELOG.md`, and the short version players see to `js/version.js`.
 3. Push to `main`. GitHub runs the checks in `tests/`, then puts the game online. If a check fails, the site stays on the last good version.
 
-The first time only: **Settings, Pages, Source, GitHub Actions**.
+The game is at [slugchemistry.com](https://slugchemistry.com). **Settings, Pages** has the source set to GitHub Actions and the domain to `slugchemistry.com`. At Namecheap, four A records point `@` to GitHub (185.199.108.153 to 185.199.111.153) and a CNAME points `www` to `kevinconroy.github.io`.
 
 Mistakes and ideas go under **Issues**. There's a form for each, and the game links to it from **Settings, What's new**.
 
