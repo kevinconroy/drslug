@@ -656,7 +656,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (clean) { L.done = 1; L.rest = 0; L.r = o.r; if (G.again[key]) { G.got += .5 * (G.debt[I.id] || 0); delete G.debt[I.id]; I.keys.forEach(k => delete S.tricky[k]); } } else { L.done = 0; L.r = o.r; if (!G.again[key] && !G.brk[key]) G.debt[I.id] = (G.debt[I.id] || 0) + lost; }
     G.hot = clean ? G.hot + 1 : 0; const nx = G.queue[0]; if (G.lv && nx && nx !== G.lv.boss && !G.again[nx] && !G.brk[nx] && (G.hot > 1 || !clean)) { const k = COACH.tune(nx, G.lv.id, S.know, diff, clean ? 1 : -1, [key, ...G.queue]); if (k) G.queue[0] = k; }
     const brk = G.brk[key]; delete G.again[key]; delete G.brk[key]; if (!I.name || G.mode === 'test' || brk) return ''; const n = I.name;
-    return clean ? `<p class="idea ok">${rungs(o.r)}<b>${n}: cleared.</b>${o.r > was ? ['', ' The next one will be a little harder.', ' You’re ready to try this one in Exam.', ' That was with no help at all.'][o.r] : ''}</p>` : L.rest ? `<p class="idea">${rungs(o.r)}<b>${n}</b> can rest for today. It comes back in your next review.</p>` : `<p class="idea">${rungs(o.r)}<b>${n}</b> needs another look, so there’s an extra one in the tube.</p>`;
+    return clean ? `<p class="idea ok">${rungs(o.r)}<b>${n}: cleared.</b>${o.r > was ? ['', ' The next one will be a little harder.', ' You’re ready to try this one in Exam.', ' That was with no help at all.'][o.r] : ''}</p>` : L.rest ? `<p class="idea">${rungs(o.r)}<b>${n}</b> can rest for today. It comes back in your next review.</p>` : ''; // the extra pill has already dropped in, and that says it
   }
 
   /* solved */
@@ -743,8 +743,8 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   }
   function nameBond(n) {
     const b = asking; if (!b || busy) return; const x = by(b.a), y = by(b.b), h = x.el === 'H' || y.el === 'H';
-    if (n === 1 || h && n > 2 && G.tier.hints) { slip(); $('bondAsk').querySelector(`[data-n="${n}"]`).className = 'x'; SFX.play('no'); SLUG.mood('sad'); setTimeout(() => SLUG.is('sad') && SLUG.mood(''), 1500); return say(n === 1 ? 'A bond is a shared pair: one electron from each atom.' : 'Hydrogen only has room for 2.', true); }
-    push(); b.o = n / 2; b.pl = 1.4; (G.two = G.two || {})[pairOf(x, y)] = b.o; SFX.play('order', b.o); askBond(unsaid()); if (G.tier.gauge) note(`${x.el} and ${y.el} share <b>${n}</b> electrons`); else say(''); table();
+    if (h && n > 2 && G.tier.hints) { slip(); $('bondAsk').querySelector(`[data-n="${n}"]`).className = 'x'; SFX.play('no'); SLUG.mood('sad'); setTimeout(() => SLUG.is('sad') && SLUG.mood(''), 1500); return say('Hydrogen only has room for 2.', true); }
+    push(); b.o = n / 2; b.pl = 1.4; (G.two = G.two || {})[pairOf(x, y)] = b.o; SFX.play('order', b.o); askBond(unsaid()); if (G.tier.gauge) note(`${x.el} and ${y.el} share <b>${n}</b> electrons, ${n / 2} each`); else say(''); table();
   }
   $('bondAsk').addEventListener('click', e => { const b = e.target.closest('button'); if (b) nameBond(+b.dataset.n); });
   function join(t) { // t.m is dragged, t.o stays
@@ -839,7 +839,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
         if (p.quiz && !typed(p) && /^[1-9]$/.test(e.key)) { const b = $('con').querySelectorAll('.opts button')[e.key - 1]; if (b) { e.preventDefault(); return b.click(); } }
         if (p.k === 'build' && /^[a-z]$/i.test(e.key)) { e.preventDefault(); return elKey(e.key); } if (['build', 'flip'].includes(how(p)) && e.key === 'Backspace') { e.preventDefault(); return undo(); } }
       if (plain && p && !busy && e.key === 'Enter' && !typed(p) && p.k !== 'count' && !$('lock').hidden && e.target.tagName !== 'BUTTON') { e.preventDefault(); return $('lock').click(); } }
-    if ((e.key === 'z' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); undo(); } const p = G.phs[G.pi]; if (e.target.tagName === 'TEXTAREA') return; if (typed(p) && !busy) { if (/^[0-9.e-]$|^Backspace$/.test(e.key)) { e.preventDefault(); return pressNum(e.key === 'Backspace' ? 'x' : e.key); } if (e.key === 'Enter') { e.preventDefault(); return $('lock').click(); } } if (e.key === 'Enter' && pend && pend.skip && e.target.tagName !== 'BUTTON') { e.preventDefault(); return pend.go(); } if (p && p.k === 'count' && e.key === 'Enter' && !busy) { e.preventDefault(); return $('lock').click(); } if (p && p.k === 'count' && /^[0-9]$|^Backspace$/.test(e.key)) return press(e.key === 'Backspace' ? 'x' : e.key); if (p && p.k === 'build' && !busy && /^[1246]$/.test(e.key) && B.bonds.length) { if (!asking) askBond(B.bonds[B.bonds.length - 1]); nameBond(+e.key); } });
+    if ((e.key === 'z' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); undo(); } const p = G.phs[G.pi]; if (e.target.tagName === 'TEXTAREA') return; if (typed(p) && !busy) { if (/^[0-9.e-]$|^Backspace$/.test(e.key)) { e.preventDefault(); return pressNum(e.key === 'Backspace' ? 'x' : e.key); } if (e.key === 'Enter') { e.preventDefault(); return $('lock').click(); } } if (e.key === 'Enter' && pend && pend.skip && e.target.tagName !== 'BUTTON') { e.preventDefault(); return pend.go(); } if (p && p.k === 'count' && e.key === 'Enter' && !busy) { e.preventDefault(); return $('lock').click(); } if (p && p.k === 'count' && /^[0-9]$|^Backspace$/.test(e.key)) return press(e.key === 'Backspace' ? 'x' : e.key); if (p && p.k === 'build' && !busy && /^[246]$/.test(e.key) && B.bonds.length) { if (!asking) askBond(B.bonds[B.bonds.length - 1]); nameBond(+e.key); } });
 
   /* ---------- drawing ---------- */
   // On a computer the question is enlarged to fill its box, then eased back until all of it fits.

@@ -5,7 +5,7 @@ Players see a short version of this under **Settings**. Update `js/version.js` a
 ## 2.1, December 29, 2026
 
 - **UC Santa Cruz blue and gold.** The blackboard stays, now in a campus blue frame with a gold tray. The opening page looks out past the redwoods to Monterey Bay, and the stars you earn land in the night sky over the same bay (`js/campus.js`). Colors are the university's own: blue `#003c6c` and gold `#fdc700`.
-- **You say how many electrons each bond holds.** A new bond starts dashed with a question mark, and you pick 1, 2, 4 or 6 before it counts. Bonds to hydrogen or a halogen ask once per molecule. The board no longer stops you at the right number of dots, either.
+- **You say how many electrons each bond holds.** A new bond starts dashed with a question mark, and you pick 1 each (2 total), 2 each (4 total) or 3 each (6 total) before it counts. Bonds to hydrogen or a halogen ask once per molecule. The board no longer stops you at the right number of dots, either.
 - **A hand shows the moves on your first Lewis structure:** drag an atom from the periodic table, bring the next one close, then add a pair of electrons. Each one shows until you've done it once.
 - The periodic table is set in Barlow Semi Condensed, so the letters are bigger in the same boxes.
 - **A test tube to clear.** The problem you're on glows at the bottom. Get it right and it pops, and the rest fall. Miss it and an extra one on the same idea drops in, two pills later. Rush mode, which added pills on a timer, is gone.
