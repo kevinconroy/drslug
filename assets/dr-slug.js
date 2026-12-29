@@ -109,6 +109,23 @@ const ARMS = {
   },
 };
 
+
+/* Per-object arm motion: how each held thing changes the arm.
+   Liquids (flask, test tube) get strong hand stabilization — the
+   elbow counter-bends so the liquid stays level. The textbook is
+   heavy: stiffer, slower, smaller motion, and the wave becomes a
+   modest lift. The molecule model is light and bouncy. */
+const PROP_MOTION = {
+  flask:       { shoulderAmp: 2.6, elbowAmp: -6.0, lag: 1.3,
+                 waveRaise: -10, waveBend: 18, waveOsc: 9 },
+  "test-tube": { shoulderAmp: 2.8, elbowAmp: -6.4, lag: 1.3,
+                 waveRaise: -10, waveBend: 18, waveOsc: 10 },
+  molecule:    { shoulderAmp: 3.8, elbowAmp: -4.2, lag: 1.7,
+                 waveRaise: -8,  waveBend: 12, waveOsc: 15 },
+  textbook:    { shoulderAmp: 1.7, elbowAmp: -2.8, lag: 0.9,
+                 waveRaise: -7, waveBend: 12, waveOsc: 5 },
+};
+
 const svgCache = new Map();
 function loadSvg(url) {
   if (!svgCache.has(url)) {
@@ -355,7 +372,7 @@ export function createDrSlug(el, options = {}) {
     state.target = null;
     return api;
   }
-  function wave() { state.waveStart = state.t; state.waveUntil = state.t + 1.7; return api; }
+  function wave() { state.waveStart = state.t; state.waveUntil = state.t + 2.6; return api; }
   function blink() { if (state.blinkStart < 0) { state.blinkStart = state.t; state.doubleBlink = false; } return api; }
   function destroy() {
     state.destroyed = true;
@@ -439,7 +456,7 @@ export function createDrSlug(el, options = {}) {
     const waving = t < state.waveUntil;
     /* Wave is a keyframed arm clip (see arm code); the body only
        adds a small head-tilt toward the wave and a gentle bounce. */
-    const waveEnv = waving ? Math.sin(clamp((t - state.waveStart) / 1.7, 0, 1) * Math.PI) : 0;
+    const waveEnv = waving ? Math.sin(clamp((t - state.waveStart) / 2.6, 0, 1) * Math.PI) : 0;
     const waveTilt = waveEnv * 1.6;
     const waveHop = waveEnv * -height * 0.006;
 
@@ -511,7 +528,11 @@ export function createDrSlug(el, options = {}) {
         const depth = slice.band / Math.max(1, slice.bands - 1); // 0 midriff, 1 tail
         const wavePhase = state.phase * 2 - depth * 3.4;
         const amp = 3 + depth * depth * 17;
-        const dx = Math.sin(wavePhase) * amp * movingAmt;
+        /* Tail trails out behind him (to the left when facing right):
+           a leftward bias growing toward the tail, strongest as the
+           wave contracts, so the tail stretches back then pulls up. */
+        const trail = depth * depth * 30 * (0.55 + 0.45 * Math.sin(wavePhase - 1.2));
+        const dx = (Math.sin(wavePhase) * amp - trail) * movingAmt;
         const dy = -Math.max(0, Math.cos(wavePhase)) * (1 + depth * 5) * movingAmt;
         slice.g.setAttribute("transform", `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
       } else if (slice.kind === "arm") {
@@ -524,9 +545,10 @@ export function createDrSlug(el, options = {}) {
         const isProp = slice.arm === "prop";
         let shoulderRot, elbowRot;
         if (isProp) {
-          shoulderRot = Math.sin(state.phase - 1.3) * 3.2 * movingAmt
+          const pm = PROP_MOTION[state.prop || opts.prop];
+          shoulderRot = Math.sin(state.phase - pm.lag) * pm.shoulderAmp * movingAmt
             + Math.sin(t * 1.7 - 0.8) * 1.0 * idleAmt;
-          elbowRot = Math.sin(state.phase - 1.9) * -5.0 * movingAmt
+          elbowRot = Math.sin(state.phase - pm.lag - 0.6) * pm.elbowAmp * movingAmt
             + Math.sin(t * 1.7 - 1.3) * -1.6 * idleAmt;
           if (waving) {
             /* Stick-figure wave, keyframed on the joints:
@@ -536,17 +558,17 @@ export function createDrSlug(el, options = {}) {
                slight lag) -> lower. Angles are deltas from bind pose. */
             const wt = t - state.waveStart;
             const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-            const raise = smooth((wt - 0.18) / 0.34) * (1 - smooth((wt - 1.32) / 0.34));
-            const anticipate = Math.sin(clamp(wt / 0.18, 0, 1) * Math.PI) * (wt < 0.18 ? 1 : 0);
-            const osc = wt > 0.52 && wt < 1.32
-              ? Math.sin((wt - 0.52) * Math.PI * 2 * 2.1) : 0;
-            const oscEnv = smooth((wt - 0.52) / 0.12) * (1 - smooth((wt - 1.20) / 0.12));
+            const raise = smooth((wt - 0.28) / 0.52) * (1 - smooth((wt - 2.02) / 0.52));
+            const anticipate = Math.sin(clamp(wt / 0.28, 0, 1) * Math.PI) * (wt < 0.28 ? 1 : 0);
+            const osc = wt > 0.80 && wt < 2.02
+              ? Math.sin((wt - 0.80) * Math.PI * 2 * 1.4) : 0;
+            const oscEnv = smooth((wt - 0.80) / 0.18) * (1 - smooth((wt - 1.84) / 0.18));
             shoulderRot = shoulderRot * (1 - raise)
-              + raise * (-26) + anticipate * 6
+              + raise * pm.waveRaise + anticipate * 6
               + osc * oscEnv * 3;            // shoulder barely moves
             elbowRot = elbowRot * (1 - raise)
-              + raise * 42 + anticipate * -8
-              + osc * oscEnv * 13;           // wave lives at the elbow
+              + raise * pm.waveBend + anticipate * -8
+              + osc * oscEnv * pm.waveOsc;   // wave lives at the elbow
           }
         } else {
           shoulderRot = Math.sin(state.phase - 0.6) * 1.6 * movingAmt
