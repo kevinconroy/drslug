@@ -1,12 +1,17 @@
 /**
  * dr-slug.js — Dr. Slug animation library
  *
- * Renders the traced Dr. Slug artwork (dr-slug.svg and friends, vector
- * traces of the PNG reference) so the static pose matches the PNG exactly,
- * then animates the whole character the way a slug moves: pedal-wave
- * surges — stretch forward, surge, contract, rest — with lean, bob, a
- * soft shadow, and a fading slime trail. Props swap between the traced
- * poses: flask, test tube, molecule, textbook.
+ * Renders the Dr. Slug SVG poses (vector conversions of the PNG
+ * reference) so the static pose matches the PNG, then animates him the
+ * way a slug actually moves:
+ *   - pedal-wave locomotion: the foot ripples in traveling waves
+ *     (horizontal slices of the artwork offset in phase), velocity
+ *     surges and rests instead of sliding at constant speed
+ *   - whole-body stretch / squash / lean / bob, origin at the foot
+ *   - head lag: the head slice sways a beat behind the body
+ *   - idle life: slow breathing, gentle sway, periodic blinking
+ *   - soft shadow + fading slime trail
+ * Props swap between poses: flask, test tube, molecule, textbook.
  *
  * Usage (ES module, served over http so the SVG poses can be fetched):
  *   import { createDrSlug } from "./assets/dr-slug.js";
@@ -15,6 +20,7 @@
  *     prop: "flask",      // flask | test-tube | molecule | textbook
  *     patrol: true,       // glide back and forth across the stage
  *     speed: 46,          // average px per second (he surges and rests)
+ *     idle: true,         // breathing + blinking when still
  *     // assetBase: "./assets/",  // where the dr-slug*.svg poses live;
  *     // defaults to the folder this module was loaded from
  *   });
@@ -22,10 +28,12 @@
  *   slug.hold("molecule");
  *   slug.glideTo(0.8);    // fraction of stage width, or px if > 1
  *   slug.wave();          // happy bounce-tilt
+ *   slug.blink();
  *
- * No dependencies. Honors prefers-reduced-motion (no auto movement).
- * At rest the rendering is the traced SVG untransformed: it matches the
- * PNG reference. Turning around mirrors the artwork (name tag included).
+ * No dependencies. Honors prefers-reduced-motion (no auto movement,
+ * no idle animation). At rest the rendering is the SVG untransformed:
+ * it matches the PNG reference. Turning around mirrors the artwork
+ * (name tag included).
  */
 
 export const DR_SLUG_PROPS = {
@@ -43,6 +51,15 @@ const POSE_SIZE = {
   textbook: [1125, 1459],
 };
 
+/* Pupil centers per pose (measured from the PNGs), for blink lids.
+   Lid center sits slightly up-right of the pupil, over the eye white. */
+const EYES = {
+  flask: [[485, 355], [605, 355]],
+  "test-tube": [[494, 355], [614, 355]],
+  molecule: [[532, 373], [652, 366]],
+  textbook: [[478, 358], [597, 355]],
+};
+
 const svgCache = new Map();
 function loadSvg(url) {
   if (!svgCache.has(url)) {
@@ -56,16 +73,20 @@ function loadSvg(url) {
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
+let uid = 0;
 
 export function createDrSlug(el, options = {}) {
   if (!el) throw new Error("createDrSlug: an element is required");
   const opts = Object.assign(
-    { size: 260, prop: "flask", patrol: false, speed: 46, x: 0.08, assetBase: null },
+    { size: 260, prop: "flask", patrol: false, speed: 46, x: 0.08,
+      idle: true, assetBase: null },
     options
   );
   const assetBase = opts.assetBase ?? new URL("./", import.meta.url).href;
   const reduced = typeof matchMedia !== "undefined" &&
     matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const idleOn = opts.idle && !reduced;
+  const id = `drslug${++uid}`;
 
   if (getComputedStyle(el).position === "static") el.style.position = "relative";
   el.classList.add("dr-slug-stage");
@@ -92,6 +113,8 @@ export function createDrSlug(el, options = {}) {
     patrol: opts.patrol && !reduced, target: null,
     phase: Math.random() * Math.PI * 2, t: 0, prop: null,
     propPop: 0, waveUntil: -1, trailFade: 0, destroyed: false,
+    nextBlink: 2 + Math.random() * 2.5, blinkStart: -1,
+    slices: [], lids: [],
   };
   const poseWidth = (prop) => height * (POSE_SIZE[prop][0] / POSE_SIZE[prop][1]);
   const stageW = () => el.clientWidth || opts.size;
@@ -99,20 +122,80 @@ export function createDrSlug(el, options = {}) {
   state.x = clamp(opts.x <= 1 ? opts.x * Math.max(0, stageW() - opts.size) : opts.x, 0, maxX());
   if (state.patrol) state.moving = true;
 
+  /* Build the sliced artwork: head slice (lag), body slice, and six
+     foot slices (pedal-wave ripple). Each slice is a clipped clone of
+     the pose; at rest every offset is zero and the slices reassemble
+     into the exact static artwork. */
+  function buildSlices(svgText, prop) {
+    const [w, h] = POSE_SIZE[prop];
+    const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
+    const src = doc.querySelector("svg");
+    const defs = src.querySelector("defs");
+    const body = [...src.children].filter((n) => n.tagName !== "defs" &&
+      n.tagName !== "title" && n.tagName !== "desc");
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", "100%");
+    svg.setAttribute("preserveAspectRatio", "xMidYMax meet");
+    svg.style.display = "block";
+    if (defs) svg.appendChild(document.importNode(defs, true));
+
+    const pose = document.createElementNS(NS, "g");
+    for (const node of body) pose.appendChild(document.importNode(node, true));
+    /* Blink lids over the eyes, hidden until a blink. */
+    for (const [cx, cy] of EYES[prop]) {
+      const lid = document.createElementNS(NS, "ellipse");
+      lid.setAttribute("cx", cx); lid.setAttribute("cy", cy);
+      lid.setAttribute("rx", 47); lid.setAttribute("ry", 67);
+      lid.setAttribute("fill", "#FFC61A");
+      lid.setAttribute("stroke", "#1B1B1B");
+      lid.setAttribute("stroke-width", 5);
+      lid.setAttribute("class", "dr-slug-lid");
+      lid.style.transformOrigin = `${cx}px ${cy}px`;
+      lid.style.transform = "scaleY(0)";
+      pose.appendChild(lid);
+    }
+
+    const headCut = h * 0.30, footTop = h * 0.76, bands = 6;
+    const bandH = (h - footTop) / bands;
+    const regions = [
+      { kind: "head", y: -4, height: headCut + 6 },
+      { kind: "body", y: headCut - 2, height: footTop - headCut + 4 },
+    ];
+    for (let i = 0; i < bands; i++) {
+      regions.push({ kind: "foot", band: i,
+        y: footTop + i * bandH - 2, height: bandH + 4 });
+    }
+    state.slices = [];
+    regions.forEach((region, i) => {
+      const clip = document.createElementNS(NS, "clipPath");
+      clip.setAttribute("id", `${id}-clip${i}`);
+      const rect = document.createElementNS(NS, "rect");
+      rect.setAttribute("x", -w * 0.1);
+      rect.setAttribute("y", region.y);
+      rect.setAttribute("width", w * 1.2);
+      rect.setAttribute("height", region.height);
+      clip.appendChild(rect);
+      svg.appendChild(clip);
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("clip-path", `url(#${id}-clip${i})`);
+      g.appendChild(pose.cloneNode(true));
+      svg.appendChild(g);
+      state.slices.push({ g, ...region });
+    });
+    state.lids = [...svg.querySelectorAll(".dr-slug-lid")];
+    art.replaceChildren(svg);
+  }
+
   async function hold(name) {
     if (!(name in DR_SLUG_PROPS)) {
       throw new Error(`Dr. Slug cannot hold "${name}". Props: ${Object.keys(DR_SLUG_PROPS).join(", ")}`);
     }
     const svgText = await loadSvg(new URL(DR_SLUG_PROPS[name], assetBase).href);
     if (state.destroyed) return api;
-    art.innerHTML = svgText;
-    const svg = art.querySelector("svg");
-    if (svg) {
-      svg.setAttribute("width", "100%");
-      svg.setAttribute("height", "100%");
-      svg.setAttribute("preserveAspectRatio", "xMidYMax meet");
-      svg.style.display = "block";
-    }
+    buildSlices(svgText, name);
     state.propPop = state.prop ? 1 : 0; // pop on swap, not first render
     state.prop = name;
     wrap.style.width = `${Math.round(poseWidth(name))}px`;
@@ -142,6 +225,7 @@ export function createDrSlug(el, options = {}) {
     return api;
   }
   function wave() { state.waveUntil = state.t + 1.1; return api; }
+  function blink() { if (state.blinkStart < 0) state.blinkStart = state.t; return api; }
   function destroy() {
     state.destroyed = true;
     cancelAnimationFrame(raf);
@@ -149,7 +233,7 @@ export function createDrSlug(el, options = {}) {
   }
 
   const api = {
-    hold, glideTo, move, stop, patrol, wave, destroy,
+    hold, glideTo, move, stop, patrol, wave, blink, destroy,
     ready: null,
     get x() { return state.x; },
     get direction() { return state.dir; },
@@ -202,12 +286,15 @@ export function createDrSlug(el, options = {}) {
     const waveTilt = waving ? Math.sin((state.waveUntil - t) * 16) * 3.2 : 0;
     const waveHop = waving ? Math.abs(Math.sin((state.waveUntil - t) * 8)) * -height * 0.02 : 0;
 
+    /* Idle life: breathing + sway, fading out while moving. */
+    const idleAmt = idleOn ? clamp(1 - movingAmt, 0, 1) : 0;
+    const breathe = Math.sin(t * 1.7) * 0.004 * idleAmt;
+    const sway = Math.sin(t * 0.9) * 0.35 * idleAmt;
+
     wrap.style.transform = `translateX(${state.x}px)`;
-    /* Whole-character deformation. Identity at rest, so the static
-       rendering matches the PNG. Origin at the foot. */
     const sx = (state.dir < 0 ? -1 : 1) * (1 + stretch * 0.045) * pop;
-    const sy = (1 - Math.abs(stretch) * 0.022) * pop;
-    const lean = stretch * 2.0 + waveTilt;
+    const sy = (1 - Math.abs(stretch) * 0.022 + breathe) * pop;
+    const lean = stretch * 2.0 + waveTilt + sway;
     const bob = -Math.abs(stride) * movingAmt * height * 0.008 + waveHop;
     art.style.transform =
       `translateY(${bob}px) rotate(${lean}deg) scale(${sx}, ${sy})`;
@@ -218,6 +305,42 @@ export function createDrSlug(el, options = {}) {
     trail.style.opacity = String(state.trailFade * 0.85);
     trail.style.transform = state.dir < 0 ? "scaleX(-1)" : "";
     trail.style.left = state.dir < 0 ? "85%" : "-70%";
+
+    /* Slice animation: foot ripple + head lag. Offsets are in pose
+       units; zero when still, so the static pose is exact. */
+    const [pw, ph] = POSE_SIZE[state.prop || opts.prop];
+    for (const slice of state.slices) {
+      if (slice.kind === "foot") {
+        const wavePhase = state.phase * 2 - slice.band * 0.85;
+        const dx = Math.sin(wavePhase) * 14 * movingAmt;
+        const dy = Math.cos(wavePhase) * 4 * movingAmt;
+        slice.g.setAttribute("transform", `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+      } else if (slice.kind === "head") {
+        const lag = Math.sin(state.phase - 0.9) * movingAmt * 1.6
+          + Math.sin(t * 0.9 - 0.6) * 0.5 * idleAmt;
+        const neckX = pw * 0.42, neckY = ph * 0.30;
+        slice.g.setAttribute("transform",
+          `rotate(${lag.toFixed(3)} ${neckX.toFixed(0)} ${neckY.toFixed(0)})`);
+      }
+    }
+
+    /* Blinking. */
+    if (idleOn && state.blinkStart < 0 && t >= state.nextBlink) {
+      state.blinkStart = t;
+      state.nextBlink = t + 2.6 + Math.random() * 2.8;
+    }
+    if (state.blinkStart >= 0) {
+      const bt = (t - state.blinkStart) / 0.24;
+      if (bt >= 1) {
+        state.blinkStart = -1;
+        for (const lid of state.lids) lid.style.transform = "scaleY(0)";
+      } else {
+        const close = Math.sin(bt * Math.PI);
+        for (const lid of state.lids) {
+          lid.style.transform = `scaleY(${close.toFixed(3)})`;
+        }
+      }
+    }
 
     raf = requestAnimationFrame(frame);
   }

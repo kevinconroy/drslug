@@ -22,7 +22,7 @@
 <body>
 <main>
   <h1>Dr. Slug</h1>
-  <p>He glides the way a slug does — pedal waves, stretch, surge, contract, rest.
+  <p>He glides the way a slug does — pedal-wave foot ripple, stretch, surge, contract, rest. Watch him breathe and blink when he stops.
      Give him something to hold, send him across the stage, or make him wave.</p>
   <div id="stage"></div>
   <div class="row" id="props"></div>
@@ -31,6 +31,7 @@
     <button id="right">Glide right →</button>
     <button id="patrol">Patrol</button>
     <button id="wave">Wave</button>
+    <button id="blink">Blink</button>
   </div>
   <p>Library: <code>import { createDrSlug } from "./dr-slug.js"</code> —
      see <code>README.md</code> in this folder.</p>
@@ -50,6 +51,7 @@
   document.querySelector("#right").onclick = () => slug.glideTo(0.98);
   document.querySelector("#patrol").onclick = () => slug.patrol(true);
   document.querySelector("#wave").onclick = () => slug.wave();
+  document.querySelector("#blink").onclick = () => slug.blink();
 </script>
 </body>
 </html>
