@@ -4,8 +4,12 @@ labels: [idea]
 body:
   - type: textarea
     id: idea
-    attributes: { label: What would help? }
-    validations: { required: true }
+    attributes:
+      label: "What would help?"
+    validations:
+      required: true
   - type: input
     id: section
-    attributes: { label: Which book section or topic?, placeholder: '14.2 pH and pOH' }
+    attributes:
+      label: "Which book section or topic?"
+      placeholder: "14.2 pH and pOH"

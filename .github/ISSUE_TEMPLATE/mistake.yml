@@ -4,16 +4,32 @@ labels: [mistake]
 body:
   - type: dropdown
     id: kind
-    attributes: { label: What kind of problem?, options: [The chemistry is wrong, A hint or explanation is confusing, Something broke or looks off, Sound or music, Saving or progress] }
-    validations: { required: true }
+    attributes:
+      label: "What kind of problem?"
+      options:
+        - The chemistry is wrong
+        - A hint or explanation is confusing
+        - Something broke or looks off
+        - Sound or music
+        - Saving or progress
+    validations:
+      required: true
   - type: input
     id: where
-    attributes: { label: Where were you?, description: The level or section, and the molecule or question, placeholder: 'Level 11, H₂CO' }
-    validations: { required: true }
+    attributes:
+      label: "Where were you?"
+      description: "The level or section, and the molecule or question"
+      placeholder: "Level 11, H₂CO"
+    validations:
+      required: true
   - type: textarea
     id: what
-    attributes: { label: What happened, and what did you expect? }
-    validations: { required: true }
+    attributes:
+      label: "What happened, and what did you expect?"
+    validations:
+      required: true
   - type: input
     id: device
-    attributes: { label: Phone or computer, and browser, placeholder: 'Pixel 9, Chrome' }
+    attributes:
+      label: "Phone or computer, and browser"
+      placeholder: "Pixel 9, Chrome"
