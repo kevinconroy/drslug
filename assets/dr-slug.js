@@ -217,7 +217,7 @@ export function createDrSlug(el, options = {}) {
     propPop: 0, waveUntil: -1, waveStart: -1, trailFade: 0, destroyed: false,
     nextBlink: 2 + Math.random() * 2.5, blinkStart: -1, doubleBlink: false,
     velSmooth: 0, anticipation: 0, settle: 0, settleVel: 0,
-    slices: [], lids: [], tailPath: null, tailJoints: null, tailVel: null, tailAmt: 0,
+    slices: [], lids: [], footErase: null, tailPath: null, tailJoints: null, tailVel: null, tailAmt: 0,
   };
   const poseWidth = (prop) => height * (POSE_SIZE[prop][0] / POSE_SIZE[prop][1]);
   const stageW = () => el.clientWidth || opts.size;
@@ -333,6 +333,37 @@ export function createDrSlug(el, options = {}) {
     const tsx = w / 898, tsy = h / 1453;
     state.tailJoints = TAIL.rest.map(([x, y]) => [x * tsx, y * tsy]);
     state.tailVel = TAIL.rest.map(() => [0, 0]);
+
+    /* Foot mask: body mask plus an animated erase over the front
+       foot (right-pointing hump), so crawling keeps only the
+       center body. Erase strength follows tailAmt. */
+    const footMask = document.createElementNS(NS, "mask");
+    footMask.setAttribute("id", `${id}-footmask`);
+    footMask.setAttribute("maskUnits", "userSpaceOnUse");
+    footMask.setAttribute("x", -w); footMask.setAttribute("y", -h * 0.1);
+    footMask.setAttribute("width", w * 2.4); footMask.setAttribute("height", h * 1.2);
+    const fmBg = document.createElementNS(NS, "rect");
+    fmBg.setAttribute("x", -w); fmBg.setAttribute("y", -h * 0.1);
+    fmBg.setAttribute("width", w * 2.4); fmBg.setAttribute("height", h * 1.2);
+    fmBg.setAttribute("fill", "#fff");
+    footMask.appendChild(fmBg);
+    for (const armName of ["rack", "prop"]) {
+      for (const bone of ["upper", "fore"]) {
+        const hole = document.createElementNS(NS, "polygon");
+        hole.setAttribute("points", shrinkPoly(ARMS[prop][armName][bone], 0.93));
+        hole.setAttribute("fill", "#000");
+        footMask.appendChild(hole);
+      }
+    }
+    const footErase = document.createElementNS(NS, "polygon");
+    const fx = w / 898, fy = h / 1453;
+    footErase.setAttribute("points",
+      [[560,1240],[760,1240],[820,1453],[540,1453]].map(([x,y]) => `${x*fx},${y*fy}`).join(" "));
+    footErase.setAttribute("fill", "#000");
+    footErase.setAttribute("opacity", "0");
+    footMask.appendChild(footErase);
+    svg.appendChild(footMask);
+    state.footErase = footErase;
     state.slices = [];
     regions.forEach((region, i) => {
       const clip = document.createElementNS(NS, "clipPath");
@@ -378,7 +409,7 @@ export function createDrSlug(el, options = {}) {
         g.appendChild(masked);
       } else if (region.kind === "foot") {
         const masked = document.createElementNS(NS, "g");
-        masked.setAttribute("mask", `url(#${id}-bodymask)`);
+        masked.setAttribute("mask", `url(#${id}-footmask)`);
         masked.appendChild(clone);
         g.appendChild(masked);
       } else {
@@ -604,8 +635,7 @@ export function createDrSlug(el, options = {}) {
         const uncoil = Math.max(0, depth - 0.55) / 0.45 * state.tailAmt;
         /* One tail only: the artwork's coiled humps fade out as the
            ribbon tail extends, so he doesn't sprout three tails. */
-        slice.g.setAttribute("opacity",
-          String(1 - Math.max(0, depth - 0.72) / 0.28 * state.tailAmt * 0.97));
+        slice.g.setAttribute("opacity", "1");
         slice.g.setAttribute("transform",
           `translate(${(dx - uncoil * 46).toFixed(2)} ${(dy + uncoil * 16).toFixed(2)})`);
       } else if (slice.kind === "arm") {
@@ -678,6 +708,7 @@ export function createDrSlug(el, options = {}) {
        and settles like a real tail bone chain. */
     if (state.tailPath && state.tailJoints) {
       state.tailAmt = lerp(state.tailAmt, state.moving ? 1 : 0, clamp(dt * 2.2, 0, 1));
+      if (state.footErase) state.footErase.setAttribute("opacity", String(state.tailAmt));
       const tsx = pw / 898, tsy = ph / 1453;
       const joints = state.tailJoints;
       for (let i = 1; i < joints.length; i++) {
@@ -716,7 +747,7 @@ export function createDrSlug(el, options = {}) {
       };
       state.tailPath.setAttribute("d",
         smoothPath(left) + " " + smoothPath(right.reverse()).replace(/^M/, "L") + " Z");
-      state.tailPath.setAttribute("opacity", String(0.25 + state.tailAmt * 0.75));
+      state.tailPath.setAttribute("opacity", "0"); // center body is the tail; no added ribbon
     }
 
     raf = requestAnimationFrame(frame);
