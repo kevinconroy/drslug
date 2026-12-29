@@ -60,6 +60,55 @@ const EYES = {
   textbook: [[478, 358], [597, 355]],
 };
 
+
+/* Arm anatomy, measured from the PNGs. Each arm is two bones:
+   upper arm (coat sleeve) rotating at the shoulder, forearm + hand +
+   held prop rotating at the elbow. Sprites are polygon-clipped from
+   the pose artwork; a coat patch covers the arm in the body layer so
+   no ghost of the original arm shows when it moves. */
+const ARMS = {
+  flask: {
+    prop: { shoulder: [545, 690], elbow: [665, 905],
+      upper: "505,640 620,690 735,875 655,950 520,790",
+      fore: "630,780 700,545 905,545 905,860 705,925",
+      patch: "505,640 620,690 735,875 700,925 560,900 500,760" },
+    rack: { shoulder: [235, 720], elbow: [185, 1000],
+      upper: "150,690 315,720 320,1050 135,1030",
+      fore: "175,825 455,825 455,1130 195,1130",
+      patch: "150,690 260,710 255,1010 135,1030" },
+  },
+  "test-tube": {
+    prop: { shoulder: [545, 690], elbow: [665, 905],
+      upper: "505,640 620,690 735,875 655,950 520,790",
+      fore: "630,780 675,520 830,520 800,860 705,925",
+      patch: "505,640 620,690 735,875 700,925 560,900 500,760" },
+    rack: { shoulder: [235, 720], elbow: [185, 1000],
+      upper: "150,690 315,720 320,1050 135,1030",
+      fore: "175,825 455,825 455,1130 195,1130",
+      patch: "150,690 260,710 255,1010 135,1030" },
+  },
+  molecule: {
+    prop: { shoulder: [625, 725], elbow: [770, 835],
+      upper: "585,675 700,700 845,800 770,895 600,815",
+      fore: "735,850 800,540 1148,240 1148,720 880,900",
+      patch: "585,675 700,700 845,800 800,880 620,840" },
+    rack: { shoulder: [270, 745], elbow: [215, 1030],
+      upper: "175,715 350,745 355,1080 160,1060",
+      fore: "205,855 490,855 490,1160 225,1160",
+      patch: "175,715 290,735 285,1040 160,1060" },
+  },
+  textbook: {
+    prop: { shoulder: [560, 700], elbow: [690, 915],
+      upper: "520,650 640,700 760,885 680,960 540,800",
+      fore: "650,790 760,470 1125,430 1125,760 730,935",
+      patch: "520,650 640,700 760,885 720,935 580,910 515,770" },
+    rack: { shoulder: [240, 730], elbow: [190, 1010],
+      upper: "155,700 320,730 325,1060 140,1040",
+      fore: "180,835 460,835 460,1140 200,1140",
+      patch: "155,700 265,720 260,1020 140,1040" },
+  },
+};
+
 const svgCache = new Map();
 function loadSvg(url) {
   if (!svgCache.has(url)) {
@@ -184,16 +233,12 @@ export function createDrSlug(el, options = {}) {
     const regions = [
       { kind: "head", y: -4, height: headCut + 6 },
       { kind: "body", y: headCut - 2, height: footTop - headCut + 4 },
-      /* Arms as overlapping slices for secondary motion. The prop arm
-         (right, holding the prop up) and rack arm (left, cradling the
-         test tube rack) rotate a degree or two around their shoulders,
-         lagging the body — follow-through, not rigid attachment. */
-      { kind: "arm-prop", x: w * 0.58, y: h * 0.36,
-        width: w * 0.52, height: h * 0.34,
-        pivotX: w * 0.60, pivotY: h * 0.42 },
-      { kind: "arm-rack", x: -w * 0.05, y: h * 0.52,
-        width: w * 0.50, height: h * 0.32,
-        pivotX: w * 0.20, pivotY: h * 0.56 },
+      /* Arms as independent two-bone chains (see ARMS): upper arm at
+         the shoulder, forearm+hand+prop at the elbow. */
+      { kind: "arm", arm: "rack", bone: "upper" },
+      { kind: "arm", arm: "rack", bone: "fore" },
+      { kind: "arm", arm: "prop", bone: "upper" },
+      { kind: "arm", arm: "prop", bone: "fore" },
     ];
     for (let i = 0; i < bands; i++) {
       regions.push({ kind: "foot", band: i,
@@ -203,16 +248,55 @@ export function createDrSlug(el, options = {}) {
     regions.forEach((region, i) => {
       const clip = document.createElementNS(NS, "clipPath");
       clip.setAttribute("id", `${id}-clip${i}`);
-      const rect = document.createElementNS(NS, "rect");
-      rect.setAttribute("x", region.x ?? -w * 0.1);
-      rect.setAttribute("y", region.y);
-      rect.setAttribute("width", region.width ?? w * 1.2);
-      rect.setAttribute("height", region.height);
-      clip.appendChild(rect);
+      if (region.kind === "arm") {
+        const poly = document.createElementNS(NS, "polygon");
+        poly.setAttribute("points", ARMS[prop][region.arm][region.bone]);
+        clip.appendChild(poly);
+      } else {
+        const rect = document.createElementNS(NS, "rect");
+        rect.setAttribute("x", region.x ?? -w * 0.1);
+        rect.setAttribute("y", region.y);
+        rect.setAttribute("width", region.width ?? w * 1.2);
+        rect.setAttribute("height", region.height);
+        clip.appendChild(rect);
+      }
       svg.appendChild(clip);
       const g = document.createElementNS(NS, "g");
       g.setAttribute("clip-path", `url(#${id}-clip${i})`);
-      g.appendChild(pose.cloneNode(true));
+      const clone = pose.cloneNode(true);
+      if (region.kind === "body") {
+        /* Erase the arms from the body layer (mask), over a coat patch
+           shaped like the torso, so moving arms leave no ghost and
+           the coat shows behind them. Arm sprites draw on top. */
+        for (const armName of ["rack", "prop"]) {
+          const patch = document.createElementNS(NS, "polygon");
+          patch.setAttribute("points", ARMS[prop][armName].patch);
+          patch.setAttribute("fill", "url(#coatGrad)");
+          g.appendChild(patch);
+        }
+        const mask = document.createElementNS(NS, "mask");
+        mask.setAttribute("id", `${id}-bodymask`);
+        const maskBg = document.createElementNS(NS, "rect");
+        maskBg.setAttribute("x", -w * 0.1); maskBg.setAttribute("y", -h * 0.1);
+        maskBg.setAttribute("width", w * 1.2); maskBg.setAttribute("height", h * 1.2);
+        maskBg.setAttribute("fill", "#fff");
+        mask.appendChild(maskBg);
+        for (const armName of ["rack", "prop"]) {
+          for (const bone of ["upper", "fore"]) {
+            const hole = document.createElementNS(NS, "polygon");
+            hole.setAttribute("points", ARMS[prop][armName][bone]);
+            hole.setAttribute("fill", "#000");
+            mask.appendChild(hole);
+          }
+        }
+        svg.appendChild(mask);
+        const masked = document.createElementNS(NS, "g");
+        masked.setAttribute("mask", `url(#${id}-bodymask)`);
+        masked.appendChild(clone);
+        g.appendChild(masked);
+      } else {
+        g.appendChild(clone);
+      }
       svg.appendChild(g);
       state.slices.push({ g, ...region });
     });
@@ -411,21 +495,42 @@ export function createDrSlug(el, options = {}) {
         const dx = Math.sin(wavePhase) * 14 * movingAmt;
         const dy = Math.cos(wavePhase) * 4 * movingAmt;
         slice.g.setAttribute("transform", `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
-      } else if (slice.kind === "arm-prop") {
-        /* Prop arm: counter-sways against the stride, lifts on wave. */
-        const rot = Math.sin(state.phase - 1.4) * 2.2 * movingAmt
-          + Math.sin(t * 1.7 - 0.8) * 0.8 * idleAmt
-          + (waving ? Math.sin((state.waveUntil - t) * 16) * 7 : 0);
-        const lift = -Math.abs(Math.sin(state.phase - 1.4)) * 6 * movingAmt;
-        slice.g.setAttribute("transform",
-          `rotate(${rot.toFixed(3)} ${slice.pivotX.toFixed(0)} ${slice.pivotY.toFixed(0)}) translate(0 ${lift.toFixed(2)})`);
-      } else if (slice.kind === "arm-rack") {
-        /* Rack arm cradles: smaller, opposite phase, mostly bob. */
-        const rot = Math.sin(state.phase - 0.5) * 1.1 * movingAmt
-          + Math.sin(t * 1.7 - 0.4) * 0.4 * idleAmt;
-        const bobY = Math.cos(state.phase * 2 - 0.5) * 3 * movingAmt;
-        slice.g.setAttribute("transform",
-          `rotate(${rot.toFixed(3)} ${slice.pivotX.toFixed(0)} ${slice.pivotY.toFixed(0)}) translate(0 ${bobY.toFixed(2)})`);
+      } else if (slice.kind === "arm") {
+        /* Independent two-bone arms. Shoulder swings with lag behind
+           the stride; the elbow counter-bends so the held prop stays
+           steadier than the body (hand stabilization). The forearm
+           sprite is translated to follow the elbow as the upper arm
+           rotates — a real kinematic chain, not a rigid slice. */
+        const arm = ARMS[state.prop || opts.prop][slice.arm];
+        const isProp = slice.arm === "prop";
+        const waveAmt = waving ? Math.sin((state.waveUntil - t) * 16) : 0;
+        let shoulderRot, elbowRot;
+        if (isProp) {
+          shoulderRot = Math.sin(state.phase - 1.3) * 3.2 * movingAmt
+            + Math.sin(t * 1.7 - 0.8) * 1.0 * idleAmt
+            + (waving ? -14 + waveAmt * 6 : 0);
+          elbowRot = Math.sin(state.phase - 1.9) * -5.0 * movingAmt
+            + Math.sin(t * 1.7 - 1.3) * -1.6 * idleAmt
+            + (waving ? 20 + waveAmt * 14 : 0);
+        } else {
+          shoulderRot = Math.sin(state.phase - 0.6) * 1.6 * movingAmt
+            + Math.sin(t * 1.7 - 0.4) * 0.5 * idleAmt;
+          elbowRot = Math.sin(state.phase - 1.1) * -2.6 * movingAmt
+            + Math.sin(t * 1.7 - 0.9) * -0.8 * idleAmt;
+        }
+        if (slice.bone === "upper") {
+          slice.g.setAttribute("transform",
+            `rotate(${shoulderRot.toFixed(3)} ${arm.shoulder[0]} ${arm.shoulder[1]})`);
+        } else {
+          const a = shoulderRot * Math.PI / 180;
+          const dx = arm.elbow[0] - arm.shoulder[0];
+          const dy = arm.elbow[1] - arm.shoulder[1];
+          const ex = arm.shoulder[0] + dx * Math.cos(a) - dy * Math.sin(a);
+          const ey = arm.shoulder[1] + dx * Math.sin(a) + dy * Math.cos(a);
+          slice.g.setAttribute("transform",
+            `translate(${(ex - arm.elbow[0]).toFixed(2)} ${(ey - arm.elbow[1]).toFixed(2)}) ` +
+            `rotate(${(shoulderRot + elbowRot).toFixed(3)} ${arm.elbow[0]} ${arm.elbow[1]})`);
+        }
       } else if (slice.kind === "head") {
         const lag = Math.sin(state.phase - 0.9) * movingAmt * 1.6
           + Math.sin(t * 0.9 - 0.6) * 0.5 * idleAmt + blinkDip * 0.7;
