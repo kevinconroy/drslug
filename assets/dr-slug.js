@@ -113,7 +113,8 @@ export function createDrSlug(el, options = {}) {
     patrol: opts.patrol && !reduced, target: null,
     phase: Math.random() * Math.PI * 2, t: 0, prop: null,
     propPop: 0, waveUntil: -1, trailFade: 0, destroyed: false,
-    nextBlink: 2 + Math.random() * 2.5, blinkStart: -1,
+    nextBlink: 2 + Math.random() * 2.5, blinkStart: -1, doubleBlink: false,
+    velSmooth: 0, anticipation: 0, settle: 0, settleVel: 0,
     slices: [], lids: [],
   };
   const poseWidth = (prop) => height * (POSE_SIZE[prop][0] / POSE_SIZE[prop][1]);
@@ -144,25 +145,55 @@ export function createDrSlug(el, options = {}) {
 
     const pose = document.createElementNS(NS, "g");
     for (const node of body) pose.appendChild(document.importNode(node, true));
-    /* Blink lids over the eyes, hidden until a blink. */
-    for (const [cx, cy] of EYES[prop]) {
-      const lid = document.createElementNS(NS, "ellipse");
-      lid.setAttribute("cx", cx); lid.setAttribute("cy", cy);
-      lid.setAttribute("rx", 47); lid.setAttribute("ry", 67);
-      lid.setAttribute("fill", "#FFC61A");
-      lid.setAttribute("stroke", "#1B1B1B");
-      lid.setAttribute("stroke-width", 5);
+    /* Blink lids: a yellow lid slides down over each eye, clipped to
+       the eye shape, with an ink lash line on its lower edge. Real
+       blinks close fast and open slower; the head dips a touch. */
+    EYES[prop].forEach(([cx, cy], i) => {
+      const clip = document.createElementNS(NS, "clipPath");
+      clip.setAttribute("id", `${id}-eye${i}`);
+      const eyeShape = document.createElementNS(NS, "ellipse");
+      eyeShape.setAttribute("cx", cx); eyeShape.setAttribute("cy", cy);
+      eyeShape.setAttribute("rx", 47); eyeShape.setAttribute("ry", 67);
+      clip.appendChild(eyeShape);
+      pose.appendChild(clip);
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("clip-path", `url(#${id}-eye${i})`);
+      const lid = document.createElementNS(NS, "g");
       lid.setAttribute("class", "dr-slug-lid");
-      lid.style.transformOrigin = `${cx}px ${cy}px`;
-      lid.style.transform = "scaleY(0)";
-      pose.appendChild(lid);
-    }
+      lid.dataset.cy = cy;
+      const cover = document.createElementNS(NS, "rect");
+      cover.setAttribute("x", cx - 50); cover.setAttribute("y", cy - 70);
+      cover.setAttribute("width", 100); cover.setAttribute("height", 140);
+      cover.setAttribute("fill", "#FFC61A");
+      lid.appendChild(cover);
+      const lash = document.createElementNS(NS, "path");
+      lash.setAttribute("d",
+        `M${cx - 47} ${cy + 58} Q${cx} ${cy + 84} ${cx + 47} ${cy + 58}`);
+      lash.setAttribute("fill", "none");
+      lash.setAttribute("stroke", "#1B1B1B");
+      lash.setAttribute("stroke-width", 6);
+      lash.setAttribute("stroke-linecap", "round");
+      lid.appendChild(lash);
+      lid.setAttribute("transform", "translate(0 -142)");
+      g.appendChild(lid);
+      pose.appendChild(g);
+    });
 
     const headCut = h * 0.30, footTop = h * 0.76, bands = 6;
     const bandH = (h - footTop) / bands;
     const regions = [
       { kind: "head", y: -4, height: headCut + 6 },
       { kind: "body", y: headCut - 2, height: footTop - headCut + 4 },
+      /* Arms as overlapping slices for secondary motion. The prop arm
+         (right, holding the prop up) and rack arm (left, cradling the
+         test tube rack) rotate a degree or two around their shoulders,
+         lagging the body — follow-through, not rigid attachment. */
+      { kind: "arm-prop", x: w * 0.58, y: h * 0.36,
+        width: w * 0.52, height: h * 0.34,
+        pivotX: w * 0.60, pivotY: h * 0.42 },
+      { kind: "arm-rack", x: -w * 0.05, y: h * 0.52,
+        width: w * 0.50, height: h * 0.32,
+        pivotX: w * 0.20, pivotY: h * 0.56 },
     ];
     for (let i = 0; i < bands; i++) {
       regions.push({ kind: "foot", band: i,
@@ -173,9 +204,9 @@ export function createDrSlug(el, options = {}) {
       const clip = document.createElementNS(NS, "clipPath");
       clip.setAttribute("id", `${id}-clip${i}`);
       const rect = document.createElementNS(NS, "rect");
-      rect.setAttribute("x", -w * 0.1);
+      rect.setAttribute("x", region.x ?? -w * 0.1);
       rect.setAttribute("y", region.y);
-      rect.setAttribute("width", w * 1.2);
+      rect.setAttribute("width", region.width ?? w * 1.2);
       rect.setAttribute("height", region.height);
       clip.appendChild(rect);
       svg.appendChild(clip);
@@ -203,10 +234,16 @@ export function createDrSlug(el, options = {}) {
     return api;
   }
 
+  function startMoving() {
+    if (!state.moving && Math.abs(state.velSmooth) < 4 && !reduced) {
+      state.anticipation = 0.28; // crouch-and-stretch before launch
+    }
+    state.moving = true;
+  }
   function glideTo(x) {
     state.target = clamp(x <= 1 ? x * maxX() : x, 0, maxX());
     state.patrol = false;
-    state.moving = true;
+    startMoving();
     return api;
   }
   function move(dir = 1, speed = opts.speed) {
@@ -214,18 +251,18 @@ export function createDrSlug(el, options = {}) {
     state.speed = speed;
     state.target = null;
     state.patrol = false;
-    state.moving = true;
+    startMoving();
     return api;
   }
   function stop() { state.moving = false; state.target = null; state.patrol = false; return api; }
   function patrol(on = true) {
     state.patrol = on && !reduced;
-    state.moving = state.patrol;
+    if (state.patrol) startMoving(); else state.moving = false;
     state.target = null;
     return api;
   }
   function wave() { state.waveUntil = state.t + 1.1; return api; }
-  function blink() { if (state.blinkStart < 0) state.blinkStart = state.t; return api; }
+  function blink() { if (state.blinkStart < 0) { state.blinkStart = state.t; state.doubleBlink = false; } return api; }
   function destroy() {
     state.destroyed = true;
     cancelAnimationFrame(raf);
@@ -257,25 +294,48 @@ export function createDrSlug(el, options = {}) {
     if (state.moving && !reduced) {
       if (state.target !== null) {
         const dx = state.target - state.x;
-        if (Math.abs(dx) < 3) { state.x = state.target; state.target = null; state.moving = false; }
+        if (Math.abs(dx) < 3) {
+          state.x = state.target; state.target = null; state.moving = false;
+          state.settleVel = -2.6; state.velSmooth = 0;
+        }
         else state.dir = dx > 0 ? 1 : -1;
       }
-      if (state.moving) {
+      if (state.moving && state.anticipation > 0) {
+        state.anticipation = Math.max(0, state.anticipation - dt);
+        if (state.target !== null) {
+          state.dir = state.target >= state.x ? 1 : -1;
+        }
+      } else if (state.moving) {
         state.phase += dt * (state.speed / 26) * Math.PI;
         const surge = Math.pow(Math.max(0, Math.sin(state.phase)), 1.6);
+        /* Slow-in near the target: ease by remaining distance. */
         const approach = state.target !== null
-          ? clamp(Math.abs(state.target - state.x) / 140, 0.35, 1) : 1;
-        vel = state.dir * state.speed * (0.15 + 2.2 * surge) * approach;
+          ? clamp(Math.sqrt(Math.abs(state.target - state.x) / 160), 0.22, 1) : 1;
+        const targetVel = state.dir * state.speed * (0.30 + 1.9 * surge) * approach;
+        /* Acceleration smoothing: mass, not instant velocity. */
+        const rate = Math.abs(targetVel) > Math.abs(state.velSmooth) ? 2.6 : 4.5;
+        state.velSmooth = lerp(state.velSmooth, targetVel, clamp(dt * rate, 0, 1));
+        vel = state.velSmooth;
         state.x += vel * dt;
         if (state.x <= 0 || state.x >= maxX()) {
           state.x = clamp(state.x, 0, maxX());
-          if (state.patrol) state.dir *= -1;
-          else if (state.target === null) state.moving = false;
+          if (state.patrol) {
+            state.dir *= -1;
+            state.anticipation = 0.18; // pause, gather, turn
+            state.velSmooth = 0;
+          } else if (state.target === null) {
+            state.moving = false;
+            state.settleVel = -2.2; // squash-settle on arrival
+          }
         }
       }
     } else {
       state.phase = lerp(state.phase, Math.round(state.phase / Math.PI) * Math.PI, dt * 2);
+      state.velSmooth = lerp(state.velSmooth, 0, clamp(dt * 6, 0, 1));
     }
+    /* Settle spring: damped oscillation after stopping. */
+    state.settleVel += (-state.settle * 90 - state.settleVel * 9) * dt;
+    state.settle += state.settleVel * dt;
     const stride = Math.sin(state.phase);
     const movingAmt = clamp(Math.abs(vel) / Math.max(1, state.speed), 0, 1.4);
     const stretch = stride * movingAmt;
@@ -292,9 +352,15 @@ export function createDrSlug(el, options = {}) {
     const sway = Math.sin(t * 0.9) * 0.35 * idleAmt;
 
     wrap.style.transform = `translateX(${state.x}px)`;
-    const sx = (state.dir < 0 ? -1 : 1) * (1 + stretch * 0.045) * pop;
-    const sy = (1 - Math.abs(stretch) * 0.022 + breathe) * pop;
-    const lean = stretch * 2.0 + waveTilt + sway;
+    const antic = state.anticipation > 0
+      ? Math.sin((0.28 - state.anticipation) / 0.28 * Math.PI) : 0;
+    const sx = (state.dir < 0 ? -1 : 1) *
+      (1 + stretch * 0.045 + antic * 0.03 - state.settle * 0.012) * pop;
+    const sy = (1 - Math.abs(stretch) * 0.022 + breathe
+      - antic * 0.035 + state.settle * 0.016) * pop;
+    const banking = clamp(state.velSmooth / Math.max(1, state.speed), -1.4, 1.4) * 1.1;
+    const lean = stretch * 2.0 + waveTilt + sway + banking
+      - antic * state.dir * 2.4;
     const bob = -Math.abs(stride) * movingAmt * height * 0.008 + waveHop;
     art.style.transform =
       `translateY(${bob}px) rotate(${lean}deg) scale(${sx}, ${sy})`;
@@ -306,6 +372,36 @@ export function createDrSlug(el, options = {}) {
     trail.style.transform = state.dir < 0 ? "scaleX(-1)" : "";
     trail.style.left = state.dir < 0 ? "85%" : "-70%";
 
+    let blinkDip = 0;
+    /* Blinking. */
+    if (idleOn && state.blinkStart < 0 && t >= state.nextBlink) {
+      state.blinkStart = t;
+      state.doubleBlink = Math.random() < 0.22;
+      state.nextBlink = t + 2.6 + Math.random() * 2.8;
+    }
+    if (state.blinkStart >= 0) {
+      /* Asymmetric blink: 70ms close, brief hold, 160ms open.
+         Occasionally a double blink. */
+      const bt = t - state.blinkStart;
+      const total = state.doubleBlink ? 0.62 : 0.30;
+      if (bt >= total) {
+        state.blinkStart = -1;
+        for (const lid of state.lids) lid.setAttribute("transform", "translate(0 -142)");
+      } else {
+        const phase = state.doubleBlink && bt > 0.31 ? bt - 0.31 : bt;
+        let close;
+        if (phase < 0.07) close = phase / 0.07;
+        else if (phase < 0.14) close = 1;
+        else close = Math.max(0, 1 - (phase - 0.14) / 0.16);
+        close = close * close * (3 - 2 * close); // smoothstep
+        blinkDip = close;
+        for (const lid of state.lids) {
+          lid.setAttribute("transform",
+            `translate(0 ${(-142 * (1 - close)).toFixed(1)})`);
+        }
+      }
+    }
+
     /* Slice animation: foot ripple + head lag. Offsets are in pose
        units; zero when still, so the static pose is exact. */
     const [pw, ph] = POSE_SIZE[state.prop || opts.prop];
@@ -315,30 +411,27 @@ export function createDrSlug(el, options = {}) {
         const dx = Math.sin(wavePhase) * 14 * movingAmt;
         const dy = Math.cos(wavePhase) * 4 * movingAmt;
         slice.g.setAttribute("transform", `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+      } else if (slice.kind === "arm-prop") {
+        /* Prop arm: counter-sways against the stride, lifts on wave. */
+        const rot = Math.sin(state.phase - 1.4) * 2.2 * movingAmt
+          + Math.sin(t * 1.7 - 0.8) * 0.8 * idleAmt
+          + (waving ? Math.sin((state.waveUntil - t) * 16) * 7 : 0);
+        const lift = -Math.abs(Math.sin(state.phase - 1.4)) * 6 * movingAmt;
+        slice.g.setAttribute("transform",
+          `rotate(${rot.toFixed(3)} ${slice.pivotX.toFixed(0)} ${slice.pivotY.toFixed(0)}) translate(0 ${lift.toFixed(2)})`);
+      } else if (slice.kind === "arm-rack") {
+        /* Rack arm cradles: smaller, opposite phase, mostly bob. */
+        const rot = Math.sin(state.phase - 0.5) * 1.1 * movingAmt
+          + Math.sin(t * 1.7 - 0.4) * 0.4 * idleAmt;
+        const bobY = Math.cos(state.phase * 2 - 0.5) * 3 * movingAmt;
+        slice.g.setAttribute("transform",
+          `rotate(${rot.toFixed(3)} ${slice.pivotX.toFixed(0)} ${slice.pivotY.toFixed(0)}) translate(0 ${bobY.toFixed(2)})`);
       } else if (slice.kind === "head") {
         const lag = Math.sin(state.phase - 0.9) * movingAmt * 1.6
-          + Math.sin(t * 0.9 - 0.6) * 0.5 * idleAmt;
+          + Math.sin(t * 0.9 - 0.6) * 0.5 * idleAmt + blinkDip * 0.7;
         const neckX = pw * 0.42, neckY = ph * 0.30;
         slice.g.setAttribute("transform",
           `rotate(${lag.toFixed(3)} ${neckX.toFixed(0)} ${neckY.toFixed(0)})`);
-      }
-    }
-
-    /* Blinking. */
-    if (idleOn && state.blinkStart < 0 && t >= state.nextBlink) {
-      state.blinkStart = t;
-      state.nextBlink = t + 2.6 + Math.random() * 2.8;
-    }
-    if (state.blinkStart >= 0) {
-      const bt = (t - state.blinkStart) / 0.24;
-      if (bt >= 1) {
-        state.blinkStart = -1;
-        for (const lid of state.lids) lid.style.transform = "scaleY(0)";
-      } else {
-        const close = Math.sin(bt * Math.PI);
-        for (const lid of state.lids) {
-          lid.style.transform = `scaleY(${close.toFixed(3)})`;
-        }
       }
     }
 
