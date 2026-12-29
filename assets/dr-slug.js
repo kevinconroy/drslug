@@ -228,22 +228,43 @@ export function createDrSlug(el, options = {}) {
       pose.appendChild(g);
     });
 
-    const headCut = h * 0.30, footTop = h * 0.76, bands = 6;
+    const headCut = h * 0.30, footTop = h * 0.44, bands = 10;
     const bandH = (h - footTop) / bands;
     const regions = [
       { kind: "head", y: -4, height: headCut + 6 },
       { kind: "body", y: headCut - 2, height: footTop - headCut + 4 },
-      /* Arms as independent two-bone chains (see ARMS): upper arm at
-         the shoulder, forearm+hand+prop at the elbow. */
+    ];
+    /* Peristaltic body bands: horizontal slices from midriff to tail.
+       A traveling wave runs head-to-tail through them while crawling,
+       like a worm: extend, contract, tail pulls up behind. */
+    for (let i = 0; i < bands; i++) {
+      regions.push({ kind: "foot", band: i, bands,
+        y: footTop + i * bandH - 2, height: bandH + 4 });
+    }
+    /* Arms as independent two-bone chains (see ARMS), drawn last. */
+    regions.push(
       { kind: "arm", arm: "rack", bone: "upper" },
       { kind: "arm", arm: "rack", bone: "fore" },
       { kind: "arm", arm: "prop", bone: "upper" },
       { kind: "arm", arm: "prop", bone: "fore" },
-    ];
-    for (let i = 0; i < bands; i++) {
-      regions.push({ kind: "foot", band: i,
-        y: footTop + i * bandH - 2, height: bandH + 4 });
+    );
+    /* Arm-erase mask shared by body + peristaltic band clones. */
+    const mask = document.createElementNS(NS, "mask");
+    mask.setAttribute("id", `${id}-bodymask`);
+    const maskBg = document.createElementNS(NS, "rect");
+    maskBg.setAttribute("x", -w * 0.1); maskBg.setAttribute("y", -h * 0.1);
+    maskBg.setAttribute("width", w * 1.2); maskBg.setAttribute("height", h * 1.2);
+    maskBg.setAttribute("fill", "#fff");
+    mask.appendChild(maskBg);
+    for (const armName of ["rack", "prop"]) {
+      for (const bone of ["upper", "fore"]) {
+        const hole = document.createElementNS(NS, "polygon");
+        hole.setAttribute("points", ARMS[prop][armName][bone]);
+        hole.setAttribute("fill", "#000");
+        mask.appendChild(hole);
+      }
     }
+    svg.appendChild(mask);
     state.slices = [];
     regions.forEach((region, i) => {
       const clip = document.createElementNS(NS, "clipPath");
@@ -274,22 +295,11 @@ export function createDrSlug(el, options = {}) {
           patch.setAttribute("fill", "url(#coatGrad)");
           g.appendChild(patch);
         }
-        const mask = document.createElementNS(NS, "mask");
-        mask.setAttribute("id", `${id}-bodymask`);
-        const maskBg = document.createElementNS(NS, "rect");
-        maskBg.setAttribute("x", -w * 0.1); maskBg.setAttribute("y", -h * 0.1);
-        maskBg.setAttribute("width", w * 1.2); maskBg.setAttribute("height", h * 1.2);
-        maskBg.setAttribute("fill", "#fff");
-        mask.appendChild(maskBg);
-        for (const armName of ["rack", "prop"]) {
-          for (const bone of ["upper", "fore"]) {
-            const hole = document.createElementNS(NS, "polygon");
-            hole.setAttribute("points", ARMS[prop][armName][bone]);
-            hole.setAttribute("fill", "#000");
-            mask.appendChild(hole);
-          }
-        }
-        svg.appendChild(mask);
+        const masked = document.createElementNS(NS, "g");
+        masked.setAttribute("mask", `url(#${id}-bodymask)`);
+        masked.appendChild(clone);
+        g.appendChild(masked);
+      } else if (region.kind === "foot") {
         const masked = document.createElementNS(NS, "g");
         masked.setAttribute("mask", `url(#${id}-bodymask)`);
         masked.appendChild(clone);
@@ -494,9 +504,15 @@ export function createDrSlug(el, options = {}) {
     const [pw, ph] = POSE_SIZE[state.prop || opts.prop];
     for (const slice of state.slices) {
       if (slice.kind === "foot") {
-        const wavePhase = state.phase * 2 - slice.band * 0.85;
-        const dx = Math.sin(wavePhase) * 14 * movingAmt;
-        const dy = Math.cos(wavePhase) * 4 * movingAmt;
+        /* Worm crawl: peristaltic wave traveling head-to-tail.
+           Upper bands barely move (head leads, steady), amplitude
+           grows toward the tail which lags and pulls up behind.
+           A slight arch (dy) rides the same wave. */
+        const depth = slice.band / Math.max(1, slice.bands - 1); // 0 midriff, 1 tail
+        const wavePhase = state.phase * 2 - depth * 3.4;
+        const amp = 3 + depth * depth * 17;
+        const dx = Math.sin(wavePhase) * amp * movingAmt;
+        const dy = -Math.max(0, Math.cos(wavePhase)) * (1 + depth * 5) * movingAmt;
         slice.g.setAttribute("transform", `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
       } else if (slice.kind === "arm") {
         /* Independent two-bone arms. Shoulder swings with lag behind
