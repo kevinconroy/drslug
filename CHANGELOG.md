@@ -5,6 +5,7 @@ Players see a short version of this under **Settings**. Update `js/version.js` a
 ## 2.2.1, December 29, 2026
 
 - Chain mode bug: after you cleared a molecule that wasn't the goal, the board was refilled for the next pill, so the goal could become impossible (H₂O₂ with no two oxygens side by side). The goal can now always be built.
+- **Build a test** did nothing when pressed since 2.2, because it read a note only chain mode has. It opens again, and all 33 topics start from it in both modes.
 - The "bonds each makes" row used numbers that looked like a count of what's left. Each atom now shows its bonds as lines, with no numbers.
 
 ## 2.2, December 29, 2026

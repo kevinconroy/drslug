@@ -65,7 +65,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
 
   /* ---------- start card: pick content, skills, help ---------- */
   const seg = (name, opts, val) => opts.map((o, i) => `<label><input type="radio" name="${name}" id="${name}${i}" value="${i}" ${i === val ? 'checked' : ''}><span>${o.name}<small>${o.what || ''}</small></span></label>`).join('');
-  const tierSeg = (val, what = {}) => [0, 2].map(v => `<label><input type="radio" name="tier" id="tier${v}" value="${v}" ${v === val ? 'checked' : ''}><span>${TIERS[v].name}<small>${what[v] || TIERS[v].what}</small></span></label>`).join('');
+  const tierSeg = (val, what) => [0, 2].map(v => `<label><input type="radio" name="tier" id="tier${v}" value="${v}" ${v === val ? 'checked' : ''}><span>${TIERS[v].name}<small>${what && what[v] || TIERS[v].what}</small></span></label>`).join('');
   const rungs = r => `<i class="rg" role="img" aria-label="${['New', 'Right once in Guided', 'Right twice in Guided', 'Right in Exam'][r]}">${[0, 1, 2].map(i => `<b class="${i < r ? 'on' : ''}"></b>`).join('')}</i>`;
   const album = () => { const all = Object.keys(CHAIN.MOLS), n = all.filter(k => S.found[k]).length; return `<details class="grp"><summary>Molecules you’ve made: ${n} of ${all.length}</summary><div class="lst album">${all.map(k => S.found[k] ? `<span title="${CHAIN.MOLS[k][1]}">${CHAIN.sub(k, 1)} <small>${CHAIN.MOLS[k][1]}</small></span>` : '').join('')}${n < all.length ? `<span class="more">${all.length - n} still to find</span>` : ''}</div></details>`; };
   function sheet(lv) {

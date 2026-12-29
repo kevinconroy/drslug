@@ -2,7 +2,7 @@
 globalThis.SLUG_INFO = {
   version: '2.2.1', date: 'December 29, 2026', repo: 'https://github.com/kevinconroy/drslug',
   news: [
-    ['2.2.1', 'December 29, 2026', ['Chain mode: the molecule you’re asked for can always be built, even after you clear a different one']],
+    ['2.2.1', 'December 29, 2026', ['Chain mode: the molecule you’re asked for can always be built, even after you clear a different one', 'Build a test opens again']],
     ['2.2', 'December 29, 2026', ['Chain mode: swipe falling atoms into molecules, and they clear when every atom is full', 'Collect 87 molecules, from hydrogen to acetone']],
     ['2.1', 'December 29, 2026', ['UC Santa Cruz blue and gold, with redwoods and the bay', 'You say how many electrons are in each bond, and a hand shows you how to drag', 'Clear a test tube: get a problem right and its pill pops, miss one and another on the same idea drops in', 'Two modes. Guided is a tutor that points from the periodic table to each step, and Exam has no help', 'Problems get harder or easier to match how you’re doing, and ideas come back for a quick review', 'Three times as many problems', 'Stars and points add up at the end, and Dr. Slug celebrates']],
     ['2.0', 'December 29, 2026', ['Numbers beside every proton, neutron and electron you count', 'Lewis structures has its own button', 'I just read… quizzes you on any section in chapters 1 to 11', 'A color-coded periodic table that explains the elements in each problem', 'Made for a computer screen, with keyboard shortcuts', 'A whiteboard to start on, a blackboard to work on, music, and a new Dr. Slug']],
