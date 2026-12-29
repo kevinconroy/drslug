@@ -358,7 +358,7 @@ export function createDrSlug(el, options = {}) {
     const footErase = document.createElementNS(NS, "polygon");
     const fx = w / 898, fy = h / 1453;
     footErase.setAttribute("points",
-      [[515,1190],[800,1190],[870,1470],[495,1470]].map(([x,y]) => `${x*fx},${y*fy}`).join(" "));
+      [[605,1295],[765,1295],[825,1470],[585,1470]].map(([x,y]) => `${x*fx},${y*fy}`).join(" "));
     footErase.setAttribute("fill", "#000");
     footErase.setAttribute("opacity", "0");
     footMask.appendChild(footErase);
