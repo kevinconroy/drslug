@@ -1,2 +1,93 @@
-# drslug
-Dr. Slug's Chemistry Tutor
+# Dr. Slug's Molecules
+
+A chemistry game you play in a browser. Drag atoms up, build the molecule, beat the slug.
+
+It follows [OpenStax Chemistry: Atoms First 2e](https://openstax.org/details/books/chemistry-atoms-first-2e), with Lewis structures at the center and everything that leads up to them and builds on them. The topics were checked against UC Santa Cruz's two summer 2026 CHEM 3A schedules. Molecular orbitals and Crack the formula are in the book but not named on those schedules, so the game marks them as bonus levels. It isn't affiliated with OpenStax or UC Santa Cruz.
+
+## The 33 levels
+
+| Part | Levels | Book chapters |
+| --- | --- | --- |
+| Atoms | Build an atom, Measure up, Tune the light, Electron jumps, Fill the orbitals, Size and grip | 1, 2, 3 |
+| Ions and bonds | Trade electrons, Tug of war, Name that compound | 4 |
+| Lewis structures | First bonds, Lone pairs, Doubles and triples, Longer chains, Rule breakers, Formal charge, Resonance flip | 4 |
+| Shapes and orbitals | Bond angles, Molecular shapes, Polar or not, Hybrid orbitals, Sigma and pi, Molecular orbitals | 4, 5 |
+| Molecules together | Line drawings, Sticky molecules, Molecules in motion | 21, 10, 8 |
+| Moles and reactions | Count by weighing, Crack the formula, Mix a solution, What kind of reaction, Grams to grams, What runs out first, Smash and build | 6, 7, 9 |
+| The final | Long questions that mix everything | |
+
+At **Guided**, number questions are multiple choice. At **Standard** and **Exam**, you type the number.
+
+## Run it
+
+There's nothing to build. Open `index.html`, or serve the folder:
+
+    python3 -m http.server
+
+It's laid out for a computer and works on phones and tablets too, with a mouse, a keyboard or touch. Tested in Chrome 109 and later. Keyboard shortcuts are listed under **Settings**.
+
+## Post an update
+
+1. Change the files, or edit them right on GitHub.
+2. Add a line to `CHANGELOG.md`, and the short version players see to `js/version.js`.
+3. Push to `main`. GitHub runs the checks in `tests/`, then puts the game online. If a check fails, the site stays on the last good version.
+
+The first time only: **Settings, Pages, Source, GitHub Actions**.
+
+Mistakes and ideas go under **Issues**. There's a form for each, and the game links to it from **Settings, What's new**.
+
+## Saving
+
+Progress is saved in the browser. **Settings, Copy my save** gives you text you can paste into another browser.
+
+Safari can clear a site's saved data after seven days of use without a visit, so the AWS version also keeps a copy in the cloud. It starts by itself after the first level and gives a short code, like `K7QF-29TM-XWBA`, for picking up on another device. The code is the only key, and there are no logins. A save holds stars, scores and settings, and no names or emails.
+
+## Put it on AWS
+
+One private S3 bucket holds the game and the saves. CloudFront serves it over HTTPS, and one small Lambda function reads and writes the saves. No servers and no database.
+
+1. Sign in to AWS and open **CloudShell** (the terminal icon in the top bar).
+2. Get this folder there: `git clone` it, or use **Actions, Upload file** with a zip and then `unzip`.
+3. Run it:
+
+       ./aws/deploy.sh
+
+   To also get an email if spending is on track to pass $5 a month:
+
+       ALERT_EMAIL=you@example.com ./aws/deploy.sh
+
+The first run takes a few minutes and ends by printing the address. Run it again after any change to update the game. `./aws/remove.sh` takes everything down, saves included.
+
+## Tests
+
+    ./tests/run.sh                 # everything below, in order
+
+    node tests/chem.test.js        # every Lewis structure, shape and angle
+    node tests/cards.test.js       # every question has its right answer on offer
+    python3 tests/atoms.check.py   # recomputes every number with separate constants
+    node tests/table.test.js       # the periodic table, and which elements it points out
+    python3 tests/more.check.py    # the same for reactions, energy, light and big molecules
+    python3 tests/book.check.py    # the same for the section quizzes
+
+## What's where
+
+| File | What it holds |
+| --- | --- |
+| `js/data.js` | Elements, compounds, levels |
+| `js/chem.js` | Checks Lewis structures, shapes, angles, polarity |
+| `js/cards.js`, `js/atoms.js` | Every question outside the Lewis levels |
+| `js/scenes.js` | The hands-on steps: orbitals, scales, beakers |
+| `js/book.js` | The questions behind **I just read…**, by chapter and section |
+| `js/slug.js` | Dr. Slug: how he looks, moves and feels |
+| `js/ptable.js` | The periodic table: elements, colors, labels, and options for what to show |
+| `js/board.js` | The blackboard |
+| `js/sound.js` | Sound effects and music, all made in code |
+| `js/version.js` | What's new, as players see it |
+| `js/game.js` | Screens, drawing, scoring |
+| `js/save.js` | Saving, copying and backing up |
+| `aws/` | The AWS setup |
+| `tools/make_big_molecules.py` | Made `js/big.js` with RDKit |
+
+## License
+
+GPL-3.0. See `LICENSE`.

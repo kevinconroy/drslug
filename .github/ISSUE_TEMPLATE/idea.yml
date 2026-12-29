@@ -1,0 +1,11 @@
+name: An idea
+description: A new level, a missing section, or a better way to show something
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: What would help? }
+    validations: { required: true }
+  - type: input
+    id: section
+    attributes: { label: Which book section or topic?, placeholder: '14.2 pH and pOH' }
