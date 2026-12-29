@@ -284,7 +284,7 @@ export function createDrSlug(el, options = {}) {
       pose.appendChild(g);
     });
 
-    const headCut = h * 0.30, footTop = h * 0.44, bands = 10;
+    const headCut = h * 0.30, footTop = h * 0.44, bands = 16;
     const bandH = (h - footTop) / bands;
     const regions = [
       { kind: "head", y: -4, height: headCut + 6 },
@@ -358,7 +358,7 @@ export function createDrSlug(el, options = {}) {
     const footErase = document.createElementNS(NS, "polygon");
     const fx = w / 898, fy = h / 1453;
     footErase.setAttribute("points",
-      [[560,1240],[760,1240],[820,1453],[540,1453]].map(([x,y]) => `${x*fx},${y*fy}`).join(" "));
+      [[515,1190],[800,1190],[870,1470],[495,1470]].map(([x,y]) => `${x*fx},${y*fy}`).join(" "));
     footErase.setAttribute("fill", "#000");
     footErase.setAttribute("opacity", "0");
     footMask.appendChild(footErase);
@@ -632,12 +632,12 @@ export function createDrSlug(el, options = {}) {
         /* The rear foot hump is the tail coiled up: as the tail
            extends, the lowest bands uncoil — flatten toward the
            ground and stretch back, feeding length into the tail. */
-        const uncoil = Math.max(0, depth - 0.55) / 0.45 * state.tailAmt;
+        const uncoil = Math.pow(Math.max(0, depth - 0.4) / 0.6, 1.6) * state.tailAmt;
         /* One tail only: the artwork's coiled humps fade out as the
            ribbon tail extends, so he doesn't sprout three tails. */
         slice.g.setAttribute("opacity", "1");
         slice.g.setAttribute("transform",
-          `translate(${(dx - uncoil * 46).toFixed(2)} ${(dy + uncoil * 16).toFixed(2)})`);
+          `translate(${(dx - uncoil * 105).toFixed(2)} ${(dy + uncoil * 16).toFixed(2)})`);
       } else if (slice.kind === "arm") {
         /* Independent two-bone arms. Shoulder swings with lag behind
            the stride; the elbow counter-bends so the held prop stays
