@@ -45,10 +45,22 @@ export const DR_SLUG_PROPS = {
 
 /* Pose canvas sizes, for height-normalized swapping. */
 const POSE_SIZE = {
-  flask: [898, 1453],
+  flask: [898, 1463],
   "test-tube": [896, 1453],
   molecule: [1148, 1499],
   textbook: [1125, 1459],
+};
+
+/* Visible extent of each pose's artwork in pose units: [left, right].
+   The flask pose is drawn with its long banana tail out to the left
+   (to x = -500), so its footprint starts at the tail tip; the other
+   poses end at the body. "tail" marks artwork that draws the tail
+   itself, so the old foot erase and hump uncoiling are skipped. */
+const POSE_ART = {
+  flask:       { left: -500, right: 898, tail: true },
+  "test-tube": { left: 0, right: 896, tail: false },
+  molecule:    { left: 0, right: 1148, tail: false },
+  textbook:    { left: 0, right: 1125, tail: false },
 };
 
 /* Pupil centers per pose (measured from the PNGs), for blink lids.
@@ -167,7 +179,15 @@ function loadSvg(url) {
 }
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const PAD = { l: 760, r: 200, t: 40, b: 10 }; // pose units around artwork
+/* Padding (pose units) around the artwork, for arm swing and the crawl
+   stretch. Equal margins on both sides of the visible extent keep the
+   artwork centered in its box, so turning around mirrors him in place. */
+const MARGIN = 200;
+const padFor = (prop) => ({
+  l: MARGIN - POSE_ART[prop].left,
+  r: MARGIN + POSE_ART[prop].right - POSE_SIZE[prop][0],
+  t: 40, b: 10,
+});
 function shrinkPoly(points, k) {
   const pts = points.trim().split(/\s+/).map((pair) => pair.split(",").map(Number));
   const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
@@ -193,7 +213,7 @@ export function createDrSlug(el, options = {}) {
   if (getComputedStyle(el).position === "static") el.style.position = "relative";
   el.classList.add("dr-slug-stage");
 
-  const height = Math.round(opts.size * (1453 / 898));
+  const height = Math.round(opts.size * (POSE_SIZE.flask[1] / POSE_SIZE.flask[0]));
   const wrap = document.createElement("div");
   wrap.className = "dr-slug";
   wrap.style.cssText =
@@ -219,9 +239,12 @@ export function createDrSlug(el, options = {}) {
     velSmooth: 0, anticipation: 0, settle: 0, settleVel: 0,
     slices: [], lids: [], footErase: null, tailPath: null, tailJoints: null, tailVel: null, tailAmt: 0,
   };
-  const poseWidth = (prop) => height * (POSE_SIZE[prop][0] / POSE_SIZE[prop][1]);
+  /* px per pose unit; state.x is the left edge of the visible artwork
+     (the tail tip in the flask pose). */
+  const unit = (prop) => height / POSE_SIZE[prop][1];
+  const footprint = (prop) => (POSE_ART[prop].right - POSE_ART[prop].left) * unit(prop);
   const stageW = () => el.clientWidth || opts.size;
-  const maxX = () => Math.max(0, stageW() - poseWidth(state.prop || opts.prop));
+  const maxX = () => Math.max(0, stageW() - footprint(state.prop || opts.prop));
   state.x = clamp(opts.x <= 1 ? opts.x * Math.max(0, stageW() - opts.size) : opts.x, 0, maxX());
   if (state.patrol) state.moving = true;
 
@@ -231,6 +254,7 @@ export function createDrSlug(el, options = {}) {
      into the exact static artwork. */
   function buildSlices(svgText, prop) {
     const [w, h] = POSE_SIZE[prop];
+    const PAD = padFor(prop);
     const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
     const src = doc.querySelector("svg");
     const defs = src.querySelector("defs");
@@ -308,8 +332,8 @@ export function createDrSlug(el, options = {}) {
     const mask = document.createElementNS(NS, "mask");
     mask.setAttribute("id", `${id}-bodymask`);
     const maskBg = document.createElementNS(NS, "rect");
-    maskBg.setAttribute("x", -w * 0.1); maskBg.setAttribute("y", -h * 0.1);
-    maskBg.setAttribute("width", w * 1.2); maskBg.setAttribute("height", h * 1.2);
+    maskBg.setAttribute("x", -PAD.l); maskBg.setAttribute("y", -h * 0.1);
+    maskBg.setAttribute("width", w + PAD.l + PAD.r); maskBg.setAttribute("height", h * 1.2);
     maskBg.setAttribute("fill", "#fff");
     mask.appendChild(maskBg);
     for (const armName of ["rack", "prop"]) {
@@ -355,13 +379,18 @@ export function createDrSlug(el, options = {}) {
         footMask.appendChild(hole);
       }
     }
-    const footErase = document.createElementNS(NS, "polygon");
-    const fx = w / 898, fy = h / 1453;
-    footErase.setAttribute("points",
-      [[585,1315],[750,1315],[805,1470],[568,1470]].map(([x,y]) => `${x*fx},${y*fy}`).join(" "));
-    footErase.setAttribute("fill", "#000");
-    footErase.setAttribute("opacity", "1");
-    footMask.appendChild(footErase);
+    /* Older poses draw a front foot hump; erase it. Poses whose
+       artwork draws the tail (flask) have no front foot. */
+    let footErase = null;
+    if (!POSE_ART[prop].tail) {
+      footErase = document.createElementNS(NS, "polygon");
+      const fx = w / 898, fy = h / 1453;
+      footErase.setAttribute("points",
+        [[585,1315],[750,1315],[805,1470],[568,1470]].map(([x,y]) => `${x*fx},${y*fy}`).join(" "));
+      footErase.setAttribute("fill", "#000");
+      footErase.setAttribute("opacity", "1");
+      footMask.appendChild(footErase);
+    }
     svg.appendChild(footMask);
     state.footErase = footErase;
     state.slices = [];
@@ -374,9 +403,10 @@ export function createDrSlug(el, options = {}) {
         clip.appendChild(poly);
       } else {
         const rect = document.createElementNS(NS, "rect");
-        rect.setAttribute("x", region.x ?? -w * 0.1);
+        /* Full padded width, so the drawn tail (left of x = 0) is kept. */
+        rect.setAttribute("x", region.x ?? -PAD.l);
         rect.setAttribute("y", region.y);
-        rect.setAttribute("width", region.width ?? w * 1.2);
+        rect.setAttribute("width", region.width ?? w + PAD.l + PAD.r);
         rect.setAttribute("height", region.height);
         clip.appendChild(rect);
       }
@@ -430,11 +460,17 @@ export function createDrSlug(el, options = {}) {
     if (state.destroyed) return api;
     buildSlices(svgText, name);
     state.propPop = state.prop ? 1 : 0; // pop on swap, not first render
+    if (state.prop) {
+      /* Keep the body where it was when the footprint changes (the
+         flask pose's tail extends his box to the left). */
+      state.x += POSE_ART[name].left * unit(name) - POSE_ART[state.prop].left * unit(state.prop);
+    }
     state.prop = name;
     const [pw, ph] = POSE_SIZE[name];
-    wrap.style.width = `${Math.round(poseWidth(name) * (pw + PAD.l + PAD.r) / pw)}px`;
-    wrap.style.height = `${Math.round(height * (ph + PAD.t + PAD.b) / ph)}px`;
-    wrap.style.bottom = `${Math.round(-PAD.b / ph * height)}px`;
+    const PAD = padFor(name);
+    wrap.style.width = `${Math.round((pw + PAD.l + PAD.r) * unit(name))}px`;
+    wrap.style.height = `${Math.round((ph + PAD.t + PAD.b) * unit(name))}px`;
+    wrap.style.bottom = `${Math.round(-PAD.b * unit(name))}px`;
     state.x = clamp(state.x, 0, maxX());
     return api;
   }
@@ -559,8 +595,8 @@ export function createDrSlug(el, options = {}) {
     const breathe = Math.sin(t * 1.7) * 0.004 * idleAmt;
     const sway = Math.sin(t * 0.9) * 0.35 * idleAmt;
 
-    const padShift = PAD.l / POSE_SIZE[state.prop || opts.prop][0] * poseWidth(state.prop || opts.prop);
-    wrap.style.transform = `translateX(${state.x - padShift}px)`;
+    /* Pose x = POSE_ART.left sits at state.x; the box starts MARGIN before it. */
+    wrap.style.transform = `translateX(${state.x - MARGIN * unit(state.prop || opts.prop)}px)`;
     const antic = state.anticipation > 0
       ? Math.sin((0.28 - state.anticipation) / 0.28 * Math.PI) : 0;
     const sx = (state.dir < 0 ? -1 : 1) *
@@ -632,7 +668,9 @@ export function createDrSlug(el, options = {}) {
         /* The rear foot hump is the tail coiled up: as the tail
            extends, the lowest bands uncoil — flatten toward the
            ground and stretch back, feeding length into the tail. */
-        const uncoil = Math.pow(Math.max(0, depth - 0.4) / 0.6, 1.6) * state.tailAmt;
+        const drawnTail = POSE_ART[state.prop || opts.prop].tail;
+        const uncoil = drawnTail ? 0
+          : Math.pow(Math.max(0, depth - 0.4) / 0.6, 1.6) * state.tailAmt;
         /* One tail only: the artwork's coiled humps fade out as the
            ribbon tail extends, so he doesn't sprout three tails. */
         slice.g.setAttribute("opacity", "1");

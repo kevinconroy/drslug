@@ -11,7 +11,7 @@ renders that traced SVG untransformed, so its static pose matches the PNG.
 
 | File | What it is |
 | --- | --- |
-| `dr-slug.svg` | Static hero pose: flask + test tube rack. |
+| `dr-slug.svg` | Static hero pose: flask + test tube rack, with his long banana tail drawn out to the left (clean flat-colour retrace; viewBox `-505 0 1403 1475`, body in the same 0–898 coordinates as the other poses). |
 | `dr-slug-test-tube.svg` | Static pose holding a green test tube. |
 | `dr-slug-molecule.svg` | Static pose holding a molecule model. |
 | `dr-slug-textbook.svg` | Static pose holding an open chemistry textbook. |
@@ -48,6 +48,10 @@ renders that traced SVG untransformed, so its static pose matches the PNG.
 
 The poses are fetched as SVG files, so serve the page over http (opening
 `demo.html` as a `file://` page may block the fetch).
+
+In the flask pose the tail is part of the drawing, so his footprint (and
+`glideTo`/patrol bounds) runs from the tail tip to the flask; turning around
+mirrors him in place, tail trailing behind.
 
 He moves the way a real slug does: pedal-wave surges — stretch forward,
 surge, contract, rest — with whole-body lean and bob, a soft shadow, and a
