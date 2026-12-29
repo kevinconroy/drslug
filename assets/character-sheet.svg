@@ -1,0 +1,1114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1150" viewBox="0 0 1600 1150" role="img" aria-label="Dr. Slug character sheet">
+  <title>Dr. Slug — character sheet</title>
+  <style>
+    .ol { stroke:#1b1b1b; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; }
+    .ol-thin { stroke:#1b1b1b; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
+    .yellow { fill:#ffc61a; } .coat { fill:#ffffff; } .coat-shade { fill:#dce9f2; }
+    .teal { fill:#20798c; } .glass { fill:#eaf7fd; fill-opacity:.92; }
+    text { font-family:Verdana, Geneva, sans-serif; fill:#17323f; }
+    .title { font-size:54px; font-weight:bold; }
+    .sub { font-size:23px; fill:#3d6577; }
+    .head { font-size:25px; font-weight:bold; letter-spacing:2px; fill:#20798c; }
+    .label { font-size:21px; }
+    .small { font-size:17px; }
+    .mono { font-family:Menlo, Consolas, monospace; font-size:16px; fill:#3d6577; }
+    .note { font-size:20px; }
+  </style>
+  <rect width="1600" height="1150" fill="#f4fafc"/>
+  <rect x="36" y="36" width="1528" height="1078" rx="28" fill="#ffffff" stroke="#cfe3ec" stroke-width="3"/>
+  <text x="70" y="112" class="title">Dr. Slug</text>
+  <text x="72" y="150" class="sub">banana slug lab technician · chemistry tutor</text>
+
+  <svg x="52" y="172" width="530" height="530" viewBox="0 0 640 640"><g class="ds-root">
+    <ellipse class="ds-shadow" cx="315" cy="588" rx="235" ry="20" fill="#1b3a4a" opacity="0.14"/>
+    <path class="ds-trail" d="M28 584 Q190 566 360 582 Q470 590 540 584 L540 596 Q300 606 60 596 Q24 594 28 584 Z" fill="#bfe8f5" opacity="0.5"/>
+
+    <!-- Slug foot / lower body: the part that ripples when he glides -->
+    <g class="ds-foot">
+      <path class="yellow ol" d="M60 570 C78 518 168 488 256 476 C342 464 428 462 452 502 C468 530 458 570 424 574 L116 578 C82 578 52 582 60 570 Z"/>
+      <ellipse cx="150" cy="540" rx="17" ry="9" fill="#f7b733" opacity=".65"/>
+      <ellipse cx="205" cy="526" rx="13" ry="7" fill="#f7b733" opacity=".55"/>
+      <ellipse cx="118" cy="556" rx="11" ry="6" fill="#f7b733" opacity=".5"/>
+      <g class="ds-ripples" fill="none" stroke="#e59a00" stroke-width="4" stroke-linecap="round" opacity=".42">
+        <path class="ds-ripple" d="M120 512 Q132 542 122 574"/>
+        <path class="ds-ripple" d="M185 502 Q197 538 188 576"/>
+        <path class="ds-ripple" d="M252 496 Q264 536 256 577"/>
+        <path class="ds-ripple" d="M320 493 Q332 535 325 577"/>
+        <path class="ds-ripple" d="M386 497 Q398 536 392 576"/>
+      </g>
+      <path d="M70 572 Q260 560 440 570" fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    </g>
+
+    <g class="ds-upper">
+      <!-- Neck + head -->
+      <g class="ds-head">
+        <g class="ds-stalks" fill="none" stroke-linecap="round">
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#ffc61a" stroke-width="16"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#ffc61a" stroke-width="16"/>
+        </g>
+        <path class="yellow ol" d="M312 512 C298 430 300 340 328 272 C306 226 318 168 366 142 C420 114 492 140 518 186 C534 214 518 240 476 250 C438 259 412 252 400 278 C388 340 402 440 428 512 Z"/>
+        <ellipse cx="392" cy="222" rx="17" ry="12" fill="#ffe27a" opacity=".85"/>
+        <!-- Glasses temple arm + ear loop -->
+        <path d="M404 182 L318 178" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M318 178 C296 172 288 196 306 208 C318 216 332 208 330 194" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <g class="ds-eyes">
+          <ellipse cx="428" cy="188" rx="29" ry="37" fill="#ffffff" class="ol-thin"/>
+          <ellipse cx="480" cy="188" rx="27" ry="35" fill="#ffffff" class="ol-thin"/>
+          <g class="ds-pupils">
+            <ellipse cx="439" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <ellipse cx="491" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <circle cx="441" cy="190" r="3" fill="#ffffff"/>
+            <circle cx="493" cy="190" r="3" fill="#ffffff"/>
+          </g>
+        </g>
+        <circle cx="428" cy="188" r="40" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <circle cx="480" cy="188" r="38" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <path d="M468 182 Q474 176 444 180" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M398 142 Q408 134 418 140 M492 140 Q502 132 512 140" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path class="ds-mouth" d="M444 238 Q478 262 510 232" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M472 250 Q486 262 498 246 Q484 252 472 250 Z" fill="#ef5d8f" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Torso: lab coat over teal shirt -->
+      <g class="ds-torso">
+        <path class="coat ol" d="M262 336 Q326 298 398 308 Q456 318 468 388 L456 508 Q356 528 250 508 Q238 430 262 336 Z"/>
+        <path class="teal ol-thin" d="M334 312 L392 312 L374 448 L342 448 Z"/>
+        <path class="coat ol-thin" d="M334 312 L308 348 L342 448 L326 510 L254 506 Q246 424 262 336 Q298 314 334 312 Z"/>
+        <path class="coat ol-thin" d="M392 312 L422 350 L374 448 L390 512 L452 508 L466 388 Q456 320 392 312 Z"/>
+        <path class="coat-shade" d="M254 506 L326 510 L322 476 Q286 488 256 476 Z" opacity=".8"/>
+        <path class="coat-shade" d="M390 512 L452 508 L454 476 Q422 488 394 476 Z" opacity=".8"/>
+        <!-- Name tag -->
+        <g class="ds-nametag">
+          <rect x="296" y="360" width="104" height="36" rx="7" fill="#ffffff" class="ol-thin"/>
+          <path d="M312 368 L316 368 L320 380 L308 380 Z" fill="#25a9e0" stroke="#1b1b1b" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="326" y="385" font-size="19" font-weight="bold" fill="#1b1b1b">Dr Slug</text>
+        </g>
+        <!-- Pocket with pens -->
+        <g>
+          <rect x="406" y="440" width="42" height="48" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M418 440 L418 418 M433 440 L433 414" stroke="#20798c" stroke-width="6" stroke-linecap="round"/>
+          <path d="M418 418 L418 410 M433 414 L433 406" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <circle cx="382" cy="466" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+        <circle cx="385" cy="496" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+      </g>
+
+      <!-- Rack arm (front, lower) -->
+      <g class="ds-arm-rack">
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#1b1b1b" stroke-width="48" stroke-linecap="round"/>
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#ffffff" stroke-width="36" stroke-linecap="round"/>
+        <g class="ds-rack">
+          <g class="ol-thin">
+            <rect x="238" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="282" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="326" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+          </g>
+          <path d="M240 438 L262 438 L262 466 Q251 476 240 466 Z" fill="#37c978"/>
+          <path d="M284 432 L306 432 L306 466 Q295 476 284 466 Z" fill="#25a9e0"/>
+          <path d="M328 442 L350 442 L350 466 Q339 476 328 466 Z" fill="#d95fd0"/>
+          <rect x="222" y="430" width="146" height="13" rx="5" fill="#ffffff" class="ol-thin"/>
+          <rect x="222" y="478" width="146" height="12" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M232 443 L232 478 M358 443 L358 478" stroke="#1b1b1b" stroke-width="4"/>
+        </g>
+        <ellipse cx="304" cy="476" rx="27" ry="18" class="yellow ol" transform="rotate(-14 304 476)"/>
+        <path d="M286 468 Q304 460 322 468 M288 482 Q304 474 320 482" fill="none" stroke="#1b1b1b" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Raised arm + swappable prop -->
+      <g class="ds-arm-raise">
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#1b1b1b" stroke-width="56" stroke-linecap="round"/>
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#ffffff" stroke-width="43" stroke-linecap="round"/>
+        <!--PROP-->
+        <g class="ds-prop">
+          <g class="ds-prop-flask">
+            <rect x="534" y="196" width="30" height="58" rx="7" class="glass ol-thin"/>
+            <path d="M534 240 L500 322 Q498 338 516 338 L584 338 Q602 338 598 320 L564 240 Z" class="glass ol-thin"/>
+            <path class="ds-liquid" d="M518 288 L582 288 L596 320 Q600 336 584 336 L516 336 Q500 336 504 320 Z" fill="#25a9e0"/>
+            <circle cx="536" cy="312" r="5" fill="#bfe8f5"/>
+            <circle cx="560" cy="300" r="4" fill="#bfe8f5"/>
+            <circle cx="550" cy="322" r="3" fill="#bfe8f5"/>
+            <rect x="528" y="188" width="42" height="14" rx="6" fill="#ffffff" class="ol-thin"/>
+          </g>
+        </g>
+        <!--/PROP-->
+        <g class="ds-hand-raise">
+          <ellipse cx="524" cy="272" rx="17" ry="24" class="yellow ol" transform="rotate(18 524 272)"/>
+          <ellipse cx="566" cy="258" rx="16" ry="13" class="yellow ol" transform="rotate(-24 566 258)"/>
+          <ellipse cx="570" cy="282" rx="16" ry="13" class="yellow ol" transform="rotate(-18 570 282)"/>
+          <ellipse cx="566" cy="305" rx="15" ry="12" class="yellow ol" transform="rotate(-12 566 305)"/>
+        </g>
+      </g>
+    </g>
+  </g></svg>
+  <text x="317" y="730" class="label" text-anchor="middle">hero pose — flask + test tube rack, facing right</text>
+
+  <text x="632" y="124" class="head">PROPS HE CAN HOLD</text>
+  <svg x="632" y="140" width="218" height="218" viewBox="0 0 640 640"><g class="ds-root">
+    <ellipse class="ds-shadow" cx="315" cy="588" rx="235" ry="20" fill="#1b3a4a" opacity="0.14"/>
+    <path class="ds-trail" d="M28 584 Q190 566 360 582 Q470 590 540 584 L540 596 Q300 606 60 596 Q24 594 28 584 Z" fill="#bfe8f5" opacity="0.5"/>
+
+    <!-- Slug foot / lower body: the part that ripples when he glides -->
+    <g class="ds-foot">
+      <path class="yellow ol" d="M60 570 C78 518 168 488 256 476 C342 464 428 462 452 502 C468 530 458 570 424 574 L116 578 C82 578 52 582 60 570 Z"/>
+      <ellipse cx="150" cy="540" rx="17" ry="9" fill="#f7b733" opacity=".65"/>
+      <ellipse cx="205" cy="526" rx="13" ry="7" fill="#f7b733" opacity=".55"/>
+      <ellipse cx="118" cy="556" rx="11" ry="6" fill="#f7b733" opacity=".5"/>
+      <g class="ds-ripples" fill="none" stroke="#e59a00" stroke-width="4" stroke-linecap="round" opacity=".42">
+        <path class="ds-ripple" d="M120 512 Q132 542 122 574"/>
+        <path class="ds-ripple" d="M185 502 Q197 538 188 576"/>
+        <path class="ds-ripple" d="M252 496 Q264 536 256 577"/>
+        <path class="ds-ripple" d="M320 493 Q332 535 325 577"/>
+        <path class="ds-ripple" d="M386 497 Q398 536 392 576"/>
+      </g>
+      <path d="M70 572 Q260 560 440 570" fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    </g>
+
+    <g class="ds-upper">
+      <!-- Neck + head -->
+      <g class="ds-head">
+        <g class="ds-stalks" fill="none" stroke-linecap="round">
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#ffc61a" stroke-width="16"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#ffc61a" stroke-width="16"/>
+        </g>
+        <path class="yellow ol" d="M312 512 C298 430 300 340 328 272 C306 226 318 168 366 142 C420 114 492 140 518 186 C534 214 518 240 476 250 C438 259 412 252 400 278 C388 340 402 440 428 512 Z"/>
+        <ellipse cx="392" cy="222" rx="17" ry="12" fill="#ffe27a" opacity=".85"/>
+        <!-- Glasses temple arm + ear loop -->
+        <path d="M404 182 L318 178" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M318 178 C296 172 288 196 306 208 C318 216 332 208 330 194" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <g class="ds-eyes">
+          <ellipse cx="428" cy="188" rx="29" ry="37" fill="#ffffff" class="ol-thin"/>
+          <ellipse cx="480" cy="188" rx="27" ry="35" fill="#ffffff" class="ol-thin"/>
+          <g class="ds-pupils">
+            <ellipse cx="439" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <ellipse cx="491" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <circle cx="441" cy="190" r="3" fill="#ffffff"/>
+            <circle cx="493" cy="190" r="3" fill="#ffffff"/>
+          </g>
+        </g>
+        <circle cx="428" cy="188" r="40" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <circle cx="480" cy="188" r="38" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <path d="M468 182 Q474 176 444 180" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M398 142 Q408 134 418 140 M492 140 Q502 132 512 140" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path class="ds-mouth" d="M444 238 Q478 262 510 232" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M472 250 Q486 262 498 246 Q484 252 472 250 Z" fill="#ef5d8f" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Torso: lab coat over teal shirt -->
+      <g class="ds-torso">
+        <path class="coat ol" d="M262 336 Q326 298 398 308 Q456 318 468 388 L456 508 Q356 528 250 508 Q238 430 262 336 Z"/>
+        <path class="teal ol-thin" d="M334 312 L392 312 L374 448 L342 448 Z"/>
+        <path class="coat ol-thin" d="M334 312 L308 348 L342 448 L326 510 L254 506 Q246 424 262 336 Q298 314 334 312 Z"/>
+        <path class="coat ol-thin" d="M392 312 L422 350 L374 448 L390 512 L452 508 L466 388 Q456 320 392 312 Z"/>
+        <path class="coat-shade" d="M254 506 L326 510 L322 476 Q286 488 256 476 Z" opacity=".8"/>
+        <path class="coat-shade" d="M390 512 L452 508 L454 476 Q422 488 394 476 Z" opacity=".8"/>
+        <!-- Name tag -->
+        <g class="ds-nametag">
+          <rect x="296" y="360" width="104" height="36" rx="7" fill="#ffffff" class="ol-thin"/>
+          <path d="M312 368 L316 368 L320 380 L308 380 Z" fill="#25a9e0" stroke="#1b1b1b" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="326" y="385" font-size="19" font-weight="bold" fill="#1b1b1b">Dr Slug</text>
+        </g>
+        <!-- Pocket with pens -->
+        <g>
+          <rect x="406" y="440" width="42" height="48" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M418 440 L418 418 M433 440 L433 414" stroke="#20798c" stroke-width="6" stroke-linecap="round"/>
+          <path d="M418 418 L418 410 M433 414 L433 406" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <circle cx="382" cy="466" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+        <circle cx="385" cy="496" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+      </g>
+
+      <!-- Rack arm (front, lower) -->
+      <g class="ds-arm-rack">
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#1b1b1b" stroke-width="48" stroke-linecap="round"/>
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#ffffff" stroke-width="36" stroke-linecap="round"/>
+        <g class="ds-rack">
+          <g class="ol-thin">
+            <rect x="238" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="282" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="326" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+          </g>
+          <path d="M240 438 L262 438 L262 466 Q251 476 240 466 Z" fill="#37c978"/>
+          <path d="M284 432 L306 432 L306 466 Q295 476 284 466 Z" fill="#25a9e0"/>
+          <path d="M328 442 L350 442 L350 466 Q339 476 328 466 Z" fill="#d95fd0"/>
+          <rect x="222" y="430" width="146" height="13" rx="5" fill="#ffffff" class="ol-thin"/>
+          <rect x="222" y="478" width="146" height="12" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M232 443 L232 478 M358 443 L358 478" stroke="#1b1b1b" stroke-width="4"/>
+        </g>
+        <ellipse cx="304" cy="476" rx="27" ry="18" class="yellow ol" transform="rotate(-14 304 476)"/>
+        <path d="M286 468 Q304 460 322 468 M288 482 Q304 474 320 482" fill="none" stroke="#1b1b1b" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Raised arm + swappable prop -->
+      <g class="ds-arm-raise">
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#1b1b1b" stroke-width="56" stroke-linecap="round"/>
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#ffffff" stroke-width="43" stroke-linecap="round"/>
+        <g class="ds-prop"><g><rect x="532" y="186" width="36" height="148" rx="17" class="glass ol-thin"/>
+      <path d="M535 238 L565 238 L565 318 Q565 331 550 331 Q535 331 535 318 Z" fill="#37c978"/>
+      <rect x="526" y="178" width="48" height="15" rx="7" fill="#ffffff" class="ol-thin"/></g></g>
+        <g class="ds-hand-raise">
+          <ellipse cx="524" cy="272" rx="17" ry="24" class="yellow ol" transform="rotate(18 524 272)"/>
+          <ellipse cx="566" cy="258" rx="16" ry="13" class="yellow ol" transform="rotate(-24 566 258)"/>
+          <ellipse cx="570" cy="282" rx="16" ry="13" class="yellow ol" transform="rotate(-18 570 282)"/>
+          <ellipse cx="566" cy="305" rx="15" ry="12" class="yellow ol" transform="rotate(-12 566 305)"/>
+        </g>
+      </g>
+    </g>
+  </g></svg><text x="741" y="382" class="label" text-anchor="middle">test tube</text><svg x="866" y="140" width="218" height="218" viewBox="0 0 640 640"><g class="ds-root">
+    <ellipse class="ds-shadow" cx="315" cy="588" rx="235" ry="20" fill="#1b3a4a" opacity="0.14"/>
+    <path class="ds-trail" d="M28 584 Q190 566 360 582 Q470 590 540 584 L540 596 Q300 606 60 596 Q24 594 28 584 Z" fill="#bfe8f5" opacity="0.5"/>
+
+    <!-- Slug foot / lower body: the part that ripples when he glides -->
+    <g class="ds-foot">
+      <path class="yellow ol" d="M60 570 C78 518 168 488 256 476 C342 464 428 462 452 502 C468 530 458 570 424 574 L116 578 C82 578 52 582 60 570 Z"/>
+      <ellipse cx="150" cy="540" rx="17" ry="9" fill="#f7b733" opacity=".65"/>
+      <ellipse cx="205" cy="526" rx="13" ry="7" fill="#f7b733" opacity=".55"/>
+      <ellipse cx="118" cy="556" rx="11" ry="6" fill="#f7b733" opacity=".5"/>
+      <g class="ds-ripples" fill="none" stroke="#e59a00" stroke-width="4" stroke-linecap="round" opacity=".42">
+        <path class="ds-ripple" d="M120 512 Q132 542 122 574"/>
+        <path class="ds-ripple" d="M185 502 Q197 538 188 576"/>
+        <path class="ds-ripple" d="M252 496 Q264 536 256 577"/>
+        <path class="ds-ripple" d="M320 493 Q332 535 325 577"/>
+        <path class="ds-ripple" d="M386 497 Q398 536 392 576"/>
+      </g>
+      <path d="M70 572 Q260 560 440 570" fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    </g>
+
+    <g class="ds-upper">
+      <!-- Neck + head -->
+      <g class="ds-head">
+        <g class="ds-stalks" fill="none" stroke-linecap="round">
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#ffc61a" stroke-width="16"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#ffc61a" stroke-width="16"/>
+        </g>
+        <path class="yellow ol" d="M312 512 C298 430 300 340 328 272 C306 226 318 168 366 142 C420 114 492 140 518 186 C534 214 518 240 476 250 C438 259 412 252 400 278 C388 340 402 440 428 512 Z"/>
+        <ellipse cx="392" cy="222" rx="17" ry="12" fill="#ffe27a" opacity=".85"/>
+        <!-- Glasses temple arm + ear loop -->
+        <path d="M404 182 L318 178" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M318 178 C296 172 288 196 306 208 C318 216 332 208 330 194" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <g class="ds-eyes">
+          <ellipse cx="428" cy="188" rx="29" ry="37" fill="#ffffff" class="ol-thin"/>
+          <ellipse cx="480" cy="188" rx="27" ry="35" fill="#ffffff" class="ol-thin"/>
+          <g class="ds-pupils">
+            <ellipse cx="439" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <ellipse cx="491" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <circle cx="441" cy="190" r="3" fill="#ffffff"/>
+            <circle cx="493" cy="190" r="3" fill="#ffffff"/>
+          </g>
+        </g>
+        <circle cx="428" cy="188" r="40" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <circle cx="480" cy="188" r="38" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <path d="M468 182 Q474 176 444 180" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M398 142 Q408 134 418 140 M492 140 Q502 132 512 140" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path class="ds-mouth" d="M444 238 Q478 262 510 232" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M472 250 Q486 262 498 246 Q484 252 472 250 Z" fill="#ef5d8f" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Torso: lab coat over teal shirt -->
+      <g class="ds-torso">
+        <path class="coat ol" d="M262 336 Q326 298 398 308 Q456 318 468 388 L456 508 Q356 528 250 508 Q238 430 262 336 Z"/>
+        <path class="teal ol-thin" d="M334 312 L392 312 L374 448 L342 448 Z"/>
+        <path class="coat ol-thin" d="M334 312 L308 348 L342 448 L326 510 L254 506 Q246 424 262 336 Q298 314 334 312 Z"/>
+        <path class="coat ol-thin" d="M392 312 L422 350 L374 448 L390 512 L452 508 L466 388 Q456 320 392 312 Z"/>
+        <path class="coat-shade" d="M254 506 L326 510 L322 476 Q286 488 256 476 Z" opacity=".8"/>
+        <path class="coat-shade" d="M390 512 L452 508 L454 476 Q422 488 394 476 Z" opacity=".8"/>
+        <!-- Name tag -->
+        <g class="ds-nametag">
+          <rect x="296" y="360" width="104" height="36" rx="7" fill="#ffffff" class="ol-thin"/>
+          <path d="M312 368 L316 368 L320 380 L308 380 Z" fill="#25a9e0" stroke="#1b1b1b" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="326" y="385" font-size="19" font-weight="bold" fill="#1b1b1b">Dr Slug</text>
+        </g>
+        <!-- Pocket with pens -->
+        <g>
+          <rect x="406" y="440" width="42" height="48" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M418 440 L418 418 M433 440 L433 414" stroke="#20798c" stroke-width="6" stroke-linecap="round"/>
+          <path d="M418 418 L418 410 M433 414 L433 406" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <circle cx="382" cy="466" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+        <circle cx="385" cy="496" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+      </g>
+
+      <!-- Rack arm (front, lower) -->
+      <g class="ds-arm-rack">
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#1b1b1b" stroke-width="48" stroke-linecap="round"/>
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#ffffff" stroke-width="36" stroke-linecap="round"/>
+        <g class="ds-rack">
+          <g class="ol-thin">
+            <rect x="238" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="282" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="326" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+          </g>
+          <path d="M240 438 L262 438 L262 466 Q251 476 240 466 Z" fill="#37c978"/>
+          <path d="M284 432 L306 432 L306 466 Q295 476 284 466 Z" fill="#25a9e0"/>
+          <path d="M328 442 L350 442 L350 466 Q339 476 328 466 Z" fill="#d95fd0"/>
+          <rect x="222" y="430" width="146" height="13" rx="5" fill="#ffffff" class="ol-thin"/>
+          <rect x="222" y="478" width="146" height="12" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M232 443 L232 478 M358 443 L358 478" stroke="#1b1b1b" stroke-width="4"/>
+        </g>
+        <ellipse cx="304" cy="476" rx="27" ry="18" class="yellow ol" transform="rotate(-14 304 476)"/>
+        <path d="M286 468 Q304 460 322 468 M288 482 Q304 474 320 482" fill="none" stroke="#1b1b1b" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Raised arm + swappable prop -->
+      <g class="ds-arm-raise">
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#1b1b1b" stroke-width="56" stroke-linecap="round"/>
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#ffffff" stroke-width="43" stroke-linecap="round"/>
+        <g class="ds-prop"><g><g stroke="#8fa5b3" stroke-width="11" stroke-linecap="round">
+      <path d="M520 292 L556 238"/><path d="M556 238 L606 272"/><path d="M556 238 L522 182"/>
+      <path d="M606 272 L616 326"/><path d="M520 292 L478 322"/></g>
+      <g class="ol-thin"><circle cx="522" cy="176" r="27" fill="#25a9e0"/>
+      <circle cx="556" cy="238" r="23" fill="#7c4dff"/><circle cx="610" cy="274" r="25" fill="#37c978"/>
+      <circle cx="618" cy="334" r="19" fill="#ef5d5d"/><circle cx="518" cy="296" r="21" fill="#ff9f1c"/>
+      <circle cx="472" cy="328" r="16" fill="#25a9e0"/></g></g></g>
+        <g class="ds-hand-raise">
+          <ellipse cx="524" cy="272" rx="17" ry="24" class="yellow ol" transform="rotate(18 524 272)"/>
+          <ellipse cx="566" cy="258" rx="16" ry="13" class="yellow ol" transform="rotate(-24 566 258)"/>
+          <ellipse cx="570" cy="282" rx="16" ry="13" class="yellow ol" transform="rotate(-18 570 282)"/>
+          <ellipse cx="566" cy="305" rx="15" ry="12" class="yellow ol" transform="rotate(-12 566 305)"/>
+        </g>
+      </g>
+    </g>
+  </g></svg><text x="975" y="382" class="label" text-anchor="middle">molecule</text><svg x="1100" y="140" width="218" height="218" viewBox="0 0 640 640"><g class="ds-root">
+    <ellipse class="ds-shadow" cx="315" cy="588" rx="235" ry="20" fill="#1b3a4a" opacity="0.14"/>
+    <path class="ds-trail" d="M28 584 Q190 566 360 582 Q470 590 540 584 L540 596 Q300 606 60 596 Q24 594 28 584 Z" fill="#bfe8f5" opacity="0.5"/>
+
+    <!-- Slug foot / lower body: the part that ripples when he glides -->
+    <g class="ds-foot">
+      <path class="yellow ol" d="M60 570 C78 518 168 488 256 476 C342 464 428 462 452 502 C468 530 458 570 424 574 L116 578 C82 578 52 582 60 570 Z"/>
+      <ellipse cx="150" cy="540" rx="17" ry="9" fill="#f7b733" opacity=".65"/>
+      <ellipse cx="205" cy="526" rx="13" ry="7" fill="#f7b733" opacity=".55"/>
+      <ellipse cx="118" cy="556" rx="11" ry="6" fill="#f7b733" opacity=".5"/>
+      <g class="ds-ripples" fill="none" stroke="#e59a00" stroke-width="4" stroke-linecap="round" opacity=".42">
+        <path class="ds-ripple" d="M120 512 Q132 542 122 574"/>
+        <path class="ds-ripple" d="M185 502 Q197 538 188 576"/>
+        <path class="ds-ripple" d="M252 496 Q264 536 256 577"/>
+        <path class="ds-ripple" d="M320 493 Q332 535 325 577"/>
+        <path class="ds-ripple" d="M386 497 Q398 536 392 576"/>
+      </g>
+      <path d="M70 572 Q260 560 440 570" fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    </g>
+
+    <g class="ds-upper">
+      <!-- Neck + head -->
+      <g class="ds-head">
+        <g class="ds-stalks" fill="none" stroke-linecap="round">
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#ffc61a" stroke-width="16"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#ffc61a" stroke-width="16"/>
+        </g>
+        <path class="yellow ol" d="M312 512 C298 430 300 340 328 272 C306 226 318 168 366 142 C420 114 492 140 518 186 C534 214 518 240 476 250 C438 259 412 252 400 278 C388 340 402 440 428 512 Z"/>
+        <ellipse cx="392" cy="222" rx="17" ry="12" fill="#ffe27a" opacity=".85"/>
+        <!-- Glasses temple arm + ear loop -->
+        <path d="M404 182 L318 178" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M318 178 C296 172 288 196 306 208 C318 216 332 208 330 194" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <g class="ds-eyes">
+          <ellipse cx="428" cy="188" rx="29" ry="37" fill="#ffffff" class="ol-thin"/>
+          <ellipse cx="480" cy="188" rx="27" ry="35" fill="#ffffff" class="ol-thin"/>
+          <g class="ds-pupils">
+            <ellipse cx="439" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <ellipse cx="491" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <circle cx="441" cy="190" r="3" fill="#ffffff"/>
+            <circle cx="493" cy="190" r="3" fill="#ffffff"/>
+          </g>
+        </g>
+        <circle cx="428" cy="188" r="40" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <circle cx="480" cy="188" r="38" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <path d="M468 182 Q474 176 444 180" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M398 142 Q408 134 418 140 M492 140 Q502 132 512 140" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path class="ds-mouth" d="M444 238 Q478 262 510 232" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M472 250 Q486 262 498 246 Q484 252 472 250 Z" fill="#ef5d8f" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Torso: lab coat over teal shirt -->
+      <g class="ds-torso">
+        <path class="coat ol" d="M262 336 Q326 298 398 308 Q456 318 468 388 L456 508 Q356 528 250 508 Q238 430 262 336 Z"/>
+        <path class="teal ol-thin" d="M334 312 L392 312 L374 448 L342 448 Z"/>
+        <path class="coat ol-thin" d="M334 312 L308 348 L342 448 L326 510 L254 506 Q246 424 262 336 Q298 314 334 312 Z"/>
+        <path class="coat ol-thin" d="M392 312 L422 350 L374 448 L390 512 L452 508 L466 388 Q456 320 392 312 Z"/>
+        <path class="coat-shade" d="M254 506 L326 510 L322 476 Q286 488 256 476 Z" opacity=".8"/>
+        <path class="coat-shade" d="M390 512 L452 508 L454 476 Q422 488 394 476 Z" opacity=".8"/>
+        <!-- Name tag -->
+        <g class="ds-nametag">
+          <rect x="296" y="360" width="104" height="36" rx="7" fill="#ffffff" class="ol-thin"/>
+          <path d="M312 368 L316 368 L320 380 L308 380 Z" fill="#25a9e0" stroke="#1b1b1b" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="326" y="385" font-size="19" font-weight="bold" fill="#1b1b1b">Dr Slug</text>
+        </g>
+        <!-- Pocket with pens -->
+        <g>
+          <rect x="406" y="440" width="42" height="48" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M418 440 L418 418 M433 440 L433 414" stroke="#20798c" stroke-width="6" stroke-linecap="round"/>
+          <path d="M418 418 L418 410 M433 414 L433 406" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <circle cx="382" cy="466" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+        <circle cx="385" cy="496" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+      </g>
+
+      <!-- Rack arm (front, lower) -->
+      <g class="ds-arm-rack">
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#1b1b1b" stroke-width="48" stroke-linecap="round"/>
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#ffffff" stroke-width="36" stroke-linecap="round"/>
+        <g class="ds-rack">
+          <g class="ol-thin">
+            <rect x="238" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="282" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="326" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+          </g>
+          <path d="M240 438 L262 438 L262 466 Q251 476 240 466 Z" fill="#37c978"/>
+          <path d="M284 432 L306 432 L306 466 Q295 476 284 466 Z" fill="#25a9e0"/>
+          <path d="M328 442 L350 442 L350 466 Q339 476 328 466 Z" fill="#d95fd0"/>
+          <rect x="222" y="430" width="146" height="13" rx="5" fill="#ffffff" class="ol-thin"/>
+          <rect x="222" y="478" width="146" height="12" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M232 443 L232 478 M358 443 L358 478" stroke="#1b1b1b" stroke-width="4"/>
+        </g>
+        <ellipse cx="304" cy="476" rx="27" ry="18" class="yellow ol" transform="rotate(-14 304 476)"/>
+        <path d="M286 468 Q304 460 322 468 M288 482 Q304 474 320 482" fill="none" stroke="#1b1b1b" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Raised arm + swappable prop -->
+      <g class="ds-arm-raise">
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#1b1b1b" stroke-width="56" stroke-linecap="round"/>
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#ffffff" stroke-width="43" stroke-linecap="round"/>
+        <g class="ds-prop"><g><path d="M552 214 Q596 192 632 206 L632 318 Q596 304 552 326 Q508 304 472 318 L472 206 Q508 192 552 214 Z" fill="#ffffff" class="ol-thin"/>
+      <path d="M552 214 L552 326" stroke="#1b1b1b" stroke-width="3.5"/>
+      <path d="M486 232 Q516 220 540 232 M486 254 Q516 242 540 254 M566 232 Q596 220 620 230" fill="none" stroke="#9fc6d8" stroke-width="4" stroke-linecap="round"/>
+      <path d="M588 238 L594 238 L602 258 L580 258 Z" fill="#25a9e0" stroke="#1b1b1b" stroke-width="2.5" stroke-linejoin="round"/></g></g>
+        <g class="ds-hand-raise">
+          <ellipse cx="524" cy="272" rx="17" ry="24" class="yellow ol" transform="rotate(18 524 272)"/>
+          <ellipse cx="566" cy="258" rx="16" ry="13" class="yellow ol" transform="rotate(-24 566 258)"/>
+          <ellipse cx="570" cy="282" rx="16" ry="13" class="yellow ol" transform="rotate(-18 570 282)"/>
+          <ellipse cx="566" cy="305" rx="15" ry="12" class="yellow ol" transform="rotate(-12 566 305)"/>
+        </g>
+      </g>
+    </g>
+  </g></svg><text x="1209" y="382" class="label" text-anchor="middle">textbook</text><svg x="1334" y="140" width="218" height="218" viewBox="0 0 640 640"><g class="ds-root">
+    <ellipse class="ds-shadow" cx="315" cy="588" rx="235" ry="20" fill="#1b3a4a" opacity="0.14"/>
+    <path class="ds-trail" d="M28 584 Q190 566 360 582 Q470 590 540 584 L540 596 Q300 606 60 596 Q24 594 28 584 Z" fill="#bfe8f5" opacity="0.5"/>
+
+    <!-- Slug foot / lower body: the part that ripples when he glides -->
+    <g class="ds-foot">
+      <path class="yellow ol" d="M60 570 C78 518 168 488 256 476 C342 464 428 462 452 502 C468 530 458 570 424 574 L116 578 C82 578 52 582 60 570 Z"/>
+      <ellipse cx="150" cy="540" rx="17" ry="9" fill="#f7b733" opacity=".65"/>
+      <ellipse cx="205" cy="526" rx="13" ry="7" fill="#f7b733" opacity=".55"/>
+      <ellipse cx="118" cy="556" rx="11" ry="6" fill="#f7b733" opacity=".5"/>
+      <g class="ds-ripples" fill="none" stroke="#e59a00" stroke-width="4" stroke-linecap="round" opacity=".42">
+        <path class="ds-ripple" d="M120 512 Q132 542 122 574"/>
+        <path class="ds-ripple" d="M185 502 Q197 538 188 576"/>
+        <path class="ds-ripple" d="M252 496 Q264 536 256 577"/>
+        <path class="ds-ripple" d="M320 493 Q332 535 325 577"/>
+        <path class="ds-ripple" d="M386 497 Q398 536 392 576"/>
+      </g>
+      <path d="M70 572 Q260 560 440 570" fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    </g>
+
+    <g class="ds-upper">
+      <!-- Neck + head -->
+      <g class="ds-head">
+        <g class="ds-stalks" fill="none" stroke-linecap="round">
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#ffc61a" stroke-width="16"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#ffc61a" stroke-width="16"/>
+        </g>
+        <path class="yellow ol" d="M312 512 C298 430 300 340 328 272 C306 226 318 168 366 142 C420 114 492 140 518 186 C534 214 518 240 476 250 C438 259 412 252 400 278 C388 340 402 440 428 512 Z"/>
+        <ellipse cx="392" cy="222" rx="17" ry="12" fill="#ffe27a" opacity=".85"/>
+        <!-- Glasses temple arm + ear loop -->
+        <path d="M404 182 L318 178" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M318 178 C296 172 288 196 306 208 C318 216 332 208 330 194" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <g class="ds-eyes">
+          <ellipse cx="428" cy="188" rx="29" ry="37" fill="#ffffff" class="ol-thin"/>
+          <ellipse cx="480" cy="188" rx="27" ry="35" fill="#ffffff" class="ol-thin"/>
+          <g class="ds-pupils">
+            <ellipse cx="439" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <ellipse cx="491" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <circle cx="441" cy="190" r="3" fill="#ffffff"/>
+            <circle cx="493" cy="190" r="3" fill="#ffffff"/>
+          </g>
+        </g>
+        <circle cx="428" cy="188" r="40" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <circle cx="480" cy="188" r="38" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <path d="M468 182 Q474 176 444 180" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M398 142 Q408 134 418 140 M492 140 Q502 132 512 140" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path class="ds-mouth" d="M444 238 Q478 262 510 232" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M472 250 Q486 262 498 246 Q484 252 472 250 Z" fill="#ef5d8f" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Torso: lab coat over teal shirt -->
+      <g class="ds-torso">
+        <path class="coat ol" d="M262 336 Q326 298 398 308 Q456 318 468 388 L456 508 Q356 528 250 508 Q238 430 262 336 Z"/>
+        <path class="teal ol-thin" d="M334 312 L392 312 L374 448 L342 448 Z"/>
+        <path class="coat ol-thin" d="M334 312 L308 348 L342 448 L326 510 L254 506 Q246 424 262 336 Q298 314 334 312 Z"/>
+        <path class="coat ol-thin" d="M392 312 L422 350 L374 448 L390 512 L452 508 L466 388 Q456 320 392 312 Z"/>
+        <path class="coat-shade" d="M254 506 L326 510 L322 476 Q286 488 256 476 Z" opacity=".8"/>
+        <path class="coat-shade" d="M390 512 L452 508 L454 476 Q422 488 394 476 Z" opacity=".8"/>
+        <!-- Name tag -->
+        <g class="ds-nametag">
+          <rect x="296" y="360" width="104" height="36" rx="7" fill="#ffffff" class="ol-thin"/>
+          <path d="M312 368 L316 368 L320 380 L308 380 Z" fill="#25a9e0" stroke="#1b1b1b" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="326" y="385" font-size="19" font-weight="bold" fill="#1b1b1b">Dr Slug</text>
+        </g>
+        <!-- Pocket with pens -->
+        <g>
+          <rect x="406" y="440" width="42" height="48" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M418 440 L418 418 M433 440 L433 414" stroke="#20798c" stroke-width="6" stroke-linecap="round"/>
+          <path d="M418 418 L418 410 M433 414 L433 406" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <circle cx="382" cy="466" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+        <circle cx="385" cy="496" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+      </g>
+
+      <!-- Rack arm (front, lower) -->
+      <g class="ds-arm-rack">
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#1b1b1b" stroke-width="48" stroke-linecap="round"/>
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#ffffff" stroke-width="36" stroke-linecap="round"/>
+        <g class="ds-rack">
+          <g class="ol-thin">
+            <rect x="238" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="282" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="326" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+          </g>
+          <path d="M240 438 L262 438 L262 466 Q251 476 240 466 Z" fill="#37c978"/>
+          <path d="M284 432 L306 432 L306 466 Q295 476 284 466 Z" fill="#25a9e0"/>
+          <path d="M328 442 L350 442 L350 466 Q339 476 328 466 Z" fill="#d95fd0"/>
+          <rect x="222" y="430" width="146" height="13" rx="5" fill="#ffffff" class="ol-thin"/>
+          <rect x="222" y="478" width="146" height="12" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M232 443 L232 478 M358 443 L358 478" stroke="#1b1b1b" stroke-width="4"/>
+        </g>
+        <ellipse cx="304" cy="476" rx="27" ry="18" class="yellow ol" transform="rotate(-14 304 476)"/>
+        <path d="M286 468 Q304 460 322 468 M288 482 Q304 474 320 482" fill="none" stroke="#1b1b1b" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Raised arm + swappable prop -->
+      <g class="ds-arm-raise">
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#1b1b1b" stroke-width="56" stroke-linecap="round"/>
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#ffffff" stroke-width="43" stroke-linecap="round"/>
+        <g class="ds-prop"><g><path d="M502 222 L598 222 L588 330 Q586 342 572 342 L528 342 Q514 342 512 330 Z" class="glass ol-thin"/>
+      <path d="M510 282 L592 282 L588 330 Q586 340 572 340 L528 340 Q514 340 512 330 Z" fill="#d95fd0"/>
+      <path d="M502 222 L486 208 L512 208" fill="none" class="ol-thin"/></g></g>
+        <g class="ds-hand-raise">
+          <ellipse cx="524" cy="272" rx="17" ry="24" class="yellow ol" transform="rotate(18 524 272)"/>
+          <ellipse cx="566" cy="258" rx="16" ry="13" class="yellow ol" transform="rotate(-24 566 258)"/>
+          <ellipse cx="570" cy="282" rx="16" ry="13" class="yellow ol" transform="rotate(-18 570 282)"/>
+          <ellipse cx="566" cy="305" rx="15" ry="12" class="yellow ol" transform="rotate(-12 566 305)"/>
+        </g>
+      </g>
+    </g>
+  </g></svg><text x="1443" y="382" class="label" text-anchor="middle">beaker</text>
+  <text x="632" y="420" class="head">EXPRESSIONS</text>
+  <svg x="648" y="428" width="196" height="206" viewBox="262 0 278 292"><g class="ds-root">
+    <ellipse class="ds-shadow" cx="315" cy="588" rx="235" ry="20" fill="#1b3a4a" opacity="0.14"/>
+    <path class="ds-trail" d="M28 584 Q190 566 360 582 Q470 590 540 584 L540 596 Q300 606 60 596 Q24 594 28 584 Z" fill="#bfe8f5" opacity="0.5"/>
+
+    <!-- Slug foot / lower body: the part that ripples when he glides -->
+    <g class="ds-foot">
+      <path class="yellow ol" d="M60 570 C78 518 168 488 256 476 C342 464 428 462 452 502 C468 530 458 570 424 574 L116 578 C82 578 52 582 60 570 Z"/>
+      <ellipse cx="150" cy="540" rx="17" ry="9" fill="#f7b733" opacity=".65"/>
+      <ellipse cx="205" cy="526" rx="13" ry="7" fill="#f7b733" opacity=".55"/>
+      <ellipse cx="118" cy="556" rx="11" ry="6" fill="#f7b733" opacity=".5"/>
+      <g class="ds-ripples" fill="none" stroke="#e59a00" stroke-width="4" stroke-linecap="round" opacity=".42">
+        <path class="ds-ripple" d="M120 512 Q132 542 122 574"/>
+        <path class="ds-ripple" d="M185 502 Q197 538 188 576"/>
+        <path class="ds-ripple" d="M252 496 Q264 536 256 577"/>
+        <path class="ds-ripple" d="M320 493 Q332 535 325 577"/>
+        <path class="ds-ripple" d="M386 497 Q398 536 392 576"/>
+      </g>
+      <path d="M70 572 Q260 560 440 570" fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    </g>
+
+    <g class="ds-upper">
+      <!-- Neck + head -->
+      <g class="ds-head">
+        <g class="ds-stalks" fill="none" stroke-linecap="round">
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#ffc61a" stroke-width="16"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#ffc61a" stroke-width="16"/>
+        </g>
+        <path class="yellow ol" d="M312 512 C298 430 300 340 328 272 C306 226 318 168 366 142 C420 114 492 140 518 186 C534 214 518 240 476 250 C438 259 412 252 400 278 C388 340 402 440 428 512 Z"/>
+        <ellipse cx="392" cy="222" rx="17" ry="12" fill="#ffe27a" opacity=".85"/>
+        <!-- Glasses temple arm + ear loop -->
+        <path d="M404 182 L318 178" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M318 178 C296 172 288 196 306 208 C318 216 332 208 330 194" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <g class="ds-eyes">
+          <ellipse cx="428" cy="188" rx="29" ry="37" fill="#ffffff" class="ol-thin"/>
+          <ellipse cx="480" cy="188" rx="27" ry="35" fill="#ffffff" class="ol-thin"/>
+          <g class="ds-pupils">
+            <ellipse cx="439" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <ellipse cx="491" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <circle cx="441" cy="190" r="3" fill="#ffffff"/>
+            <circle cx="493" cy="190" r="3" fill="#ffffff"/>
+          </g>
+        </g>
+        <circle cx="428" cy="188" r="40" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <circle cx="480" cy="188" r="38" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <path d="M468 182 Q474 176 444 180" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M398 142 Q408 134 418 140 M492 140 Q502 132 512 140" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path class="ds-mouth" d="M444 238 Q478 262 510 232" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M472 250 Q486 262 498 246 Q484 252 472 250 Z" fill="#ef5d8f" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Torso: lab coat over teal shirt -->
+      <g class="ds-torso">
+        <path class="coat ol" d="M262 336 Q326 298 398 308 Q456 318 468 388 L456 508 Q356 528 250 508 Q238 430 262 336 Z"/>
+        <path class="teal ol-thin" d="M334 312 L392 312 L374 448 L342 448 Z"/>
+        <path class="coat ol-thin" d="M334 312 L308 348 L342 448 L326 510 L254 506 Q246 424 262 336 Q298 314 334 312 Z"/>
+        <path class="coat ol-thin" d="M392 312 L422 350 L374 448 L390 512 L452 508 L466 388 Q456 320 392 312 Z"/>
+        <path class="coat-shade" d="M254 506 L326 510 L322 476 Q286 488 256 476 Z" opacity=".8"/>
+        <path class="coat-shade" d="M390 512 L452 508 L454 476 Q422 488 394 476 Z" opacity=".8"/>
+        <!-- Name tag -->
+        <g class="ds-nametag">
+          <rect x="296" y="360" width="104" height="36" rx="7" fill="#ffffff" class="ol-thin"/>
+          <path d="M312 368 L316 368 L320 380 L308 380 Z" fill="#25a9e0" stroke="#1b1b1b" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="326" y="385" font-size="19" font-weight="bold" fill="#1b1b1b">Dr Slug</text>
+        </g>
+        <!-- Pocket with pens -->
+        <g>
+          <rect x="406" y="440" width="42" height="48" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M418 440 L418 418 M433 440 L433 414" stroke="#20798c" stroke-width="6" stroke-linecap="round"/>
+          <path d="M418 418 L418 410 M433 414 L433 406" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <circle cx="382" cy="466" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+        <circle cx="385" cy="496" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+      </g>
+
+      <!-- Rack arm (front, lower) -->
+      <g class="ds-arm-rack">
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#1b1b1b" stroke-width="48" stroke-linecap="round"/>
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#ffffff" stroke-width="36" stroke-linecap="round"/>
+        <g class="ds-rack">
+          <g class="ol-thin">
+            <rect x="238" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="282" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="326" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+          </g>
+          <path d="M240 438 L262 438 L262 466 Q251 476 240 466 Z" fill="#37c978"/>
+          <path d="M284 432 L306 432 L306 466 Q295 476 284 466 Z" fill="#25a9e0"/>
+          <path d="M328 442 L350 442 L350 466 Q339 476 328 466 Z" fill="#d95fd0"/>
+          <rect x="222" y="430" width="146" height="13" rx="5" fill="#ffffff" class="ol-thin"/>
+          <rect x="222" y="478" width="146" height="12" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M232 443 L232 478 M358 443 L358 478" stroke="#1b1b1b" stroke-width="4"/>
+        </g>
+        <ellipse cx="304" cy="476" rx="27" ry="18" class="yellow ol" transform="rotate(-14 304 476)"/>
+        <path d="M286 468 Q304 460 322 468 M288 482 Q304 474 320 482" fill="none" stroke="#1b1b1b" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Raised arm + swappable prop -->
+      <g class="ds-arm-raise">
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#1b1b1b" stroke-width="56" stroke-linecap="round"/>
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#ffffff" stroke-width="43" stroke-linecap="round"/>
+        <!--PROP-->
+        <g class="ds-prop">
+          <g class="ds-prop-flask">
+            <rect x="534" y="196" width="30" height="58" rx="7" class="glass ol-thin"/>
+            <path d="M534 240 L500 322 Q498 338 516 338 L584 338 Q602 338 598 320 L564 240 Z" class="glass ol-thin"/>
+            <path class="ds-liquid" d="M518 288 L582 288 L596 320 Q600 336 584 336 L516 336 Q500 336 504 320 Z" fill="#25a9e0"/>
+            <circle cx="536" cy="312" r="5" fill="#bfe8f5"/>
+            <circle cx="560" cy="300" r="4" fill="#bfe8f5"/>
+            <circle cx="550" cy="322" r="3" fill="#bfe8f5"/>
+            <rect x="528" y="188" width="42" height="14" rx="6" fill="#ffffff" class="ol-thin"/>
+          </g>
+        </g>
+        <!--/PROP-->
+        <g class="ds-hand-raise">
+          <ellipse cx="524" cy="272" rx="17" ry="24" class="yellow ol" transform="rotate(18 524 272)"/>
+          <ellipse cx="566" cy="258" rx="16" ry="13" class="yellow ol" transform="rotate(-24 566 258)"/>
+          <ellipse cx="570" cy="282" rx="16" ry="13" class="yellow ol" transform="rotate(-18 570 282)"/>
+          <ellipse cx="566" cy="305" rx="15" ry="12" class="yellow ol" transform="rotate(-12 566 305)"/>
+        </g>
+      </g>
+    </g>
+  </g></svg><text x="746" y="652" class="label" text-anchor="middle">happy</text><svg x="882" y="428" width="196" height="206" viewBox="262 0 278 292"><g class="ds-root">
+    <ellipse class="ds-shadow" cx="315" cy="588" rx="235" ry="20" fill="#1b3a4a" opacity="0.14"/>
+    <path class="ds-trail" d="M28 584 Q190 566 360 582 Q470 590 540 584 L540 596 Q300 606 60 596 Q24 594 28 584 Z" fill="#bfe8f5" opacity="0.5"/>
+
+    <!-- Slug foot / lower body: the part that ripples when he glides -->
+    <g class="ds-foot">
+      <path class="yellow ol" d="M60 570 C78 518 168 488 256 476 C342 464 428 462 452 502 C468 530 458 570 424 574 L116 578 C82 578 52 582 60 570 Z"/>
+      <ellipse cx="150" cy="540" rx="17" ry="9" fill="#f7b733" opacity=".65"/>
+      <ellipse cx="205" cy="526" rx="13" ry="7" fill="#f7b733" opacity=".55"/>
+      <ellipse cx="118" cy="556" rx="11" ry="6" fill="#f7b733" opacity=".5"/>
+      <g class="ds-ripples" fill="none" stroke="#e59a00" stroke-width="4" stroke-linecap="round" opacity=".42">
+        <path class="ds-ripple" d="M120 512 Q132 542 122 574"/>
+        <path class="ds-ripple" d="M185 502 Q197 538 188 576"/>
+        <path class="ds-ripple" d="M252 496 Q264 536 256 577"/>
+        <path class="ds-ripple" d="M320 493 Q332 535 325 577"/>
+        <path class="ds-ripple" d="M386 497 Q398 536 392 576"/>
+      </g>
+      <path d="M70 572 Q260 560 440 570" fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    </g>
+
+    <g class="ds-upper">
+      <!-- Neck + head -->
+      <g class="ds-head">
+        <g class="ds-stalks" fill="none" stroke-linecap="round">
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#ffc61a" stroke-width="16"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#ffc61a" stroke-width="16"/>
+        </g>
+        <path class="yellow ol" d="M312 512 C298 430 300 340 328 272 C306 226 318 168 366 142 C420 114 492 140 518 186 C534 214 518 240 476 250 C438 259 412 252 400 278 C388 340 402 440 428 512 Z"/>
+        <ellipse cx="392" cy="222" rx="17" ry="12" fill="#ffe27a" opacity=".85"/>
+        <!-- Glasses temple arm + ear loop -->
+        <path d="M404 182 L318 178" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M318 178 C296 172 288 196 306 208 C318 216 332 208 330 194" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <g class="ds-eyes">
+          <ellipse cx="428" cy="188" rx="29" ry="37" fill="#ffffff" class="ol-thin"/>
+          <ellipse cx="480" cy="188" rx="27" ry="35" fill="#ffffff" class="ol-thin"/>
+          <g class="ds-pupils">
+            <ellipse cx="439" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <ellipse cx="491" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <circle cx="441" cy="190" r="3" fill="#ffffff"/>
+            <circle cx="493" cy="190" r="3" fill="#ffffff"/>
+          </g>
+        </g>
+        <circle cx="428" cy="188" r="40" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <circle cx="480" cy="188" r="38" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <path d="M468 182 Q474 176 444 180" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M398 142 Q408 134 418 140 M492 140 Q502 132 512 140" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path class="ds-mouth" d="M444 238 Q478 262 510 232" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M472 250 Q486 262 498 246 Q484 252 472 250 Z" fill="#ef5d8f" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Torso: lab coat over teal shirt -->
+      <g class="ds-torso">
+        <path class="coat ol" d="M262 336 Q326 298 398 308 Q456 318 468 388 L456 508 Q356 528 250 508 Q238 430 262 336 Z"/>
+        <path class="teal ol-thin" d="M334 312 L392 312 L374 448 L342 448 Z"/>
+        <path class="coat ol-thin" d="M334 312 L308 348 L342 448 L326 510 L254 506 Q246 424 262 336 Q298 314 334 312 Z"/>
+        <path class="coat ol-thin" d="M392 312 L422 350 L374 448 L390 512 L452 508 L466 388 Q456 320 392 312 Z"/>
+        <path class="coat-shade" d="M254 506 L326 510 L322 476 Q286 488 256 476 Z" opacity=".8"/>
+        <path class="coat-shade" d="M390 512 L452 508 L454 476 Q422 488 394 476 Z" opacity=".8"/>
+        <!-- Name tag -->
+        <g class="ds-nametag">
+          <rect x="296" y="360" width="104" height="36" rx="7" fill="#ffffff" class="ol-thin"/>
+          <path d="M312 368 L316 368 L320 380 L308 380 Z" fill="#25a9e0" stroke="#1b1b1b" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="326" y="385" font-size="19" font-weight="bold" fill="#1b1b1b">Dr Slug</text>
+        </g>
+        <!-- Pocket with pens -->
+        <g>
+          <rect x="406" y="440" width="42" height="48" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M418 440 L418 418 M433 440 L433 414" stroke="#20798c" stroke-width="6" stroke-linecap="round"/>
+          <path d="M418 418 L418 410 M433 414 L433 406" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <circle cx="382" cy="466" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+        <circle cx="385" cy="496" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+      </g>
+
+      <!-- Rack arm (front, lower) -->
+      <g class="ds-arm-rack">
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#1b1b1b" stroke-width="48" stroke-linecap="round"/>
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#ffffff" stroke-width="36" stroke-linecap="round"/>
+        <g class="ds-rack">
+          <g class="ol-thin">
+            <rect x="238" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="282" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="326" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+          </g>
+          <path d="M240 438 L262 438 L262 466 Q251 476 240 466 Z" fill="#37c978"/>
+          <path d="M284 432 L306 432 L306 466 Q295 476 284 466 Z" fill="#25a9e0"/>
+          <path d="M328 442 L350 442 L350 466 Q339 476 328 466 Z" fill="#d95fd0"/>
+          <rect x="222" y="430" width="146" height="13" rx="5" fill="#ffffff" class="ol-thin"/>
+          <rect x="222" y="478" width="146" height="12" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M232 443 L232 478 M358 443 L358 478" stroke="#1b1b1b" stroke-width="4"/>
+        </g>
+        <ellipse cx="304" cy="476" rx="27" ry="18" class="yellow ol" transform="rotate(-14 304 476)"/>
+        <path d="M286 468 Q304 460 322 468 M288 482 Q304 474 320 482" fill="none" stroke="#1b1b1b" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Raised arm + swappable prop -->
+      <g class="ds-arm-raise">
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#1b1b1b" stroke-width="56" stroke-linecap="round"/>
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#ffffff" stroke-width="43" stroke-linecap="round"/>
+        <!--PROP-->
+        <g class="ds-prop">
+          <g class="ds-prop-flask">
+            <rect x="534" y="196" width="30" height="58" rx="7" class="glass ol-thin"/>
+            <path d="M534 240 L500 322 Q498 338 516 338 L584 338 Q602 338 598 320 L564 240 Z" class="glass ol-thin"/>
+            <path class="ds-liquid" d="M518 288 L582 288 L596 320 Q600 336 584 336 L516 336 Q500 336 504 320 Z" fill="#25a9e0"/>
+            <circle cx="536" cy="312" r="5" fill="#bfe8f5"/>
+            <circle cx="560" cy="300" r="4" fill="#bfe8f5"/>
+            <circle cx="550" cy="322" r="3" fill="#bfe8f5"/>
+            <rect x="528" y="188" width="42" height="14" rx="6" fill="#ffffff" class="ol-thin"/>
+          </g>
+        </g>
+        <!--/PROP-->
+        <g class="ds-hand-raise">
+          <ellipse cx="524" cy="272" rx="17" ry="24" class="yellow ol" transform="rotate(18 524 272)"/>
+          <ellipse cx="566" cy="258" rx="16" ry="13" class="yellow ol" transform="rotate(-24 566 258)"/>
+          <ellipse cx="570" cy="282" rx="16" ry="13" class="yellow ol" transform="rotate(-18 570 282)"/>
+          <ellipse cx="566" cy="305" rx="15" ry="12" class="yellow ol" transform="rotate(-12 566 305)"/>
+        </g>
+      </g>
+    </g>
+  </g><ellipse cx="428" cy="188" rx="30" ry="38" fill="#ffc61a"/>
+      <ellipse cx="480" cy="188" rx="28" ry="36" fill="#ffc61a"/>
+      <path d="M404 196 Q428 208 452 196 M456 196 Q480 208 504 196" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round"/></svg><text x="980" y="652" class="label" text-anchor="middle">blink</text><svg x="1116" y="428" width="196" height="206" viewBox="262 0 278 292"><g class="ds-root">
+    <ellipse class="ds-shadow" cx="315" cy="588" rx="235" ry="20" fill="#1b3a4a" opacity="0.14"/>
+    <path class="ds-trail" d="M28 584 Q190 566 360 582 Q470 590 540 584 L540 596 Q300 606 60 596 Q24 594 28 584 Z" fill="#bfe8f5" opacity="0.5"/>
+
+    <!-- Slug foot / lower body: the part that ripples when he glides -->
+    <g class="ds-foot">
+      <path class="yellow ol" d="M60 570 C78 518 168 488 256 476 C342 464 428 462 452 502 C468 530 458 570 424 574 L116 578 C82 578 52 582 60 570 Z"/>
+      <ellipse cx="150" cy="540" rx="17" ry="9" fill="#f7b733" opacity=".65"/>
+      <ellipse cx="205" cy="526" rx="13" ry="7" fill="#f7b733" opacity=".55"/>
+      <ellipse cx="118" cy="556" rx="11" ry="6" fill="#f7b733" opacity=".5"/>
+      <g class="ds-ripples" fill="none" stroke="#e59a00" stroke-width="4" stroke-linecap="round" opacity=".42">
+        <path class="ds-ripple" d="M120 512 Q132 542 122 574"/>
+        <path class="ds-ripple" d="M185 502 Q197 538 188 576"/>
+        <path class="ds-ripple" d="M252 496 Q264 536 256 577"/>
+        <path class="ds-ripple" d="M320 493 Q332 535 325 577"/>
+        <path class="ds-ripple" d="M386 497 Q398 536 392 576"/>
+      </g>
+      <path d="M70 572 Q260 560 440 570" fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    </g>
+
+    <g class="ds-upper">
+      <!-- Neck + head -->
+      <g class="ds-head">
+        <g class="ds-stalks" fill="none" stroke-linecap="round">
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#ffc61a" stroke-width="16"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#ffc61a" stroke-width="16"/>
+        </g>
+        <path class="yellow ol" d="M312 512 C298 430 300 340 328 272 C306 226 318 168 366 142 C420 114 492 140 518 186 C534 214 518 240 476 250 C438 259 412 252 400 278 C388 340 402 440 428 512 Z"/>
+        <ellipse cx="392" cy="222" rx="17" ry="12" fill="#ffe27a" opacity=".85"/>
+        <!-- Glasses temple arm + ear loop -->
+        <path d="M404 182 L318 178" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M318 178 C296 172 288 196 306 208 C318 216 332 208 330 194" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <g class="ds-eyes">
+          <ellipse cx="428" cy="188" rx="29" ry="37" fill="#ffffff" class="ol-thin"/>
+          <ellipse cx="480" cy="188" rx="27" ry="35" fill="#ffffff" class="ol-thin"/>
+          <g class="ds-pupils">
+            <ellipse cx="439" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <ellipse cx="491" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <circle cx="441" cy="190" r="3" fill="#ffffff"/>
+            <circle cx="493" cy="190" r="3" fill="#ffffff"/>
+          </g>
+        </g>
+        <circle cx="428" cy="188" r="40" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <circle cx="480" cy="188" r="38" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <path d="M468 182 Q474 176 444 180" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M398 142 Q408 134 418 140 M492 140 Q502 132 512 140" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path class="ds-mouth" d="M444 238 Q478 262 510 232" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M472 250 Q486 262 498 246 Q484 252 472 250 Z" fill="#ef5d8f" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Torso: lab coat over teal shirt -->
+      <g class="ds-torso">
+        <path class="coat ol" d="M262 336 Q326 298 398 308 Q456 318 468 388 L456 508 Q356 528 250 508 Q238 430 262 336 Z"/>
+        <path class="teal ol-thin" d="M334 312 L392 312 L374 448 L342 448 Z"/>
+        <path class="coat ol-thin" d="M334 312 L308 348 L342 448 L326 510 L254 506 Q246 424 262 336 Q298 314 334 312 Z"/>
+        <path class="coat ol-thin" d="M392 312 L422 350 L374 448 L390 512 L452 508 L466 388 Q456 320 392 312 Z"/>
+        <path class="coat-shade" d="M254 506 L326 510 L322 476 Q286 488 256 476 Z" opacity=".8"/>
+        <path class="coat-shade" d="M390 512 L452 508 L454 476 Q422 488 394 476 Z" opacity=".8"/>
+        <!-- Name tag -->
+        <g class="ds-nametag">
+          <rect x="296" y="360" width="104" height="36" rx="7" fill="#ffffff" class="ol-thin"/>
+          <path d="M312 368 L316 368 L320 380 L308 380 Z" fill="#25a9e0" stroke="#1b1b1b" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="326" y="385" font-size="19" font-weight="bold" fill="#1b1b1b">Dr Slug</text>
+        </g>
+        <!-- Pocket with pens -->
+        <g>
+          <rect x="406" y="440" width="42" height="48" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M418 440 L418 418 M433 440 L433 414" stroke="#20798c" stroke-width="6" stroke-linecap="round"/>
+          <path d="M418 418 L418 410 M433 414 L433 406" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <circle cx="382" cy="466" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+        <circle cx="385" cy="496" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+      </g>
+
+      <!-- Rack arm (front, lower) -->
+      <g class="ds-arm-rack">
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#1b1b1b" stroke-width="48" stroke-linecap="round"/>
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#ffffff" stroke-width="36" stroke-linecap="round"/>
+        <g class="ds-rack">
+          <g class="ol-thin">
+            <rect x="238" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="282" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="326" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+          </g>
+          <path d="M240 438 L262 438 L262 466 Q251 476 240 466 Z" fill="#37c978"/>
+          <path d="M284 432 L306 432 L306 466 Q295 476 284 466 Z" fill="#25a9e0"/>
+          <path d="M328 442 L350 442 L350 466 Q339 476 328 466 Z" fill="#d95fd0"/>
+          <rect x="222" y="430" width="146" height="13" rx="5" fill="#ffffff" class="ol-thin"/>
+          <rect x="222" y="478" width="146" height="12" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M232 443 L232 478 M358 443 L358 478" stroke="#1b1b1b" stroke-width="4"/>
+        </g>
+        <ellipse cx="304" cy="476" rx="27" ry="18" class="yellow ol" transform="rotate(-14 304 476)"/>
+        <path d="M286 468 Q304 460 322 468 M288 482 Q304 474 320 482" fill="none" stroke="#1b1b1b" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Raised arm + swappable prop -->
+      <g class="ds-arm-raise">
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#1b1b1b" stroke-width="56" stroke-linecap="round"/>
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#ffffff" stroke-width="43" stroke-linecap="round"/>
+        <!--PROP-->
+        <g class="ds-prop">
+          <g class="ds-prop-flask">
+            <rect x="534" y="196" width="30" height="58" rx="7" class="glass ol-thin"/>
+            <path d="M534 240 L500 322 Q498 338 516 338 L584 338 Q602 338 598 320 L564 240 Z" class="glass ol-thin"/>
+            <path class="ds-liquid" d="M518 288 L582 288 L596 320 Q600 336 584 336 L516 336 Q500 336 504 320 Z" fill="#25a9e0"/>
+            <circle cx="536" cy="312" r="5" fill="#bfe8f5"/>
+            <circle cx="560" cy="300" r="4" fill="#bfe8f5"/>
+            <circle cx="550" cy="322" r="3" fill="#bfe8f5"/>
+            <rect x="528" y="188" width="42" height="14" rx="6" fill="#ffffff" class="ol-thin"/>
+          </g>
+        </g>
+        <!--/PROP-->
+        <g class="ds-hand-raise">
+          <ellipse cx="524" cy="272" rx="17" ry="24" class="yellow ol" transform="rotate(18 524 272)"/>
+          <ellipse cx="566" cy="258" rx="16" ry="13" class="yellow ol" transform="rotate(-24 566 258)"/>
+          <ellipse cx="570" cy="282" rx="16" ry="13" class="yellow ol" transform="rotate(-18 570 282)"/>
+          <ellipse cx="566" cy="305" rx="15" ry="12" class="yellow ol" transform="rotate(-12 566 305)"/>
+        </g>
+      </g>
+    </g>
+  </g><ellipse cx="478" cy="250" rx="17" ry="15" fill="#ffc61a"/>
+      <ellipse cx="478" cy="250" rx="9" ry="11" fill="#7a2d1e" stroke="#1b1b1b" stroke-width="3.5"/></svg><text x="1214" y="652" class="label" text-anchor="middle">surprised</text><svg x="1350" y="428" width="196" height="206" viewBox="262 0 278 292"><g class="ds-root">
+    <ellipse class="ds-shadow" cx="315" cy="588" rx="235" ry="20" fill="#1b3a4a" opacity="0.14"/>
+    <path class="ds-trail" d="M28 584 Q190 566 360 582 Q470 590 540 584 L540 596 Q300 606 60 596 Q24 594 28 584 Z" fill="#bfe8f5" opacity="0.5"/>
+
+    <!-- Slug foot / lower body: the part that ripples when he glides -->
+    <g class="ds-foot">
+      <path class="yellow ol" d="M60 570 C78 518 168 488 256 476 C342 464 428 462 452 502 C468 530 458 570 424 574 L116 578 C82 578 52 582 60 570 Z"/>
+      <ellipse cx="150" cy="540" rx="17" ry="9" fill="#f7b733" opacity=".65"/>
+      <ellipse cx="205" cy="526" rx="13" ry="7" fill="#f7b733" opacity=".55"/>
+      <ellipse cx="118" cy="556" rx="11" ry="6" fill="#f7b733" opacity=".5"/>
+      <g class="ds-ripples" fill="none" stroke="#e59a00" stroke-width="4" stroke-linecap="round" opacity=".42">
+        <path class="ds-ripple" d="M120 512 Q132 542 122 574"/>
+        <path class="ds-ripple" d="M185 502 Q197 538 188 576"/>
+        <path class="ds-ripple" d="M252 496 Q264 536 256 577"/>
+        <path class="ds-ripple" d="M320 493 Q332 535 325 577"/>
+        <path class="ds-ripple" d="M386 497 Q398 536 392 576"/>
+      </g>
+      <path d="M70 572 Q260 560 440 570" fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    </g>
+
+    <g class="ds-upper">
+      <!-- Neck + head -->
+      <g class="ds-head">
+        <g class="ds-stalks" fill="none" stroke-linecap="round">
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M368 152 C358 102 350 66 322 44 C312 36 300 36 292 46" stroke="#ffc61a" stroke-width="16"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#1b1b1b" stroke-width="27"/>
+          <path d="M424 140 C452 96 492 70 532 66 C547 65 556 75 551 88" stroke="#ffc61a" stroke-width="16"/>
+        </g>
+        <path class="yellow ol" d="M312 512 C298 430 300 340 328 272 C306 226 318 168 366 142 C420 114 492 140 518 186 C534 214 518 240 476 250 C438 259 412 252 400 278 C388 340 402 440 428 512 Z"/>
+        <ellipse cx="392" cy="222" rx="17" ry="12" fill="#ffe27a" opacity=".85"/>
+        <!-- Glasses temple arm + ear loop -->
+        <path d="M404 182 L318 178" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M318 178 C296 172 288 196 306 208 C318 216 332 208 330 194" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <g class="ds-eyes">
+          <ellipse cx="428" cy="188" rx="29" ry="37" fill="#ffffff" class="ol-thin"/>
+          <ellipse cx="480" cy="188" rx="27" ry="35" fill="#ffffff" class="ol-thin"/>
+          <g class="ds-pupils">
+            <ellipse cx="439" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <ellipse cx="491" cy="192" rx="8" ry="14" fill="#1b1b1b"/>
+            <circle cx="441" cy="190" r="3" fill="#ffffff"/>
+            <circle cx="493" cy="190" r="3" fill="#ffffff"/>
+          </g>
+        </g>
+        <circle cx="428" cy="188" r="40" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <circle cx="480" cy="188" r="38" fill="#ffffff" fill-opacity="0.06" stroke="#1b1b1b" stroke-width="4"/>
+        <path d="M468 182 Q474 176 444 180" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M398 142 Q408 134 418 140 M492 140 Q502 132 512 140" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        <path class="ds-mouth" d="M444 238 Q478 262 510 232" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M472 250 Q486 262 498 246 Q484 252 472 250 Z" fill="#ef5d8f" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Torso: lab coat over teal shirt -->
+      <g class="ds-torso">
+        <path class="coat ol" d="M262 336 Q326 298 398 308 Q456 318 468 388 L456 508 Q356 528 250 508 Q238 430 262 336 Z"/>
+        <path class="teal ol-thin" d="M334 312 L392 312 L374 448 L342 448 Z"/>
+        <path class="coat ol-thin" d="M334 312 L308 348 L342 448 L326 510 L254 506 Q246 424 262 336 Q298 314 334 312 Z"/>
+        <path class="coat ol-thin" d="M392 312 L422 350 L374 448 L390 512 L452 508 L466 388 Q456 320 392 312 Z"/>
+        <path class="coat-shade" d="M254 506 L326 510 L322 476 Q286 488 256 476 Z" opacity=".8"/>
+        <path class="coat-shade" d="M390 512 L452 508 L454 476 Q422 488 394 476 Z" opacity=".8"/>
+        <!-- Name tag -->
+        <g class="ds-nametag">
+          <rect x="296" y="360" width="104" height="36" rx="7" fill="#ffffff" class="ol-thin"/>
+          <path d="M312 368 L316 368 L320 380 L308 380 Z" fill="#25a9e0" stroke="#1b1b1b" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="326" y="385" font-size="19" font-weight="bold" fill="#1b1b1b">Dr Slug</text>
+        </g>
+        <!-- Pocket with pens -->
+        <g>
+          <rect x="406" y="440" width="42" height="48" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M418 440 L418 418 M433 440 L433 414" stroke="#20798c" stroke-width="6" stroke-linecap="round"/>
+          <path d="M418 418 L418 410 M433 414 L433 406" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <circle cx="382" cy="466" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+        <circle cx="385" cy="496" r="5" fill="#dce9f2" stroke="#1b1b1b" stroke-width="3"/>
+      </g>
+
+      <!-- Rack arm (front, lower) -->
+      <g class="ds-arm-rack">
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#1b1b1b" stroke-width="48" stroke-linecap="round"/>
+        <path d="M288 356 C264 402 270 442 300 462" fill="none" stroke="#ffffff" stroke-width="36" stroke-linecap="round"/>
+        <g class="ds-rack">
+          <g class="ol-thin">
+            <rect x="238" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="282" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+            <rect x="326" y="402" width="26" height="76" rx="12" fill="#dff4fb"/>
+          </g>
+          <path d="M240 438 L262 438 L262 466 Q251 476 240 466 Z" fill="#37c978"/>
+          <path d="M284 432 L306 432 L306 466 Q295 476 284 466 Z" fill="#25a9e0"/>
+          <path d="M328 442 L350 442 L350 466 Q339 476 328 466 Z" fill="#d95fd0"/>
+          <rect x="222" y="430" width="146" height="13" rx="5" fill="#ffffff" class="ol-thin"/>
+          <rect x="222" y="478" width="146" height="12" rx="5" fill="#ffffff" class="ol-thin"/>
+          <path d="M232 443 L232 478 M358 443 L358 478" stroke="#1b1b1b" stroke-width="4"/>
+        </g>
+        <ellipse cx="304" cy="476" rx="27" ry="18" class="yellow ol" transform="rotate(-14 304 476)"/>
+        <path d="M286 468 Q304 460 322 468 M288 482 Q304 474 320 482" fill="none" stroke="#1b1b1b" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Raised arm + swappable prop -->
+      <g class="ds-arm-raise">
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#1b1b1b" stroke-width="56" stroke-linecap="round"/>
+        <path d="M448 362 C494 398 524 372 534 316" fill="none" stroke="#ffffff" stroke-width="43" stroke-linecap="round"/>
+        <!--PROP-->
+        <g class="ds-prop">
+          <g class="ds-prop-flask">
+            <rect x="534" y="196" width="30" height="58" rx="7" class="glass ol-thin"/>
+            <path d="M534 240 L500 322 Q498 338 516 338 L584 338 Q602 338 598 320 L564 240 Z" class="glass ol-thin"/>
+            <path class="ds-liquid" d="M518 288 L582 288 L596 320 Q600 336 584 336 L516 336 Q500 336 504 320 Z" fill="#25a9e0"/>
+            <circle cx="536" cy="312" r="5" fill="#bfe8f5"/>
+            <circle cx="560" cy="300" r="4" fill="#bfe8f5"/>
+            <circle cx="550" cy="322" r="3" fill="#bfe8f5"/>
+            <rect x="528" y="188" width="42" height="14" rx="6" fill="#ffffff" class="ol-thin"/>
+          </g>
+        </g>
+        <!--/PROP-->
+        <g class="ds-hand-raise">
+          <ellipse cx="524" cy="272" rx="17" ry="24" class="yellow ol" transform="rotate(18 524 272)"/>
+          <ellipse cx="566" cy="258" rx="16" ry="13" class="yellow ol" transform="rotate(-24 566 258)"/>
+          <ellipse cx="570" cy="282" rx="16" ry="13" class="yellow ol" transform="rotate(-18 570 282)"/>
+          <ellipse cx="566" cy="305" rx="15" ry="12" class="yellow ol" transform="rotate(-12 566 305)"/>
+        </g>
+      </g>
+    </g>
+  </g><path d="M398 150 L458 150 L458 188 Q428 202 398 188 Z" fill="#ffc61a"/>
+      <path d="M452 150 L508 150 L508 188 Q480 202 452 188 Z" fill="#ffc61a"/>
+      <path d="M398 188 Q428 202 458 188 M452 188 Q480 202 508 188" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="478" cy="250" rx="24" ry="13" fill="#ffc61a"/>
+      <path d="M458 250 Q480 256 500 248" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round"/></svg><text x="1448" y="652" class="label" text-anchor="middle">thinking</text>
+
+  <text x="632" y="694" class="head">HOW HE MOVES</text>
+  <text x="632" y="732" class="note">• Pedal waves ripple tail → head along the foot</text>
+  <text x="632" y="768" class="note">• Body stretches forward, surges, contracts, rests</text>
+  <text x="632" y="804" class="note">• Eyestalks lag, spring, and settle; coat + rack counter-bob</text>
+  <text x="632" y="840" class="note">• Liquid sloshes against the surge; slime trail fades behind</text>
+  <text x="632" y="876" class="note">• Idle: breathing, blinking, looking around — never a slide</text>
+
+  <text x="70" y="800" class="head">KEEP HIM HIMSELF</text>
+  <text x="70" y="840" class="note">Round glasses, droopy eyestalks, name tag readable,</text>
+  <text x="70" y="876" class="note">rack in the lower hand, prop up high, tail trailing.</text>
+  <text x="70" y="912" class="note">No background. Default facing: right.</text>
+
+  <text x="70" y="950" class="head">PALETTE</text>
+  <rect x="70" y="968" width="104" height="62" rx="10" fill="#FFC61A" stroke="#1b1b1b" stroke-width="2.5"/><text x="70" y="1058" class="small">Slug yellow</text><text x="70" y="1080" class="small mono">#FFC61A</text><rect x="198" y="968" width="104" height="62" rx="10" fill="#FFD94D" stroke="#1b1b1b" stroke-width="2.5"/><text x="198" y="1058" class="small">Highlight</text><text x="198" y="1080" class="small mono">#FFD94D</text><rect x="326" y="968" width="104" height="62" rx="10" fill="#F0A500" stroke="#1b1b1b" stroke-width="2.5"/><text x="326" y="1058" class="small">Shade</text><text x="326" y="1080" class="small mono">#F0A500</text><rect x="454" y="968" width="104" height="62" rx="10" fill="#FFFFFF" stroke="#1b1b1b" stroke-width="2.5"/><text x="454" y="1058" class="small">Lab coat</text><text x="454" y="1080" class="small mono">#FFFFFF</text><rect x="582" y="968" width="104" height="62" rx="10" fill="#DCE9F2" stroke="#1b1b1b" stroke-width="2.5"/><text x="582" y="1058" class="small">Coat shade</text><text x="582" y="1080" class="small mono">#DCE9F2</text><rect x="710" y="968" width="104" height="62" rx="10" fill="#20798C" stroke="#1b1b1b" stroke-width="2.5"/><text x="710" y="1058" class="small">Teal shirt</text><text x="710" y="1080" class="small mono">#20798C</text><rect x="838" y="968" width="104" height="62" rx="10" fill="#25A9E0" stroke="#1b1b1b" stroke-width="2.5"/><text x="838" y="1058" class="small">Flask blue</text><text x="838" y="1080" class="small mono">#25A9E0</text><rect x="966" y="968" width="104" height="62" rx="10" fill="#1B1B1B" stroke="#1b1b1b" stroke-width="2.5"/><text x="966" y="1058" class="small">Outline</text><text x="966" y="1080" class="small mono">#1B1B1B</text>
+</svg>

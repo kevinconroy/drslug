@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dr. Slug — animation library demo</title>
+<style>
+  body { font-family: Verdana, Geneva, sans-serif; margin: 0; background: #eef7fa; color: #17323f; }
+  main { max-width: 960px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { margin: 0 0 4px; } p { color: #3d6577; }
+  #stage { position: relative; height: 380px; background: linear-gradient(#ffffff, #e3f2f8);
+           border: 3px solid #cfe3ec; border-radius: 20px; overflow: hidden; }
+  #stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 26px;
+                  border-top: 3px dashed #b9d9e6; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  button { font: inherit; padding: 9px 16px; border-radius: 999px; border: 2px solid #20798c;
+           background: #fff; color: #175263; cursor: pointer; }
+  button:hover { background: #20798c; color: #fff; }
+  code { background: #dceef5; padding: 2px 7px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dr. Slug</h1>
+  <p>He glides the way a slug does — pedal waves, stretch, surge, contract, rest.
+     Give him something to hold, send him across the stage, or make him wave.</p>
+  <div id="stage"></div>
+  <div class="row" id="props"></div>
+  <div class="row">
+    <button id="left">← Glide left</button>
+    <button id="right">Glide right →</button>
+    <button id="patrol">Patrol</button>
+    <button id="wave">Wave</button>
+    <button id="mood">Mood: happy</button>
+  </div>
+  <p>Library: <code>import { createDrSlug } from "./dr-slug.js"</code> —
+     see <code>README.md</code> in this folder.</p>
+</main>
+<script type="module">
+  import { createDrSlug, DR_SLUG_PROPS } from "./dr-slug.js";
+  const slug = createDrSlug(document.querySelector("#stage"),
+    { size: 300, prop: "flask", patrol: true, speed: 46, followPointer: true });
+  const props = document.querySelector("#props");
+  for (const name of Object.keys(DR_SLUG_PROPS)) {
+    const b = document.createElement("button");
+    b.textContent = name;
+    b.onclick = () => slug.hold(name);
+    props.appendChild(b);
+  }
+  document.querySelector("#left").onclick = () => slug.glideTo(0.02);
+  document.querySelector("#right").onclick = () => slug.glideTo(0.98);
+  document.querySelector("#patrol").onclick = () => slug.patrol(true);
+  document.querySelector("#wave").onclick = () => slug.wave();
+  const moods = ["happy", "thinking", "surprised", "sleepy"];
+  let mi = 0;
+  document.querySelector("#mood").onclick = (e) => {
+    mi = (mi + 1) % moods.length;
+    slug.setMood(moods[mi]);
+    e.target.textContent = "Mood: " + moods[mi];
+  };
+</script>
+</body>
+</html>
