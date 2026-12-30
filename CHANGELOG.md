@@ -2,6 +2,16 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.8.1, December 30, 2026
+
+**Practice exam fixes.**
+
+- The printed sheet squeezed its answer spaces to a sliver, because they shared a class name with the periodic table. They have their own now, and a question's first line stays with its first part.
+- Three light questions (`jump:up`) stopped the exam from opening. They have two steps, and the written version asked for three.
+- Four particle questions (`kmt:`) have nothing to write down, so an exam could come out a question short. They aren't picked any more.
+- Empirical formula questions with aluminum or calcium said the mass was "undefined". Masses now come from the same table the answers use.
+- `tests/paper.test.js` now writes out every problem in the catalog, not only each level's core list: 13,813 questions from 1,262 problems.
+
 ## 2.8, December 30, 2026
 
 **Every topic gets drilled.**
