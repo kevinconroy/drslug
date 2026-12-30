@@ -2,6 +2,14 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.11, December 30, 2026
+
+**Saves are backed up online.**
+
+- The Cloudflare service in `cloud/` is running, and `js/config.js` points to it. Only slugchemistry.com uses it. Copies of the game anywhere else save in the browser, as before.
+- The first results after a new code is made show the code and a link, once. After that it's in **Settings, Your save**.
+- Stars from before this update go up on the next visit. If the service has lost a code, the browser's copy goes up under a new one.
+
 ## 2.10, December 30, 2026
 
 **Links, and progress that survives updates.**

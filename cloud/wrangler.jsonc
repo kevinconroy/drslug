@@ -5,5 +5,5 @@
   "workers_dev": true,
   // The sites that may use it
   "vars": { "SITES": "https://slugchemistry.com,https://www.slugchemistry.com", "NEW_A_DAY": "1000" },
-  "d1_databases": [{ "binding": "DB", "database_name": "dr-slug-saves", "database_id": "PUT-THE-DATABASE-ID-HERE" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "dr-slug-saves", "database_id": "ef173d1a-28ab-45a3-bb22-cb04859dab9d" }]
 }

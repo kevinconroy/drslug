@@ -84,6 +84,8 @@
   /* ---------- the cloud copy ---------- */
   const nice = c => c.replace(/(.{4})(?=.)/g, '$1-'), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
   let code = ''; try { const c = root.localStorage.getItem(KEY + '-code') || ''; if (/^[2-9A-HJ-NP-Z]{12}$/.test(c)) code = c; } catch (e) {}
+  let fresh = null; const TOLD = KEY + '-told', told = () => { try { root.localStorage.setItem(TOLD, '1'); } catch (e) {} };
+  const first = f => { let t = !API; try { t = t || !!root.localStorage.getItem(TOLD); } catch (e) { t = true; } if (t) return; fresh = () => { fresh = null; told(); f(nice(code), b => root.LINKS.send(b, { page: 'save', code }, 'My save in Dr. Slug’s Chemistry')); }; if (code) fresh(); }; // show a new code once, on the first results after it's made
   const own = c => { code = c; try { root.localStorage.setItem(KEY + '-code', c); } catch (e) {} }, status = t => { if (say) say(t); }, OLD = 'This page is older than your save. Reload it to update.';
   async function call(method, body, as = code) {
     const h = {}; if (as) h['x-save-code'] = as; if (body) h['content-type'] = 'application/json'; if (body && !FAR) { // CloudFront wants a fingerprint of whatever we send
@@ -93,11 +95,11 @@
   const one = f => { busy = (busy || Promise.resolve()).then(f, f); return busy; }; // one request at a time
   const pull = as => one(async () => { if (FAR && !as && !code) return false; const r = await call('GET', null, as || code); if (r && r.missing) return false; if (r && r.code) { own(r.code); if (r.save) take(r.save); } status(); return !!(r && r.code); });
   const push = quick => one(async () => { // read what's there first, so two devices never overwrite each other
-    if (!dirty) return; dirty = false; try { if (!quick && (code || !FAR)) { const got = await call('GET'); if (got && got.save) take(got.save); } const { run, ...d } = S, r = await call('PUT', JSON.stringify(d)); if (r && r.newer) return status(OLD); if (r && r.code) own(r.code); status('Backed up just now.'); }
+    if (!dirty) return; dirty = false; try { if (!quick && (code || !FAR)) { const got = await call('GET'); if (got && got.save) take(got.save); } const { run, ...d } = S, r = await call('PUT', JSON.stringify(d)); if (r && r.newer) return status(OLD); if (r && r.code) { own(r.code); if (fresh) fresh(); } status('Backed up just now.'); }
     catch (e) { dirty = true; status('Couldn’t reach the backup. It will try again.'); clearTimeout(timer); timer = setTimeout(() => push(), 60000); } });
 
   function ui({ $, paint }) {
-    repaint = paint; const now = () => S.v > FORMAT ? OLD : !ok ? 'This browser is blocking saves, so progress is lost when you close the page. Copy your save to keep it.' : API ? code ? '' : 'Saved in this browser. The backup starts when you finish a level.' : 'Saved in this browser.';
+    repaint = paint; const now = () => S.v > FORMAT ? OLD : !ok ? 'This browser is blocking saves, so progress is lost when you close the page. Copy your save to keep it.' : API ? code ? '' : 'Saved in this browser. It’s backed up online when you finish a level.' : 'Saved in this browser.';
     say = t => { $('svNow').textContent = t || now(); $('svCode').hidden = !code; $('svCode').innerHTML = code ? `Your save code: <b>${nice(code)}</b>. Type it on another phone or computer to pick up where you left off, or <button class="lkB" id="svLink">${root.LINKS && root.LINKS.phone() ? 'send yourself a link' : 'copy a link'}</button> that opens it.` : ''; const b = $('svLink'); if (b) b.onclick = () => root.LINKS.send(b, { page: 'save', code }, 'My save in Dr. Slug’s Chemistry'); $('svOld').hidden = !earlier().length; }; say();
     const show = (v, ask) => { const T = $('svText'); $('svBox').hidden = false; T.value = v; T.readOnly = !ask; $('svUse').hidden = !ask; $('svHow').textContent = ask ? (API ? 'Type a save code, or paste a copied save.' : 'Paste a copied save.') : 'Select all of this and copy it somewhere safe.'; T.focus(); if (!ask) T.select(); };
     $('svCopy').onclick = async () => { const t = pack(); show(t); try { await navigator.clipboard.writeText(t); $('svHow').textContent = 'Copied. Paste it into a note or a message to yourself.'; } catch (e) {} };
@@ -107,11 +109,12 @@
     $('svOld').onclick = () => { const L = $('svList'); L.hidden = !L.hidden; if (!L.hidden) list(); };
     api.link = c => { if (!API) return false; if (c === code) { say(); return true; } show(nice(c), true); $('svHow').textContent = some(S) ? 'This link opens a save. Loading it adds its stars to the ones on this device.' : 'This link opens a save. Load it to pick up where it left off.'; $('svUse').scrollIntoView({ block: 'nearest' }); return true; }; api.tell = say;
     $('svUse').onclick = async () => { const t = $('svText').value.trim(), d = unpack(t), c = t.toUpperCase().replace(/[^0-9A-Z]/g, ''); if (d) { keep('load', S); S.wiped = d.wiped = 0; take(d); write(); $('svBox').hidden = true; return say('Loaded. Your best stars from both are kept.'); }
-      if (API && /^[2-9A-HJ-NP-Z]{12}$/.test(c)) { say('Looking…'); keep('load', S); try { if (await pull(c)) { $('svBox').hidden = true; dirty = true; await push(); return say('Loaded. Your best stars from both are kept.'); } return say('No save has that code. Check it and try again.'); } catch (e) { return say('Couldn’t reach the backup. Try again in a minute.'); } } say('That doesn’t look like a save. Check that you copied all of it.'); };
-    if (API) { pull().catch(() => {}); addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && dirty) { clearTimeout(timer); push(true); } }); addEventListener('online', () => { if (dirty) push(); }); }
+      if (API && /^[2-9A-HJ-NP-Z]{12}$/.test(c)) { say('Looking…'); keep('load', S); try { if (await pull(c)) { told(); $('svBox').hidden = true; dirty = true; await push(); return say('Loaded. Your best stars from both are kept.'); } return say('No save has that code. Check it and try again.'); } catch (e) { return say('Couldn’t reach the backup. Try again in a minute.'); } } say('That doesn’t look like a save. Check that you copied all of it.'); };
+    if (API) { pull().then(got => { if (FAR && !got && some(S)) { dirty = true; push(); } }).catch(() => {}); // stars from before there was a backup go up on the next visit
+      addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && dirty) { clearTimeout(timer); push(true); } }); addEventListener('online', () => { if (dirty) push(); }); }
   }
   const nudge = () => { if (API) { dirty = true; clearTimeout(timer); push(); } if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {}); };
   /* Something big that belongs to this browser only and isn't worth backing up, like the pages of an exam in progress. Leave v out to read it. */
   const side = (name, v) => { const k = `${KEY}-${name}`; if (v === undefined) return read(k); try { if (v) root.localStorage.setItem(k, JSON.stringify(v)); else root.localStorage.removeItem(k); return true; } catch (e) { return false; } };
-  const api = root.SAVE = { link: () => false, tell: () => {}, load, write, ui, nudge, clean, merge, pack, unpack, upgrade, keep, earlier, back, side, count, FORMAT, APP };
+  const api = root.SAVE = { link: () => false, tell: () => {}, load, write, ui, nudge, first, clean, merge, pack, unpack, upgrade, keep, earlier, back, side, count, FORMAT, APP };
 })(globalThis);

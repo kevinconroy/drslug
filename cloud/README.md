@@ -4,23 +4,26 @@ GitHub Pages only serves files, so it can't keep anyone's progress. This small s
 
 Each player gets a 12-letter code, like `K7QF-29TM-XWBA`. No names, no logins. Whoever has the code has the save, so it's like a library card number: fine for chemistry stars, not for anything private.
 
-## Turn it on
+It's running at `https://dr-slug-saves.kevinconroy.workers.dev/`. Opening that address in a browser says "only the game can use this", which is right. A plain visit isn't the game.
 
-1. Make a free account at cloudflare.com, then in this folder:
+## Change it
 
-       npx wrangler login
-       npx wrangler d1 create dr-slug-saves
+`worker.js` doesn't update itself when you push. Either paste the new version into the Cloudflare dashboard (**Workers & Pages, dr-slug-saves, Edit code, Deploy**), or run this in the `cloud` folder:
 
-2. Copy the `database_id` it prints into `wrangler.jsonc`, then:
+    npx wrangler login
+    npx wrangler deploy
+
+To turn backups off, make the address in `js/config.js` blank and push. The game goes back to saving in the browser only.
+
+## Set up another one
+
+1. Run `npx wrangler login`, then `npx wrangler d1 create dr-slug-saves`.
+2. Put the `database_id` it prints in `wrangler.jsonc`, and your site's address in `SITES`. Then run:
 
        npx wrangler d1 execute dr-slug-saves --remote --file schema.sql
        npx wrangler deploy
 
-3. Put the address it prints into `js/config.js`, with a slash on the end, and push:
-
-       window.SLUG_CLOUD = 'https://dr-slug-saves.YOUR-NAME.workers.dev/';
-
-Leave it blank and the game keeps saving in the browser only.
+3. Put your site and the address it prints in `js/config.js`, with a slash on the end, and push.
 
 ## Good to know
 

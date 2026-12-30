@@ -88,7 +88,7 @@ To change the save format, raise `FORMAT` in `js/save.js`, add a step to `UPGRAD
 
 ### Save online
 
-GitHub Pages can't store anything, so a backup needs a small service. There's one ready in [`cloud/`](cloud/README.md) for Cloudflare's free plan.
+GitHub Pages can't store anything, so backups go to a small service on Cloudflare's free plan. It's in [`cloud/`](cloud/README.md), and `js/config.js` has its address. Only slugchemistry.com uses it. Any other copy of the game saves in the browser only.
 
 Safari can clear a site's saved data after seven days of use without a visit, so the AWS version also keeps a copy in the cloud. It starts by itself after the first level and gives a short code, like `K7QF-29TM-XWBA`, for picking up on another device. The code is the only key, and there are no logins. A save holds stars, scores and settings, and no names or emails.
 
