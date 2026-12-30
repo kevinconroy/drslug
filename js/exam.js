@@ -1,0 +1,52 @@
+/* Practice exam: several written questions on one sheet, no timer. Write the answers on paper (or print the sheet), then mark them against the answer key.
+     EXAM.make(parts, n, know, rnd)   the questions: [{ key, seed, lv }], spread over the levels in those parts, in the book's order
+     EXAM.open()                      the page itself. It picks up an exam you haven't finished
+   The numbers in a question come from its seed, so the sheet and the answer key always match, even after a reload. The save keeps S.exam (in progress) and S.exams (scores). */
+(function (root) {
+  const $ = id => document.getElementById(id), LEN = [[4, 'Short'], [8, 'Midterm'], [14, 'Final']], s_ = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`; let H = null, Q = null;
+  const shuffle = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, kind = k => k.includes(':') ? k.split(':')[0] : 'draw';
+  function make(parts, n, know = {}, r = Math.random, can = root.PAPER.can, diff = () => 0) {
+    const { PARTS, LEVELS } = root.DATA, C = root.COACH, by = PARTS.filter(p => parts.includes(p.name)).map(p => shuffle(p.ids.map(id => LEVELS.find(l => l.id === id)), r)).filter(l => l.length), turn = [], out = [], used = new Set(), kinds = {};
+    for (let i = 0; by.some(l => l[i]); i++) turn.push(...shuffle(by.filter(l => l[i]).map(l => l[i]), r)); // one level from each part, then another
+    for (let round = 0; out.length < n && round < 8; round++) for (const lv of turn) { if (out.length >= n) break;
+      const I = shuffle(C.of(lv.id), r).sort((a, b) => out.filter(q => q.idea === a.id).length - out.filter(q => q.idea === b.id).length); let hit = null;
+      for (const i of I) { const ks = shuffle(i.keys.filter(k => !used.has(k) && can(k, lv.skills) && (kinds[kind(k)] || 0) < (round > 2 ? 9 : 2)), r); if (ks.length) { hit = [ks.slice(0, 3).sort((a, b) => diff(b) - diff(a))[0], i]; break; } } // the hardest of a few
+      if (hit) { used.add(hit[0]); kinds[kind(hit[0])] = (kinds[kind(hit[0])] || 0) + 1; out.push({ key: hit[0], seed: 1 + Math.floor(r() * 2e9), lv: lv.id, idea: hit[1].id }); } }
+    return out.sort((a, b) => LEVELS.findIndex(l => l.id === a.lv) - LEVELS.findIndex(l => l.id === b.lv));
+  }
+  const build = L => L.map(x => { const lv = root.DATA.LEVELS.find(l => l.id === x.lv), q = lv && H.quest(x.key, x.seed, lv.skills); return q && { ...x, q, lv }; }).filter(Boolean), total = L => L.reduce((s, x) => s + x.q.pts, 0), time = L => Math.round(L.reduce((s, x) => s + x.q.min, 0) / 5) * 5 || 5;
+  const top = (t, small = '') => `<div class="ppTop"><svg id="exSlug" viewBox="0 0 200 180" aria-hidden="true"></svg><div><small>${small}</small><h2 id="exT">${t}</h2></div><button class="mmX dk" id="exX" aria-label="Close">✕</button></div>`, wire = () => { root.SLUG.hero($('exSlug')); $('exX').onclick = () => $('exam').close(); $('exam').scrollTop = 0; };
+  const question = (x, i) => `<section class="exQ"><h3><b>${i + 1}.</b> <small>${s_(x.q.pts, 'point')}</small></h3>${x.q.q ? `<p class="ppQ">${x.q.q}</p>` : ''}<ol class="ppL">${x.q.parts.map((t, j) => `<li${x.q.parts.length < 2 ? ' class="one"' : ''}><b>(${'abcdefgh'[j]})</b><span>${t}</span><small>${s_(x.q.per[j], 'point')}</small></li>`).join('')}</ol></section>`;
+
+  function setup() {
+    const P = root.DATA.PARTS.filter(p => p.name !== 'The final'), got = p => p.ids.some(id => ((H.S.stars || {})[id] || []).some(Boolean)), O = H.S.examPick || {}, on = O.parts && O.parts.length ? O.parts : P.filter(got).map(p => p.name).length ? P.filter(got).map(p => p.name) : P.slice(0, 4).map(p => p.name), n = O.n === undefined ? 1 : O.n, past = (H.S.exams || []).slice(-3).reverse();
+    $('examIn').innerHTML = `${top('Practice exam', 'On paper, like the real one')}<p>You get a sheet of written questions. Work them out on paper with no notes and no hints. Then mark your answers with the key.</p><div><h3>What’s on it</h3><div class="pick exP">${P.map((p, i) => `<label><input type="checkbox" value="${p.name}" ${on.includes(p.name) ? 'checked' : ''}><span>${p.name}<small>${chap(p)}</small></span></label>`).join('')}</div></div><div><h3>How long</h3><div class="pick one">${LEN.map(([q, t], i) => `<label><input type="radio" name="exN" value="${i}" ${i === n ? 'checked' : ''}><span>${t}<small>${q} questions</small></span></label>`).join('')}</div></div>${past.length ? `<p class="exH">Your last scores: ${past.map(e => `<b>${Math.round(100 * e.got / e.of)}%</b>`).join(', ')}</p>` : ''}<p id="exE" role="alert" hidden>Pick at least one topic first.</p><div class="row"><button class="big" id="exGo">Make my exam</button></div>`; wire();
+    $('exGo').onclick = () => { const parts = [...$('examIn').querySelectorAll('.exP :checked')].map(i => i.value), ni = +$('examIn').querySelector('[name=exN]:checked').value; if (!parts.length) { $('exE').hidden = false; return; } H.S.examPick = { parts, n: ni }; H.S.exam = { L: make(parts, LEN[ni][0], H.S.know, Math.random, root.PAPER.can, H.diff), marks: {}, at: Date.now() }; H.save(); H.sfx('order'); sheet(); };
+  }
+  const chap = p => { const c = [...new Set(p.ids.map(id => (root.DATA.LEVELS.find(l => l.id === id).sec || '').split('.')[0]).filter(Boolean))]; return c.length > 1 ? `Chapters ${c.slice(0, -1).join(', ')} and ${c[c.length - 1]}` : `Chapter ${c[0]}`; };
+
+  function sheet() {
+    Q = build(H.S.exam.L); if (!Q.length) { H.S.exam = null; return setup(); }
+    $('examIn').innerHTML = `${top('Practice exam', `${s_(Q.length, 'question')}, ${total(Q)} points, about ${time(Q)} minutes`)}<p class="ppH">Write out every step, with units. A periodic table and a calculator are fine. Nothing is timed, and your exam is here when you come back.</p>${Q.map(question).join('')}<div class="row"><button class="big alt" id="exPr">Print it</button><button class="big" id="exKey">I’m done. Show the key</button></div><button class="ppR" id="exNew">Throw this one away and make another</button>`; wire();
+    $('exPr').onclick = () => print(0); $('exKey').onclick = () => { H.sfx('order'); key(); }; $('exNew').onclick = () => { H.S.exam = null; H.save(); setup(); };
+  }
+  function key() {
+    const E = H.S.exam, all = total(Q), got = () => Q.reduce((s, x, i) => s + x.q.marks.reduce((t, m, j) => t + ((E.marks[i] || [])[j] ? m[0] : 0), 0), 0);
+    $('examIn').innerHTML = `${top('Answer key', 'Be honest, like a grader')}<p class="ppH">Tick each line that’s on your paper. Different wording is fine if the idea is there.</p>${Q.map((x, i) => `<section class="exQ"><h3><b>${i + 1}.</b> <small>${x.lv.name}</small></h3>${x.q.q ? `<p class="ppQ">${x.q.q}</p>` : ''}<ol class="ppL exS">${x.q.parts.map((t, j) => `<li${x.q.parts.length < 2 ? ' class="one"' : ''}><b>(${'abcdefgh'[j]})</b><span>${t}</span></li>`).join('')}</ol>${x.key.includes(':') ? '' : `<div class="exF">${root.REVIEW.fig(`lewis:${x.key}`, '')}</div>`}<div class="opts wide marks">${x.q.marks.map(([n, t], j) => `<button aria-pressed="${!!(E.marks[i] || [])[j]}" class="${(E.marks[i] || [])[j] ? 'on' : ''}" data-q="${i}" data-m="${j}"><i>${n}</i><span>${t}</span></button>`).join('')}</div></section>`).join('')}<div class="row"><button class="big alt" id="exBack">Back to the questions</button><button class="big" id="exDone"></button></div><button class="ppR" id="exPk">Print the key</button>`; wire();
+    const line = () => { $('exDone').textContent = `Finish: ${got()} of ${all}`; }; line();
+    $('examIn').querySelectorAll('.marks button').forEach(b => { b.onclick = () => { const i = b.dataset.q, on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on); (E.marks[i] = E.marks[i] || [])[b.dataset.m] = on ? 1 : 0; H.save(); H.sfx('tap'); line(); }; }); $('exBack').onclick = sheet; $('exPk').onclick = () => print(1); $('exDone').onclick = () => finish(got(), all);
+  }
+  function finish(got, all) {
+    const E = H.S.exam, R = Q.map((x, i) => ({ x, of: x.q.pts, got: x.q.marks.reduce((t, m, j) => t + ((E.marks[i] || [])[j] ? m[0] : 0), 0) })), pc = Math.round(100 * got / all), weak = R.filter(r => r.got / r.of < .85); R.forEach(r => root.COACH.mark(H.S.know, r.x.idea, { clean: r.got / r.of >= .85, exam: true, key: r.x.key }));
+    H.S.exams = [...(H.S.exams || []), { at: Date.now(), got, of: all }].slice(-20); H.S.exam = null; H.save(); H.nudge(); H.sfx(pc >= 85 ? 'win' : 'good');
+    $('examIn').innerHTML = `${top(`${pc}%`, `${got} of ${all} points`)}<p>${pc >= 90 ? 'That’s exam ready.' : pc >= 70 ? 'Solid. Work on the short bars and you’ll move up.' : 'Now you know what to work on. That’s what a practice exam is for.'}</p><ul class="exR">${R.map(r => `<li><span>${r.x.lv.name}<small>${root.COACH.ALL[r.x.idea].name}</small></span><i><b style="width:${Math.round(100 * r.got / r.of)}%"></b></i><em>${r.got} of ${r.of}</em></li>`).join('')}</ul><div class="row"><button class="big alt" id="exAgain">New exam</button>${weak.length ? '<button class="big" id="exFix">Practice what I missed</button>' : ''}</div>`; wire(); $('exAgain').onclick = setup;
+    if (weak.length) $('exFix').onclick = () => { $('exam').close(); H.fix([...new Set(weak.map(r => r.x.idea))].slice(0, 5)); };
+  }
+  /* The printed page is its own block, so the browser lays it out over as many sheets as it needs. */
+  function print(ans) {
+    $('printout').innerHTML = `<header><h1>${ans ? 'Answer key' : 'Practice exam'}</h1><p>${ans ? '' : 'Name ____________________________&nbsp;&nbsp; '}${total(Q)} points, about ${time(Q)} minutes</p></header>${Q.map((x, i) => ans ? `<section><h3>${i + 1}. <small>${x.lv.name}</small></h3>${x.q.q ? `<p>${x.q.q}</p>` : ''}<ul>${x.q.marks.map(([n, t]) => `<li><b>${n}</b> ${t}</li>`).join('')}</ul></section>` : `<section><h3>${i + 1}. <small>${s_(x.q.pts, 'point')}</small></h3>${x.q.q ? `<p>${x.q.q}</p>` : ''}${x.q.parts.map((t, j) => `<div class="pt"><p>${x.q.parts.length > 1 ? `(${'abcdefgh'[j]}) ` : ''}${t} <small>[${x.q.per[j]}]</small></p><div style="height:${1.2 + x.q.per[j] * .85}cm"></div></div>`).join('')}</section>`).join('')}<footer>Dr. Slug’s Chemistry, slugchemistry.com</footer>`; root.print();
+  }
+  function open() { const E = H.S.exam; if (E && Array.isArray(E.L) && E.L.length) sheet(); else setup(); if (!$('exam').open) $('exam').showModal(); }
+  const init = h => { H = h; $('exam').addEventListener('close', () => H.closed && H.closed()); };
+  root.EXAM = { init, open, make, LEN };
+})(globalThis);

@@ -15,6 +15,9 @@ It follows [OpenStax Chemistry: Atoms First 2e](https://openstax.org/details/boo
 | Molecules together | Line drawings, Sticky molecules, Molecules in motion | 21, 10, 8 |
 | Moles and reactions | Count by weighing, Crack the formula, Mix a solution, What kind of reaction, Grams to grams, What runs out first, Smash and build | 6, 7, 9 |
 | The final | Long questions that mix everything, like a CHEM 3A final | |
+| Gases | Squeeze it, heat it; Mixed, made and leaked | 8 |
+| Heat | Warm it up, Add up the heat | 9 |
+| Liquids, solids and solutions | Melt it, boil it; Stack the atoms; How strong is it?; Freeze lower, boil higher | 10, 11 |
 | Thermodynamics | Spread out, Second and third laws, Free energy | 12 |
 | Equilibrium, acids and bases | Two-way reactions, Push it, and it pushes back, ICE tables, Acids and pH, Buffers and titrations, Dissolve or drop | 13, 14, 15 |
 | Electrochemistry | Pass the electrons, Build a battery, Plate it | 16 |
@@ -27,6 +30,14 @@ It follows [OpenStax Chemistry: Atoms First 2e](https://openstax.org/details/boo
 Each round is a test tube of problems. Get one right and it pops. Miss one and another on the same idea drops in a little later. The tube is clear when every idea is. **Skip** sends a problem to the top of the tube.
 
 The last problem of a round is for paper. It reads like a midterm question, with parts and points. Write it out, check each part on screen, then mark your own page. Miss some of it and you get two hands-on problems, then a new one to write.
+
+In Guided, an idea you're still learning comes up twice in a round, with other ideas in between. Each round also asks quick questions from a book section the level covers, so playing the levels covers the whole book.
+
+## Match up and Practice exam
+
+**Match up** is for facts you just have to know: ions, shapes, units, equations and key words, in 29 decks. Tap a word, then what goes with it. There's no timer, and pairs you miss come back. The decks are plain text in `js/facts.js`.
+
+**Practice exam** makes a sheet of 4, 8 or 14 written questions from the topics you pick. Do it on paper or print it, mark it with the answer key, and it shows your score by topic. **Practice what I missed** starts a Guided round on the weak ones.
 
 ## Chain mode
 
@@ -83,7 +94,10 @@ The first run takes a few minutes and ends by printing the address. Run it again
     node tests/worked.test.js      # the steps Hint shows, for every molecule
     python3 tests/thermo.check.py  # chapter 12: every answer worked out again from Appendix G
     python3 tests/equil.check.py   # chapters 13 to 15: every answer worked out again
+    python3 tests/middle.check.py  # chapters 8 to 11: every answer worked out again
     python3 tests/later.check.py   # chapters 16 to 20: every answer worked out again
+    node tests/match.test.js       # Match up: every deck, and that no board has two right answers
+    node tests/scenes.test.js      # pictures: every one exists, and no two share a name
     node tests/paper.test.js       # the exam questions for paper: every one can be made and has a model answer
     node tests/review.test.js      # the review before each question: every idea has one, and it doesn't give away the answer
     node tests/save.test.js        # saves: merging, damaged saves, two open tabs
@@ -105,8 +119,10 @@ The first run takes a few minutes and ends by printing the address. Run it again
 | `js/tutor.js` | The arrows and tags in Guided |
 | `js/worked.js` | The worked answers Hint shows, step by step, with reasons |
 | `js/review.js` | The review before each question in Guided: key points, a picture and a worked example for every idea |
-| `js/pack.js`, `js/ch12.js`, `js/ch13.js`, `js/ch16.js`, `js/ch18.js`, `js/ch20.js` | Chapters 12 and up. A pack holds a chapter's levels, cards, questions and reviews |
-| `js/scenes2.js`, `js/scenes3.js`, `js/scenes4.js` | The pictures and hands-on steps for those chapters |
+| `js/pack.js`, `js/ch08.js`, `js/ch10.js`, `js/ch12.js`, `js/ch13.js`, `js/ch16.js`, `js/ch18.js`, `js/ch20.js` | Chapters 8 and up. A pack holds a chapter's levels, cards, questions and reviews |
+| `js/scenes2.js`, `js/scenes3.js`, `js/scenes4.js`, `js/scenes5.js` | The pictures and hands-on steps for those chapters |
+| `js/facts.js`, `js/match.js` | Match up: the decks, and the game |
+| `js/exam.js` | Practice exam: the sheet, the answer key and the score |
 | `js/paper.js` | Questions to work out on paper: exam wording, points and model answers |
 | `js/idle.js` | What Dr. Slug does between answers, and his dances |
 | `js/chain.js` | Chain mode: the board, its goals and the molecules it can name |

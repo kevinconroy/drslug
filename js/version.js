@@ -1,7 +1,8 @@
 /* What players see under Settings. Add a line at the top of news with each update, and put the GitHub address in repo to show the "Report a mistake" link. */
 globalThis.SLUG_INFO = {
-  version: '2.7', date: 'December 29, 2026', repo: 'https://github.com/kevinconroy/drslug',
+  version: '2.8', date: 'December 29, 2026', repo: 'https://github.com/kevinconroy/drslug',
   news: [
+    ['2.8', 'December 30, 2026', ['Eight new levels on gases, heat, melting and boiling, solids and solutions', 'Guided drills more: each new idea comes up twice in a round, and quick questions cover every section of the book', 'Match up: a game for key words, ions, shapes and equations, with no timer', 'Practice exam: a full sheet of written questions to do on paper or print, with an answer key and a score', 'Balancing shows what goes in: packed metal atoms, and gases that travel in pairs']],
     ['2.7', 'December 29, 2026', ['The rest of the book: batteries, reaction rates, metal complexes and the nucleus, in 11 new levels', 'I just read… covers chapters 1 to 20', 'A new name: Dr. Slug’s Chemistry']],
     ['2.6', 'December 29, 2026', ['Exam questions on paper: write out the last problem of each round, check it on screen, then mark your own page', 'Miss one and you get two hands-on problems, then a new one to write', 'Six new levels on equilibrium, acids and bases, buffers, and what dissolves', 'Exam says “Draw the Lewis structure” and leaves the electron count to you', 'Dr. Slug stays in his spot and dances when you get one right. The race and chain mode are off unless you turn them on in Settings']],
     ['2.5', 'December 29, 2026', ['Thermodynamics: three new levels on entropy, the second and third laws, and free energy', 'Move atoms between boxes to count the ways, and slide the temperature to find where a reaction switches direction', 'I just read… covers all of chapter 12']],

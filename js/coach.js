@@ -5,6 +5,9 @@
            New ideas start with an easy problem and the step-by-step tutor. Higher rungs get harder problems, and the tutor waits to be asked.
    Cover   Every round has every idea in the level once, however well you know it, and ends on the level's last problem. The first time you meet an idea,
            you get one of its core problems (the ones in IDEAS). After that, anything in the catalog.
+   Drill   In Guided, an idea you haven't got right twice comes up twice in the round: an easy one first, then a harder one after the other ideas have had a turn.
+   Facts   Guided also slips in quick questions from the book sections a level covers, the ones you know least first. Every section belongs to one level,
+           so playing the levels in Guided covers the whole book.
    Extra   Miss a problem and a different, easier one on the same idea drops into the tube, two pills later. That gap is on purpose:
            pulling an idea back out of memory after a short break is what makes it stick.
    Due     Ideas come back for a quick review after 1, 3 and 7 days, then further apart. Missed ones come back sooner. */
@@ -46,7 +49,7 @@
     final: { 'Resonance': 'res:NO2- res:NO3- res:CO32-', 'Shapes and best drawings': 'vs:BCl3|NCl3 best:N2O best:OCN- best:SCN-', 'Bond energy': 'en:H2O en:NH3 en:C2H6 en:CH3Cl en:unwater', 'Bigger molecules': 'big:uracil big:thymine big:adenine big:alanine big:urea', 'Limiting reactants': 'rx:K2O rx:Al2O3 rx:Fe2O3 rx:MgO', 'Light': 'ph:violet ph:red ph:freq ph:long ph:back', 'Molecules from life': 'big:cytosine big:dopamine big:serotonin big:acetaminophen big:aspirin big:caffeine big:capsaicin' }
   };
   if (root.PACK) Object.assign(IDEAS, root.PACK.ideas); // chapters 12 and up
-  const DAY = 864e5, GAP = 2, SIZE = 4, slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-'), rnd = n => Math.floor(Math.random() * n);
+  const DAY = 864e5, GAP = 2, SIZE = 4, DRILL = 10, slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-'), rnd = n => Math.floor(Math.random() * n);
   const ALL = {}, BYKEY = {}, OF = {}; // idea by id, ideas by problem, ideas by level
   const add = (lv, o) => { OF[lv] = Object.entries(o).map(([name, ks]) => { const I = ALL[`${lv}/${slug(name)}`] = { id: `${lv}/${slug(name)}`, lv, name, core: ks.split(' '), keys: [...new Set([...ks.split(' '), ...((root.IDEA_MORE || {})[`${lv}/${slug(name)}`] || [])])] }; I.keys.forEach(k => (BYKEY[k] = BYKEY[k] || []).push(I)); return I; }); }; Object.entries(IDEAS).forEach(([lv, o]) => add(lv, o)); // chain.js adds its own
 
@@ -72,6 +75,21 @@
     return [...mix(out.sort((a, b) => diff(a[0]) - diff(b[0]))).map(x => x[0]), level.boss];
   }
 
+  /* The same for Guided: ideas you're still learning come up twice, spaced apart, with a harder problem the second time. */
+  function drill(level, know, diff, now = Date.now()) {
+    const L = of(level.id), used = [level.boss], due = i => (know[i.id] || { due: 0 }).due - now, need = L.slice().sort((a, b) => rung(know, a.id) - rung(know, b.id) || due(a) - due(b)); if (level.most) need.length = Math.min(need.length, level.most);
+    const pass = (ideas, step) => ideas.map(i => { const at = Math.min(3, rung(know, i.id) + step), k = example(i, at && step ? { ...know, [i.id]: { ...(know[i.id] || {}), r: at } } : know, diff, used); if (k) used.push(k); return k && [k, i.id]; }).filter(Boolean).sort((a, b) => diff(a[0]) - diff(b[0]));
+    const first = pass(need, 0), end = idea(level.boss, level.id).id, shaky = need.filter(i => rung(know, i.id) < 2 && i.id !== end), out = [...first]; let more = pass(shaky.slice(0, Math.max(0, DRILL - first.length)), 1); for (let r = 0; out.length + more.length < SIZE && r < 6; r++) more = more.concat(pass(need.slice(0, SIZE - out.length - more.length), 1));
+    while (more.length) { const last = out[out.length - 1], i = more.findIndex(x => !last || x[1] !== last[1]); out.push(...more.splice(Math.max(0, i), 1)); } // not right after the same idea, if that can be helped
+    const F = facts(level, know, now); F.forEach((k, n) => out.splice(Math.min(out.length, first.length + n * 3), 0, [k, '§'])); return [...out.map(x => x[0]), level.boss];
+  }
+  /* Which sections' quick questions go with a level, and which of them to ask this time: one, or two when a level covers more than four sections. */
+  const FACTS = {}; const num = n => { const [a, b] = n.split('.'); return +a * 100 + +b; };
+  function facts(level, know, now = Date.now()) {
+    const S = (FACTS[level.id] || []).filter(n => rung(know, '§' + n) < 2 || know['§' + n].due <= now).sort((a, b) => rung(know, '§' + a) - rung(know, '§' + b) || (know['§' + a] || { due: 0 }).due - (know['§' + b] || { due: 0 }).due);
+    return S.slice(0, (FACTS[level.id] || []).length > 4 ? 2 : 1).map(n => { const ks = ALL['§' + n].keys, last = (know['§' + n] || {}).k; return ks.find(k => k !== last) || ks[0]; });
+  }
+
   /* You finished a problem. clean: right the first time. exam: in Exam mode. */
   function mark(know, id, { clean, exam, key, now = Date.now() }) {
     const o = know[id] || { r: 0, n: 0, m: 0 }, r = clean ? exam ? 3 : Math.max(o.r, Math.min(2, o.r + 1)) : Math.max(0, o.r - 1), again = clean && o.r === 3 && o.gap ? Math.min(30, o.gap * 2) : 0, gap = clean ? again || [1, 1, 3, 7][r] : .5;
@@ -93,5 +111,6 @@
   const review = (know, diff, n = 6, now) => { const used = []; return due(know, now).slice(0, n).map(id => { const k = example(ALL[id], know, diff, used); if (k) used.push(k); return k; }).filter(Boolean); };
 
   if (root.READ) root.READ.SECTIONS.forEach(s => { const k = s.keys.find(x => x.startsWith('q:')); if (k) idea(k); });
-  root.COACH = { IDEAS, ALL, add, of, idea, rung, example, plan, mark, extra, tune, due, review };
+  if (root.READ) root.READ.SECTIONS.filter(s => ALL['§' + s.n]).forEach(s => { const V = root.DATA.LEVELS.filter(l => l.sec), C = V.filter(l => l.sec.split('.')[0] === s.n.split('.')[0]), l = C.find(x => x.id === { '8.1': 'gaslaw', '10.5': 'solids' }[s.n]) || C.find(x => x.sec === s.n) || C.filter(x => num(x.sec) <= num(s.n)).pop() || C[0]; if (l) (FACTS[l.id] = FACTS[l.id] || []).push(s.n); });
+  root.COACH = { IDEAS, ALL, FACTS, add, of, idea, rung, example, plan, drill, facts, mark, extra, tune, due, review };
 })(globalThis);

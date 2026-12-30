@@ -215,7 +215,7 @@
     ['11.1', 'The Dissolution Process', 'dis:NH3|CH4 dis:CH3CH2OH|CCl4 dis:urea|butane dis:CH3OH|C2H6', '', 'solute solvent dissolve'], ['11.2', 'Electrolytes', 'imf:Na+|H2O', '', 'ions conduct strong weak'], ['11.3', 'Solubility', 'grease:octanol grease:ascorbic grease:lactic dis:CH3OH|C2H6', '', 'henry saturated miscible gases'], ['11.4', 'Colligative Properties', '', '', 'molality freezing point osmosis boiling'], ['11.5', 'Colloids', '', '', 'tyndall soap emulsion'],
     ['21.1', 'Hydrocarbons', '@line', '', 'organic line drawings alkanes']
   ];
-  if (root.PACK) { LIST.push(...root.PACK.sections.map(([n, t, play, words, slug]) => [n, t, play, '', words, slug])); const at = l => { const [a, b] = l[0].split('.'); return +a * 100 + +b; }; LIST.sort((a, b) => at(a) - at(b)); }
+  if (root.PACK) { LIST.forEach(s => { if (root.PACK.play[s[0]]) s[2] = `${s[2]} ${root.PACK.play[s[0]]}`.trim(); }); LIST.push(...root.PACK.sections.map(([n, t, play, words, slug]) => [n, t, play, '', words, slug])); const at = l => { const [a, b] = l[0].split('.'); return +a * 100 + +b; }; LIST.sort((a, b) => at(a) - at(b)); }
   const LV = Object.fromEntries(root.DATA.LEVELS.map(l => [l.id, l])), slugOf = (n, t) => n.replace('.', '-') + '-' + t.toLowerCase().replace(/[(),:]/g, '').replace(/[^a-z0-9-]+/g, '-');
   const SECTIONS = LIST.map(([n, t, play, skills, words, slug]) => {
     const own = play.split(' ').filter(Boolean).flatMap(k => k[0] === '@' ? [...LV[k.slice(1)].pool, LV[k.slice(1)].boss] : [k]), q = ASK[n] ? [...Array(Math.ceil(ASK[n].length / 3))].map((_, i) => `q:${n}/${i}`) : [];

@@ -7,6 +7,7 @@
      cards:    { kind: { has, make, info } }                          the same as CARDS.add
      asks:     { 'level/idea-name': [question, …] }                   quick questions, two on a card. A question is [ask, right, [wrong…], why, note, sub, clue]
      sections: [[number, title, what to play, words to search for, slug]]      '@level' plays a whole level
+     play:     { '8.1': 'card:one card:two' }                         hands-on problems for a section book.js already has
      read:     { '12.1': [question, …] }                              what "I just read…" asks, three on a page
      reviews:  { 'level/idea-name': [picture, [points], [example question, step, …, answer]] }
      figs:     { name: (svg, T, GOLD) => svg(width, height, shapes, words) }      pictures a review can use as 'fig:name'
@@ -15,7 +16,7 @@
      table:    ['kind', …]                                            cards where the periodic table helps }) */
 (function (root) {
   const OS = 'https://openstax.org/books/chemistry-atoms-first-2e/pages/', slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  const P = root.PACK = { ideas: {}, sections: [], read: {}, reviews: {}, figs: {}, skills: {}, kinds: new Set(), paper: {}, table: new Set(), sectionTable: new Set() };
+  const P = root.PACK = { ideas: {}, sections: [], play: {}, read: {}, reviews: {}, figs: {}, skills: {}, kinds: new Set(), paper: {}, table: new Set(), sectionTable: new Set() };
   const EL = root.DATA.ELEMENTS, LIKE = { Ag: 'Si', I: 'Br', Zn: 'Mg', Cu: 'Fe', Ni: 'Fe', Co: 'Fe', Cr: 'Fe', Mn: 'Fe', Au: 'S', Pt: 'Si', Hg: 'Si', Pb: 'Si', Sn: 'Si', Cd: 'Mg', Ti: 'Si', V: 'Si', U: 'S', Ra: 'Ca', Th: 'S', Rn: 'Ar', Ba: 'Ca', Sr: 'Ca', Tc: 'Fe', Pu: 'S', Po: 'S', Cs: 'K', Xe: 'Ar' }; // the two colors of a pill come from elements that have one
   P.add = o => {
     const { LEVELS, PARTS } = root.DATA, A = root.ATOMS.ASKS, M = root.IDEA_MORE;
@@ -27,7 +28,7 @@
     });
     if (o.part) PARTS.push({ ...o.part, ids: o.levels.map(l => l.id) });
     Object.entries(o.asks || {}).forEach(([id, q]) => { A[id] = [...(A[id] || []), ...q]; M[id] = [...(M[id] || []).filter(k => !k.startsWith('ask:')), ...[...Array(Math.ceil(A[id].length / 2))].map((_, n) => `ask:${id}/${n}`)]; });
-    P.sections.push(...(o.sections || [])); Object.assign(P.read, o.read); Object.assign(P.reviews, o.reviews); Object.assign(P.figs, o.figs); Object.assign(P.skills, o.skills); Object.assign(P.paper, o.paper); (o.table || []).forEach(k => P.table.add(k)); (o.tableSections || []).forEach(k => P.sectionTable.add(k));
+    P.sections.push(...(o.sections || [])); Object.assign(P.read, o.read); Object.assign(P.play, o.play); Object.assign(P.reviews, o.reviews); Object.assign(P.figs, o.figs); Object.assign(P.skills, o.skills); Object.assign(P.paper, o.paper); (o.table || []).forEach(k => P.table.add(k)); (o.tableSections || []).forEach(k => P.sectionTable.add(k));
   };
   P.slug = slug;
 

@@ -2,6 +2,17 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.8, December 30, 2026
+
+**Every topic gets drilled.**
+
+- A review of all 111 sections found that chapters 8 to 11 only had quick quizzes. Eight new levels: Squeeze it, heat it; Mixed, made and leaked; Warm it up; Add up the heat; Melt it, boil it; Stack the atoms; How strong is it?; Freeze lower, boil higher (`js/ch08.js`, `js/ch10.js`, pictures in `js/scenes5.js`). There are 61 levels now. `tests/middle.check.py` works out every answer again. It caught planted mistakes in all 21 kinds of problem.
+- **Guided** rounds are built by `COACH.drill`. An idea you haven't got right twice comes up twice, an easier problem and then a harder one, with other ideas in between. Each round also asks quick questions from one of the book sections the level covers, the ones you know least first. All 89 sections that have quick questions belong to a level.
+- **Match up** (`js/facts.js`, `js/match.js`): 29 decks and 347 pairs. Tap a word, then what goes with it. A miss tells you what it was, and the pair comes back. Levels offer their decks as a warm-up.
+- **Practice exam** (`js/exam.js`): 4, 8 or 14 written questions from the topics you pick. Work on paper, or print it. Mark it with the answer key, see your score by topic, and practice what you missed in Guided. It keeps your exam if you leave.
+- Balancing and limiting reactants start with a picture of what goes in: packed metal atoms, and gases that come in pairs.
+- One question about representative elements is clearer, and labels that ran together in the energy hill and Boltzmann pictures are fixed.
+
 ## 2.7, December 29, 2026
 
 **Chapters 16 to 20.**
