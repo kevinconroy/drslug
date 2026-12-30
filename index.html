@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='54' font-size='88' text-anchor='middle' dominant-baseline='central'%3E%E2%9A%97%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="alternate icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<title>Dr. Slug’s Molecules</title>
+<title>Dr. Slug’s Chemistry</title>
 <meta name="theme-color" content="#f8fafc">
 <meta name="claude:search" content="A general chemistry game. Players drag atoms up from a periodic table to build Lewis structures, snap bond angles, name shapes, flip resonance forms, smash bonds, paint polar parts, balance equations, find limiting reactants and tune light. Players also build atoms, fill orbitals, count valence electrons, name compounds, weigh out moles and sort reactions. In chain mode, swipe falling atoms into molecules that clear when every atom has a full shell. Thirty-three levels follow OpenStax Chemistry: Atoms First 2e, with a build-your-own test. Set in a redwood grove, with a banana slug in a lab coat. Formerly Octet Grove; a bit like Dr. Mario or Candy Crush.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -54,13 +54,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
       <button class="ico" id="mapSound" aria-label="Sound"></button>
       <button class="ico" id="mapOpts" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button>
     </div>
-    <h1>Dr. Slug’s Molecules</h1>
+    <h1>Dr. Slug’s Chemistry</h1>
     <svg class="art" viewBox="0 0 560 344" aria-hidden="true">
       <g id="view"></g>
       <g transform="translate(74 6) scale(1.06)" fill="none" stroke="#0b2136" stroke-width="6.500" stroke-linecap="round"><path d="M74 84 45 112M118 84l29 28"/><path stroke="#003c6c" stroke-width="3.500" d="M76 116c12 12 28 12 40 0" stroke-dasharray="7 7"/><g stroke="none" font-family="Paytone One,Nunito,sans-serif" text-anchor="middle"><text x="96" y="84" font-size="50" fill="#d8202a">O</text><text x="30" y="142" font-size="40" fill="#0b2136">H</text><text x="162" y="142" font-size="40" fill="#0b2136">H</text><text x="96" y="148" font-size="16" fill="#003c6c">104.5°</text><g fill="#d8202a"><circle cx="62" cy="46" r="4.800"/><circle cx="71" cy="37" r="4.800"/><circle cx="121" cy="37" r="4.800"/><circle cx="130" cy="46" r="4.800"/></g></g></g>
       <g id="slugHero" transform="translate(268 58) scale(1.400)"></g>
     </svg>
-    <p class="lede">Build atoms and molecules by hand, and clear Dr. Slug’s test tube one idea at a time.</p>
+    <p class="lede">Chem 3 in an interactive video game</p>
     <div class="go"><button class="big" id="goPlay">Play</button><button class="big alt" id="goNext" hidden></button><button class="big alt" id="goDue" hidden></button><button class="big alt" id="goBack" hidden></button><button class="entry" id="goLewis"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M17 20h14" stroke="#0b2136" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="20" r="9.500" fill="#f5473a" stroke="#0b2136" stroke-width="2.500"/><circle cx="36" cy="20" r="7.500" fill="#f6f7f0" stroke="#0b2136" stroke-width="2.500"/><g fill="#e0ab00"><circle cx="8.500" cy="5" r="2.400"/><circle cx="15.500" cy="5" r="2.400"/><circle cx="8.500" cy="35" r="2.400"/><circle cx="15.500" cy="35" r="2.400"/></g></svg><span><b>Lewis structures</b><small>Just build them</small></span></button><button class="entry" id="goChain"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M10 28 24 12 38 28" fill="none" stroke="#0b2136" stroke-width="4" stroke-linejoin="round"/><circle cx="10" cy="28" r="7.500" fill="#f6f7f0" stroke="#0b2136" stroke-width="2.500"/><circle cx="24" cy="12" r="9" fill="#fdc700" stroke="#0b2136" stroke-width="2.500"/><circle cx="38" cy="28" r="7.500" fill="#006aad" stroke="#0b2136" stroke-width="2.500"/></svg><span><b>Chain mode</b><small>Swipe atoms into molecules</small></span></button><button class="entry" id="goRead"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M24 9C18 4 10 4 4 6v27c6-2 14-2 20 3 6-5 14-5 20-3V6c-6-2-14-2-20 3z" fill="#f7f3e3" stroke="#e9b44c" stroke-width="2.500" stroke-linejoin="round"/><path d="M24 9v27M10 13c4-.8 7-.3 10 1.200M10 20c4-.8 7-.3 10 1.200M28 14.200c3-1.500 6-2 10-1.200M28 21.200c3-1.500 6-2 10-1.200" stroke="#0b2136" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span><b>I just read…</b><small>Quiz a section or chapter</small></span></button><button class="big alt" id="goTest">Build a test</button></div>
   </header>
 
@@ -311,10 +311,14 @@ dialog::backdrop{background:#10151399}dialog[open]{animation:up .28s cubic-bezie
 <script src="js/pack.js"></script>
 <script src="js/ch12.js"></script>
 <script src="js/ch13.js"></script>
+<script src="js/ch16.js"></script>
+<script src="js/ch18.js"></script>
+<script src="js/ch20.js"></script>
 <script src="js/book.js"></script>
 <script src="js/scenes.js"></script>
 <script src="js/scenes2.js"></script>
 <script src="js/scenes3.js"></script>
+<script src="js/scenes4.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/campus.js"></script>
 <script src="js/slugart.js"></script>

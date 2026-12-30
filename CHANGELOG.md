@@ -2,6 +2,16 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.7, December 29, 2026
+
+**Chapters 16 to 20.**
+
+- Eleven levels: Pass the electrons, Build a battery, Plate it, How fast is it?, Rate laws, Over the hill, Around the table, Metals with company, Colors and magnets, Inside the nucleus, Half and half again (`js/ch16.js`, `js/ch18.js`, pictures in `js/scenes4.js`).
+- **I just read…** has six questions for each section from 16.1 to 20.6 (`js/ch20.js`).
+- `tests/later.check.py` works out every answer again from its own constants. It caught 17 of 17 mistakes planted to test it.
+- The game is now called Dr. Slug's Chemistry.
+- Titles of ranking problems no longer list the items in the right order.
+
 ## 2.6, December 29, 2026
 
 **Questions on paper.**

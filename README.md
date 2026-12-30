@@ -1,4 +1,4 @@
-# Dr. Slug's Molecules
+# Dr. Slug's Chemistry
 
 A chemistry game you play in a browser. Drag atoms up, build the molecule, clear the test tube.
 
@@ -17,6 +17,10 @@ It follows [OpenStax Chemistry: Atoms First 2e](https://openstax.org/details/boo
 | The final | Long questions that mix everything, like a CHEM 3A final | |
 | Thermodynamics | Spread out, Second and third laws, Free energy | 12 |
 | Equilibrium, acids and bases | Two-way reactions, Push it, and it pushes back, ICE tables, Acids and pH, Buffers and titrations, Dissolve or drop | 13, 14, 15 |
+| Electrochemistry | Pass the electrons, Build a battery, Plate it | 16 |
+| How fast it goes | How fast is it?, Rate laws, Over the hill | 17 |
+| The elements up close | Around the table, Metals with company, Colors and magnets | 18, 19 |
+| The nucleus | Inside the nucleus, Half and half again | 20 |
 
 **Guided** is a tutor: a short review of the key points comes before each question, arrows point from the periodic table to each step, **Hint** works through the answer and says why, and you get three tries. **Exam** has no help and one try, and you type your answers. It words things the way an exam does. Both pick harder or easier problems to match how you're doing.
 
@@ -79,6 +83,7 @@ The first run takes a few minutes and ends by printing the address. Run it again
     node tests/worked.test.js      # the steps Hint shows, for every molecule
     python3 tests/thermo.check.py  # chapter 12: every answer worked out again from Appendix G
     python3 tests/equil.check.py   # chapters 13 to 15: every answer worked out again
+    python3 tests/later.check.py   # chapters 16 to 20: every answer worked out again
     node tests/paper.test.js       # the exam questions for paper: every one can be made and has a model answer
     node tests/review.test.js      # the review before each question: every idea has one, and it doesn't give away the answer
     node tests/save.test.js        # saves: merging, damaged saves, two open tabs
@@ -100,8 +105,8 @@ The first run takes a few minutes and ends by printing the address. Run it again
 | `js/tutor.js` | The arrows and tags in Guided |
 | `js/worked.js` | The worked answers Hint shows, step by step, with reasons |
 | `js/review.js` | The review before each question in Guided: key points, a picture and a worked example for every idea |
-| `js/pack.js`, `js/ch12.js`, `js/ch13.js` | Chapters 12 and up. A pack holds a chapter's levels, cards, questions and reviews |
-| `js/scenes2.js`, `js/scenes3.js` | The pictures and hands-on steps for those chapters |
+| `js/pack.js`, `js/ch12.js`, `js/ch13.js`, `js/ch16.js`, `js/ch18.js`, `js/ch20.js` | Chapters 12 and up. A pack holds a chapter's levels, cards, questions and reviews |
+| `js/scenes2.js`, `js/scenes3.js`, `js/scenes4.js` | The pictures and hands-on steps for those chapters |
 | `js/paper.js` | Questions to work out on paper: exam wording, points and model answers |
 | `js/idle.js` | What Dr. Slug does between answers, and his dances |
 | `js/chain.js` | Chain mode: the board, its goals and the molecules it can name |

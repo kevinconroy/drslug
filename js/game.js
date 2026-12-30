@@ -1,4 +1,4 @@
-/* Dr. Slug’s Molecules: screens, board, drawing and scoring. Chemistry is in chem.js, content in data.js and atoms.js, saving in save.js. */
+/* Dr. Slug’s Chemistry: screens, board, drawing and scoring. Chemistry is in chem.js, content in data.js and atoms.js, saving in save.js. */
 {
   const { ELEMENTS: EL, LEVELS, PARTS, SKILLS, TIERS, BOOK, COMPOUNDS } = DATA, { SECTIONS } = READ, C = CHEM, $ = id => document.getElementById(id);
   const RAD = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = n => Math.floor(Math.random() * n);
@@ -560,7 +560,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
       b.classList.add('x'); miss(G.tries + 1 >= t0 ? p.why : p.clue || 'Not that one.'); if (G.tries >= t0) { good.classList.add('y'); G.orb = p.orb ? { t: p.orb, b: p.bond } : null; score(0, c.x, c.y); after(readTime(p.why) + 600, advance, 1); } });
   }
   /* ---------- typing a number: Exam asks for it, Guided lets you pick ---------- */
-  const EXPO = '⁰¹²³⁴⁵⁶⁷⁸⁹', UNITS = /^(J|Hz|nm|m|g|K|°C|mol|g\/mol|g\/mL|M|%|kJ|m\/s|amu|L|atm|mmHg|kPa|ppm|J\/\(g·°C\)|J\/K|kJ\/mol|V|C|A|s|min|h|days|years|M\/s|MeV|1\/s)?$/, nums = {};
+  const EXPO = '⁰¹²³⁴⁵⁶⁷⁸⁹', UNITS = /^(J|Hz|nm|m|g|K|°C|mol|g\/mol|g\/mL|M|%|kJ|m\/s|amu|L|atm|mmHg|kPa|ppm|J\/\(g·°C\)|J\/K|kJ\/mol|V|C|A|s|min|h|days|years|M\/s|MeV|s⁻¹|min⁻¹|h⁻¹|minutes|hours|billion years)?$/, nums = {};
   function readNum(s) { // "−3.06 × 10⁻¹⁹ J" to a value and a unit, or null if the answer isn't a number with a unit
     if (typeof s !== 'string') return null; if (s in nums) return nums[s]; const m = s.match(/^([+−]?)([\d,]*\.?\d+)(?: × 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+))?(?: ?(\D.*))?$/);
     return nums[s] = !m || !UNITS.test(m[4] || '') ? null : { v: +((m[1] === '−' ? '-' : '') + m[2].replace(/,/g, '') + 'e' + (m[3] ? [...m[3]].map(c => c === '⁻' ? '-' : EXPO.indexOf(c)).join('') : 0)), unit: m[4] || '', signed: !!m[1], sci: !!m[3] };
@@ -788,7 +788,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   }
   $('done').addEventListener('cancel', e => { e.preventDefault(); $('done').close(); home(); });
   function home() { if (G && !G.won && !busy) park(); walkOff(true); TUTOR.clear(); askBond(null); G = null; B = { atoms: [], bonds: [] }; D = null; A = null; M3 = null; fx = []; pops = []; $('play').hidden = true; $('map').hidden = false; BOARD.show('white'); paintMap(); }
-  $('quit').onclick = home; $('undo').onclick = undo;
+  $('quit').onclick = home; $('undo').onclick = () => { undo(); if (chaining()) $('undo').blur(); }; // so Enter picks atoms again
   $('clear').onclick = () => { if (chaining()) { const p = G.phs[G.pi]; if (p && !busy) SCENES.task.chain.wipe(live(p)); return; } if (busy || !B.atoms.length) return; push(); B = { atoms: [], bonds: [] }; askBond(null); SFX.play('snap'); say(''); table(); };
   /* Hint, in Guided: the right answer, and why. On a Lewis structure it's worked through on the board, then you build it yourself.
      It costs some points and drops an extra pill on the same idea into the tube. */

@@ -76,6 +76,7 @@
     com: ({ c, a, s }) => ({ q: `${c.html}<br>${s(1)}`, parts: [[a(0) + why, 0, 2], [a(1), 1, 3]] }),
     lew: ({ c, P, y }) => { const who = k => c.tags.find(t => t.want === k).t; return { q: c.html, parts: [['Draw the Lewis structures. Draw an arrow from the lone pair to where it goes.', `The arrow goes from ${who('Lewis base')} to ${who('Lewis acid')}. They make ${y(1)}`, 3], ['Which one is the Lewis acid, and which is the Lewis base? Say why.', `Acid: ${who('Lewis acid')}. Base: ${who('Lewis base')}. ${P[0].why}`, 2]] }; },
   };
+  Object.assign(K, root.PACK.paper);
   function count(l, e) { return l.reduce((s, x) => s + x.n * [...x.f.matchAll(/([A-Z][a-z]?)(\d*)/g)].reduce((t, m) => t + (m[1] === e ? +(m[2] || 1) : 0), 0), 0); }
 
   /* Draw a molecule, then whatever this level asks about its shape. Nobody tells you to count the electrons on an exam, so that's a point in the marking and not a part. */

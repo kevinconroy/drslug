@@ -180,7 +180,7 @@
   const REG = {}; // card types from atoms.js: { has, info, make }
   const has = k => { const [t, r] = k.split(/:(.*)/s); if (REG[t]) return !!r && REG[t].has(r); return !!(MAKE[t] && r && (r.includes('|') || BIG[r] || COMPOUNDS[r] || RXE[r] || RX[r] || PH[r] || BEST[r])); };
   /* "Put these in order" cards: list them in the title in a jumbled order. The order of the key is often the answer. */
-  const RANKS = /^(size|ie|boil|so|rka):/, jumbled = {};
+  const RANKS = /^(size|ie|boil|so|rka|oxr|lig):/, jumbled = {};
   function get(k) {
     if (!RANKS.test(k)) return info(k); if (jumbled[k]) return jumbled[k]; const it = info(k), c = it.make(), H = c.html.split(', '), T0 = it.text.split(' ').filter(t => t !== '…'), n = H.length, plain = h => h.replace(/<[^>]+>/g, '');
     const ids = k.slice(k.indexOf(':') + 1).split('|'), at = i => { const w = c.want.findIndex(x => norm(x) === norm(ids[i]) || norm(x) === norm(plain(H[i]))); return w < 0 ? i : w; }, by = [...H.keys()].sort((a, b) => at(a) - at(b)), P = n < 3 ? [...H.keys()].sort((a, b) => plain(H[a]) < plain(H[b]) ? -1 : 1) : n === 3 ? [by[1], by[0], by[2]] : [by[1], by[3], by[0], ...by.slice(4), by[2]];
@@ -188,7 +188,7 @@
   }
   const norm = s => String(s).replace(/[₀-₉]/g, d => '₀₁₂₃₄₅₆₇₈₉'.indexOf(d)).replace(/<[^>]+>/g, '').replace(/⁺/g, '+').replace(/⁻/g, '-').replace(/[²³]/g, d => ({ '²': '2', '³': '3' }[d]));
   function info(k) { // what the map, tube and lists need to know about a card
-    if (cache[k]) return cache[k]; { const [t, r] = k.split(/:(.*)/s), R = REG[t]; if (R) { const i = R.info(r); return cache[k] = { key: k, card: 1, name: i.name, text: i.text || i.name, html: i.html || i.name, count: Object.fromEntries(i.els.map(e => [e, 1])), els: i.els, d: i.d || 5, make: () => R.make(r) }; } }
+    if (cache[k]) return cache[k]; { const [t, r] = k.split(/:(.*)/s), R = REG[t]; if (R) { const i = R.info(r); return cache[k] = { key: k, card: 1, name: i.name, text: i.text || i.name, html: i.html || i.name, count: Object.fromEntries(i.els.map(e => [e, 1])), els: i.els, on: i.on, d: i.d || 5, make: () => R.make(r) }; } }
     const [t, r] = k.split(/:(.*)/s), parts = r.split('|'), txt = x => BIG[x] ? BIG[x].name : t === 'best' && !COMPOUNDS[x] ? x.replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]).replace('-', '⁻') : COMPOUNDS[x] ? C.get(x).text : x.replace('+', '⁺').replace(/-$/, '⁻'), htm = x => BIG[x] ? low(BIG[x].name) : COMPOUNDS[x] ? C.get(x).html : x.replace(/-$/, '<sup>−</sup>');
     const label = t === 'rx' || t === 'bal' ? RX[r][2] : t === 'ph' ? PH[r].name : NAMES[r] || (parts[0] === parts[1] ? txt(parts[0]) + ' × 2' : parts.map(txt).join(t === 'bp' ? ' or ' : t === 'vs' ? ' vs ' : t === 'dis' ? ' or ' : ' + '));
     const els = Object.keys(BIG[parts[0]] ? count(BIG[parts[0]].f) : count((t === 'rx' || t === 'bal' ? RX[r][0].replace(/ /g, '') : t === 'en' ? RXE[r][0].replace(/ /g, '') : t === 'ph' ? 'NP' : parts[0]).replace(/[+-]/g, ''))), rank = { dis: 5, best: 7, bal: 2, res: 4, en: 5, sig: 4, line: 3, imf: 5, bp: 6, grease: 7, rx: 6, vs: 6, big: 10, ph: 5 };
