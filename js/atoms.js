@@ -3,6 +3,7 @@
    t = a hands-on step from scenes.js, or a quiz · k = the skill it counts toward */
 (function (root) {
   const { quiz, opts, mix, one, rnd, sub, sci, sig, low, mass, RX } = root.CARDS.kit, { ELEMENTS: EL, COMPOUNDS } = root.DATA, { draw, count } = root.CARDS;
+  root.CARDS.kit.en = el => EL[el].en;
   const byZ = {}; Object.values(EL).forEach(e => { byZ[e.z] = e; });
   const SUP = { '+': '⁺', '-': '⁻' }, up = n => [...String(n)].map(c => SUP[c] || '⁰¹²³⁴⁵⁶⁷⁸⁹'[c] || c).join(''), chg = q => q ? (Math.abs(q) > 1 ? Math.abs(q) : '') + (q > 0 ? '+' : '−') : '', s_ = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const ion = k => { const m = k.match(/^([A-Z][a-z]?)(\d?[+-])?$/), c = m[2]; return { el: m[1], q: c ? (parseInt(c) || 1) * (c.endsWith('+') ? 1 : -1) : 0 }; }, ionT = k => { const { el, q } = ion(k); return el + up(chg(q).replace('−', '-')); };

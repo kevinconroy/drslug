@@ -1,7 +1,8 @@
 /* What players see under Settings. Add a line at the top of news with each update, and put the GitHub address in repo to show the "Report a mistake" link. */
 globalThis.SLUG_INFO = {
-  version: '2.5', date: 'December 29, 2026', repo: 'https://github.com/kevinconroy/drslug',
+  version: '2.6', date: 'December 29, 2026', repo: 'https://github.com/kevinconroy/drslug',
   news: [
+    ['2.6', 'December 29, 2026', ['Exam questions on paper: write out the last problem of each round, check it on screen, then mark your own page', 'Miss one and you get two hands-on problems, then a new one to write', 'Six new levels on equilibrium, acids and bases, buffers, and what dissolves', 'Exam says “Draw the Lewis structure” and leaves the electron count to you', 'Dr. Slug stays in his spot and dances when you get one right. The race and chain mode are off unless you turn them on in Settings']],
     ['2.5', 'December 29, 2026', ['Thermodynamics: three new levels on entropy, the second and third laws, and free energy', 'Move atoms between boxes to count the ways, and slide the temperature to find where a reaction switches direction', 'I just read… covers all of chapter 12']],
     ['2.4', 'December 29, 2026', ['In Guided, a short review of the key points before each question, with a worked example', 'Counting protons, electrons and valence electrons shows where each number comes from', 'Your stars, misses and finished steps are kept when you leave, skip or reload', 'Exam no longer gives hints by accident, and chain mode’s last goal can be given up', 'Dr. Slug has a new look and a new crawl']],
     ['2.3.1', 'December 29, 2026', ['Two chemistry reviews of every question: clearer reasons, better hints, and fixed sig figs', 'Hints for ranking ions and trend breakers now point the right way']],

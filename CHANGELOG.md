@@ -2,6 +2,27 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.6, December 29, 2026
+
+**Questions on paper.**
+
+- The last problem of a round comes as an exam question: a stem, lettered parts and points (`js/paper.js`). You write it out, tap **I've written it**, and the hands-on steps check each part. Numbers are typed, in Guided too. At the end you mark your own page against the model answer. **Question** beside the steps shows it again.
+- Miss part of one and three more drop in: two hands-on problems on the same idea, then a new one to write. After two rounds of that, the idea rests until your next review.
+- 592 problems have a paper version. It uses the same numbers as the screen, and a problem keeps its numbers when you leave, skip or reload. **Settings, Questions on paper** has the end of each round, whenever it suits, or never. `tests/paper.test.js` reads every one.
+
+**Chapters 13 to 15.** Six levels, 20 ideas and 175 problems, with a review for each idea (`js/ch13.js`, `js/scenes3.js`).
+
+- **Two-way reactions**, **Push it, and it pushes back** and **ICE tables** (chapter 13), **Acids and pH** and **Buffers and titrations** (chapter 14), **Dissolve or drop** (chapter 15).
+- `tests/equil.check.py` works out every answer again on its own.
+
+**Changes**
+
+- Exam says "Draw the Lewis structure of" and leaves the electron count to you. Guided still teaches the count, and so does a test you build with it switched on.
+- Dr. Slug doesn't walk across any more. He stands in his spot, blinks, waves, dozes off if nothing happens, and dances when an answer is right (`js/idle.js`). The race in Exam is off by default. **Settings, Race Dr. Slug** brings it back.
+- Chain mode is hidden by default. **Settings, Chain mode** shows its button on the first page.
+- Ranking problems listed their atoms in the right order in the title, which gave the answer away. The title is now jumbled.
+- A flask in the browser tab.
+
 ## 2.5, December 29, 2026
 
 **Chapter 12, thermodynamics.** Three levels, 13 ideas and 164 problems, with a review for each idea.

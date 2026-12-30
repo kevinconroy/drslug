@@ -420,5 +420,5 @@
     r.wave();
     const go = () => { if (!svg.isConnected || i >= hops) return; r.hop(k); i++; setTimeout(go, 680); }; go();
   }
-  root.SLUG = { mount, mood, crawl, rest, hero, cheer, is: m => !!runner && runner.classList.contains(m), _rig: rig, _R: R };
+  root.SLUG = { runner: () => runner, rig: () => runnerRig, mount, mood, crawl, rest, hero, cheer, is: m => !!runner && runner.classList.contains(m), _rig: rig, _R: R };
 })(globalThis);

@@ -1,9 +1,9 @@
 /* Saving. Progress always lives in this browser, so the game works offline.
    If js/config.js names a cloud address (see aws/), it's also backed up there under a short code. */
 (function (root) {
-  const KEY = 'octet-grove-1', API = root.SLUG_CLOUD || '', NEW = () => ({ stars: {}, best: {}, rush: 0, sound: true, music: true, slug: true, calm: false, stats: {}, tricky: {}, test: null, pick: {}, built: {}, lewis: null, table: { rows: 0, info: '', tint: true }, know: {}, seen: {}, found: {}, run: null, at: 0, wiped: 0 });
+  const KEY = 'octet-grove-1', API = root.SLUG_CLOUD || '', NEW = () => ({ stars: {}, best: {}, rush: 0, sound: true, music: true, race: false, calm: false, chainOn: false, stats: {}, tricky: {}, test: null, pick: {}, built: {}, lewis: null, table: { rows: 0, info: '', tint: true }, know: {}, seen: {}, found: {}, run: null, at: 0, wiped: 0 });
   const words = a => Array.isArray(a) && a.every(k => typeof k === 'string'), round = r => { // a round in progress, or nothing if part of it is missing
-    if (!words(r.left) || !r.left.length || !words(r.keys) || !words(r.skills) || typeof r.name !== 'string') return false; ['by', 'log', 'again', 'brk', 'debt', 'rules', 'part', 'rev', 'ids'].forEach(k => { if (!obj(r[k])) delete r[k]; }); if (!Array.isArray(r.missed)) delete r.missed; return true; };
+    if (!words(r.left) || !r.left.length || !words(r.keys) || !words(r.skills) || typeof r.name !== 'string') return false; ['by', 'log', 'again', 'brk', 'debt', 'rules', 'part', 'rev', 'ids', 'seed', 'write', 'wrote'].forEach(k => { if (!obj(r[k])) delete r[k]; }); if (!Array.isArray(r.missed)) delete r.missed; return true; };
   const obj = x => x && typeof x === 'object' && !Array.isArray(x), read = k => { try { const v = JSON.parse(root.localStorage.getItem(k)); return obj(v) ? v : null; } catch (e) { return null; } };
   let S = null, ok = true, timer = 0, say = null, repaint = null, dirty = false, busy = null;
 
@@ -14,10 +14,10 @@
     if (obj(d.best)) Object.entries(d.best).forEach(([k, v]) => { o.best[k] = num(v); }); o.rush = num(d.rush);
     if (obj(d.stats)) Object.entries(d.stats).forEach(([k, v]) => { if (Array.isArray(v)) o.stats[k] = [num(v[0]), num(v[1])]; });
     if (obj(d.tricky)) Object.entries(d.tricky).forEach(([k, v]) => { if (Array.isArray(v)) o.tricky[k] = v.filter(x => typeof x === 'string'); });
-    ['sound', 'music', 'slug', 'calm'].forEach(k => { if (typeof d[k] === 'boolean') o[k] = d[k]; });
+    ['sound', 'music', 'race', 'calm', 'chainOn'].forEach(k => { if (typeof d[k] === 'boolean') o[k] = d[k]; });
     if (obj(d.pick)) Object.entries(d.pick).forEach(([k, v]) => { if (obj(v) && Array.isArray(v.skills) && [0, 1, 2, 3].includes(v.tier)) o.pick[k] = { skills: v.skills.filter(x => typeof x === 'string'), tier: v.tier }; });
     if (obj(d.seen)) Object.keys(d.seen).forEach(k => { if (d.seen[k]) o.seen[k] = 1; });
-    if (obj(d.revSeen)) { o.revSeen = {}; Object.keys(d.revSeen).forEach(k => { if (d.revSeen[k]) o.revSeen[k] = 1; }); } if (['new', 'off'].includes(d.rev)) o.rev = d.rev;
+    if (obj(d.revSeen)) { o.revSeen = {}; Object.keys(d.revSeen).forEach(k => { if (d.revSeen[k]) o.revSeen[k] = 1; }); } if (['new', 'off'].includes(d.rev)) o.rev = d.rev; if (['all', 'off'].includes(d.paper)) o.paper = d.paper;
     if (obj(d.found)) Object.keys(d.found).forEach(k => { if (d.found[k]) o.found[k] = 1; });
     if (obj(d.know)) Object.entries(d.know).forEach(([k, v]) => { if (obj(v)) o.know[k] = { r: Math.min(3, Math.floor(num(v.r))), n: num(v.n), m: num(v.m), k: typeof v.k === 'string' ? v.k : '', gap: num(v.gap), due: num(v.due) }; });
     if (obj(d.table)) o.table = { rows: [3, 4, 5].includes(d.table.rows) ? d.table.rows : 0, info: ['mass', 'val', 'ion', 'en', 'blk', 'none'].includes(d.table.info) ? d.table.info : '', tint: d.table.tint !== false };

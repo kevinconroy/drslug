@@ -28,14 +28,14 @@
   const bestOf = id => { const s = S.stars[id] || []; let t = -1; s.forEach((v, i) => { if (v) t = i; }); return { t, n: t < 0 ? 0 : s[t] }; };
   /* Suggest from the furthest level finished: repeat it if it was shaky, else move on. Skipped levels come back at the end. */
   const nextLevel = () => { const top = LEVELS.filter(l => bestOf(l.id).n).pop(); if (!top) return LEVELS[0]; if (bestOf(top.id).n < 2) return top; return LEVELS.slice(top.n).find(l => bestOf(l.id).n < 2) || LEVELS.find(l => bestOf(l.id).n < 2) || LEVELS.find(l => bestOf(l.id).n < 3 || bestOf(l.id).t < 2) || top; };
-  const KEEP = ['part', 'rev', 'mode', 'name', 'skills', 'pool', 'n', 'keys', 'of', 'score', 'chain', 'got', 'max', 'by', 'missed', 'solved', 'angN', 'rules', 'off', 'sec', 'again', 'brk', 'debt', 'log', 'ids', 'left0', 'cleared'];
+  const KEEP = ['seed', 'write', 'wrote', 'part', 'rev', 'mode', 'name', 'skills', 'pool', 'n', 'keys', 'of', 'score', 'chain', 'got', 'max', 'by', 'missed', 'solved', 'angN', 'rules', 'off', 'sec', 'again', 'brk', 'debt', 'log', 'ids', 'left0', 'cleared'];
   function park() { // save the round so closing the page doesn't lose it
     if (!G || G.won) return; const s = G.pi >= 0 && G.phs && G.at0 ? leaving() : null; S.run = { ...Object.fromEntries(KEEP.map(k => [k, G[k]])), ...(s ? { ...s.tot, part: { ...G.part, [G.key]: s.part } } : {}) }; S.run.lv = G.lv && G.lv.id; S.run.tier = G.tierN; S.run.left = [G.key, ...G.queue]; save();
   }
   const real = k => typeof k === 'string' && !!(k.includes(':') ? CARDS.has(k) : COMPOUNDS[k]), runOK = r => !!r && Array.isArray(r.left) && r.left.length > 0 && r.left.every(real) && Array.isArray(r.keys) && r.keys.every(real) && r.mode !== 'rush' && (r.lv ? r.lv === 'chain' || LEVELS.some(l => l.id === r.lv) : typeof r.name === 'string'); // a save from an older version may name things that are gone
   const titleOf = lv => lv.n ? `${lv.n}. ${lv.name}` : lv.name;
   function resume() { const r = S.run, lv = r.lv === 'chain' ? CHAIN.LEVEL : LEVELS.find(l => l.id === r.lv); start({ mode: r.mode, name: lv ? titleOf(lv) : r.name, skills: r.skills, pool: r.pool, n: r.n, keys: r.keys, tier: mode2(r.tier), lv }, r); }
-  const NAME = { read: 'Reading', link: 'Chain mode', count: 'Electron count', build: 'Structure', ...Object.fromEntries(SKILLS.map(s => [s.k, s.name])), flip: 'Resonance', energy: 'Bond energy', orbit: 'Sigma and pi', line: 'Line drawings', paint: 'Polar parts', hbond: 'Hydrogen bonds', force: 'Forces', react: 'Reactions', light: 'Light', atom: 'Atoms', level: 'Energy levels', config: 'Orbitals', trend: 'Trends', ion: 'Ions', pull: 'Bond polarity', name: 'Names', mo: 'Molecular orbitals', heat: 'Motion', unit: 'Measuring', mole: 'Moles', formula: 'Formulas', conc: 'Solutions', type: 'Reaction types', ...(globalThis.PACK ? PACK.skills : {}) };
+  const NAME = { read: 'Reading', paper: 'On paper', link: 'Chain mode', count: 'Electron count', build: 'Structure', ...Object.fromEntries(SKILLS.map(s => [s.k, s.name])), flip: 'Resonance', energy: 'Bond energy', orbit: 'Sigma and pi', line: 'Line drawings', paint: 'Polar parts', hbond: 'Hydrogen bonds', force: 'Forces', react: 'Reactions', light: 'Light', atom: 'Atoms', level: 'Energy levels', config: 'Orbitals', trend: 'Trends', ion: 'Ions', pull: 'Bond polarity', name: 'Names', mo: 'Molecular orbitals', heat: 'Motion', unit: 'Measuring', mole: 'Moles', formula: 'Formulas', conc: 'Solutions', type: 'Reaction types', ...(globalThis.PACK ? PACK.skills : {}) };
   function record(box, dark) {
     const ks = Object.keys(NAME).filter(k => S.stats[k] && S.stats[k][1]);
     if (!ks.length) return box.innerHTML = '<p>Play a level and your score for each skill shows up here.</p>';
@@ -57,6 +57,7 @@
       return ls.length < 2 ? `<ol class="trail solo">${ls.map(row).join('')}</ol>` : `<details data-p="${p.name}" ${(first ? DESK.matches || ls.includes(nx) : open.has(p.name) || ls.includes(nx)) ? 'open' : ''}><summary><span><b>${p.name}</b><small>${p.what}</small></span><span class="tally">${STAR.replace('CLS', 'on')}${got} of ${3 * ls.length}</span></summary><ol class="trail">${ls.map(row).join('')}</ol></details>`; }).join('');
     const top = LEVELS.filter(l => bestOf(l.id).n).pop(), skipped = top ? LEVELS.slice(0, top.n).filter(l => !bestOf(l.id).n) : []; $('goBack').hidden = !skipped.length || skipped[0] === nx; if (skipped.length) { $('goBack').textContent = `You skipped ${skipped.length === 1 ? 'one' : skipped.length}. Try level ${skipped[0].n}: ${skipped[0].name}`; $('goBack').onclick = () => sheet(skipped[0]); }
     $('trail').querySelectorAll('button').forEach(b => b.onclick = () => sheet(LEVELS.find(l => l.id === b.dataset.l)));
+    $('goChain').hidden = !S.chainOn;
     { const n = COACH.due(S.know).length; $('goDue').hidden = !n; $('goDue').textContent = `Quick review: ${n === 1 ? 'one idea' : `${Math.min(6, n)} ideas`} to refresh`; }
     record($('record'));
 $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => bestOf(secId(s)).n).length; return `<li class="${l.length ? 'live' : 'no'}">${l.length ? `<button data-c="${c.n}">` : '<div>'}<span class="num">${c.n}</span><span><b>${c.name}</b><small>${l.length ? `${l.length} section${l.length > 1 ? 's' : ''}${got ? `, ${got} quizzed` : ''}` : 'Not in the game yet'}</small></span>${l.length ? '</button>' : '</div>'}</li>`; }).join('');
@@ -143,10 +144,11 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => b.closest('dialog').close());
   ['sheet', 'opts'].forEach(i => $(i).addEventListener('click', e => { if (e.target === $(i)) $(i).close(); }));
   { const I = globalThis.SLUG_INFO || { news: [] }, link = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(I.repo) ? I.repo : ''; $('aboutIn').innerHTML = I.news.map(([v, d, l]) => `<p style="margin-top:10px"><b>Version ${v}</b>, ${d}</p><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>`).join('') + (link ? `<p style="margin-top:12px"><a href="${link}/issues/new/choose" target="_blank" rel="noopener">Report a mistake or share an idea</a></p>` : ''); $('about').querySelector('summary').textContent = `Version ${I.version}: what’s new`; }
-  $('mapOpts').onclick = () => { $('oSlug').checked = S.slug; $('oCalm').checked = S.calm; $('oRev').value = S.rev || 'all'; $('tbRows').value = S.table.rows; $('tbInfo').value = S.table.info; $('tbTint').checked = S.table.tint; $('wipe').textContent = 'Erase my stars and record'; $('opts').showModal(); };
+  $('mapOpts').onclick = () => { $('oSlug').checked = S.race; $('oCalm').checked = S.calm; $('oRev').value = S.rev || 'all'; $('oPaper').value = S.paper || ''; $('oChain').checked = S.chainOn; $('tbRows').value = S.table.rows; $('tbInfo').value = S.table.info; $('tbTint').checked = S.table.tint; $('wipe').textContent = 'Erase my stars and record'; $('opts').showModal(); };
   $('oSound').onchange = e => { S.sound = e.target.checked; save(); paintSound(); SFX.play('good', 0); }; $('oMusic').onchange = e => { S.music = e.target.checked; save(); paintSound(); };
   $('tbRows').onchange = e => { S.table.rows = +e.target.value; save(); relay(); }; $('tbInfo').onchange = e => { S.table.info = e.target.value; save(); relay(); }; $('tbTint').onchange = e => { S.table.tint = e.target.checked; save(); relay(); };
-  $('oSlug').onchange = e => { S.slug = e.target.checked; save(); }; $('oCalm').onchange = e => { S.calm = e.target.checked; save(); }; $('oRev').onchange = e => { S.rev = e.target.value === 'all' ? undefined : e.target.value; save(); };
+  $('oSlug').onchange = e => { S.race = e.target.checked; save(); }; $('oCalm').onchange = e => { S.calm = e.target.checked; save(); }; $('oRev').onchange = e => { S.rev = e.target.value === 'all' ? undefined : e.target.value; save(); };
+  $('oPaper').onchange = e => { S.paper = e.target.value || undefined; save(); }; $('oChain').onchange = e => { S.chainOn = e.target.checked; save(); paintMap(); };
   $('wipe').onclick = e => { if (e.target.textContent !== 'Tap again to erase') return e.target.textContent = 'Tap again to erase';
     Object.assign(S, { stars: {}, best: {}, rush: 0, stats: {}, tricky: {}, pick: {}, built: {}, know: {}, run: null, wiped: Date.now() }); save(); paintMap(); e.target.textContent = 'Erased'; };
 
@@ -161,14 +163,16 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     G = { ...o, tierN: mode2(o.tier), tier: TIERS[mode2(o.tier)], again: {}, brk: {}, part: {}, debt: {}, log: {}, ids: o.ids || null, left0: o.keys.length, cleared: 0, hot: 0, score: 0, chain: 0, got: 0, max: 0, by: {}, missed: [], solved: 0, time: 0, angN: 0, rules: {}, big: o.keys.some(k => { if (k.includes(':')) return false; const m = C.get(k); return m.centers.some(i => C.site(m.forms[0], i).sn > 4); }) };
     G.queue = o.keys.slice(); G.of = o.keys.length;
     if (r) { KEEP.forEach(k => { if (r[k] !== undefined && k !== 'name') G[k] = r[k]; }); G.queue = r.left.slice(); }
+    if (!G.write) G.write = written();
     BOARD.show('black'); $('map').hidden = true; $('play').hidden = false; G.rows = rows(); $('play').dataset.rows = G.rows; hud(); size(); next();
   }
   const hud = () => { $('score').textContent = G.score.toLocaleString(); const m = mult(); $('chain').hidden = m <= 1; $('chain').textContent = '×' + m.toFixed(1); };
   const mult = () => 1 + Math.min(10, G.chain) * .1;
   const has = k => G.skills.includes(k);
 
+  const counted = () => G.tierN < 2 || ['test', 'lewis'].includes(G.mode); // an exam says "draw it", and counting the electrons is up to you. If you asked for the count yourself, it stays.
   function phases(m) {
-    const f = m.forms[0], P = [...(has('count') ? [{ k: 'count', base: 50 }] : []), { k: 'build', base: 100 }], Q = (k, i, o) => P.push({ k, quiz: 1, base: 50, c: i, ...o });
+    const f = m.forms[0], P = [...(has('count') && counted() ? [{ k: 'count', base: 50 }] : []), { k: 'build', base: 100 }], Q = (k, i, o) => P.push({ k, quiz: 1, base: 50, c: i, ...o });
     if (has('charge')) P.push({ k: 'charge', base: 50 });
     if (has('angle')) C.angles(m).forEach(q => P.push({ k: 'angle', q, base: 80 }));
     const nm = i => { const e = f.atoms[i].el; return m.centers.length > 1 && f.atoms.filter(a => a.el === e).length > 1 ? `the circled ${EL[e].name.toLowerCase()}` : EL[e].name.toLowerCase(); };
@@ -210,7 +214,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (p.k === 'count' && !p.quiz) return 10 + 5 * Object.keys(m.count).length; if (p.k === 'build') return 14 + 6 * f.atoms.length + (has('lone') ? 10 : 0); if (p.k === 'charge' && !p.quiz) return 8 + 4 * f.atoms.length;
     if (p.t === 'explain') return 75; if (typed(p)) return 60; if (p.quiz) return (p.multi ? 18 : 10) + (words(p.ask) + words(p.sub) + (p.opts || []).reduce((s, o) => s + words(o), 0)) / 2.5; return p.t ? 25 : 15;
   }
-  const chaining = () => !!(G && G.card && G.card.scene === 'chain'), racing = () => !!(S.slug && G.tier.slug && !chaining()), speed = () => Math.round(50 * Math.max(0, 1 - G.clock / G.capT));
+  const chaining = () => !!(G && G.card && G.card.scene === 'chain'), racing = () => !!(S.race && G.tier.slug && !chaining() && !G.paper && !unread()), speed = () => Math.round(50 * Math.max(0, 1 - G.clock / G.capT));
   /* Guided: a short review before each question. New ideas get the key points, then an example that opens one step at a time. After that it's one screen.
      S.rev: undefined for every question, 'new' for new ideas only, 'off' for never. */
   function review(key, ask) { // ask: the player pressed Review
@@ -222,27 +226,27 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
         + `<div class="row">${at ? '<button class="big alt" id="rvBack">Back</button>' : full ? '<button class="big alt" id="rvSkip">Skip</button>' : '<button class="big alt" id="rvEx">See an example</button>'}<button class="big" id="rvGo">${at ? n < R.ex.length - 1 ? n ? 'Next step' : 'Show the first step' : ask ? 'Back to the question' : 'Now you try' : full ? 'See an example' : 'Start'}</button></div>`; SLUG.hero($('rvSlug'));
       $('rvGo').onclick = () => { if (at && n < R.ex.length - 1) { n++; SFX.play(n < R.ex.length - 1 ? 'order' : 'good', 1); paint(); } else if (!at && full) { at = 1; SFX.play('tap'); paint(); } else go(); };
       if ($('rvBack')) $('rvBack').onclick = () => { at = 0; paint(); }; if ($('rvSkip')) $('rvSkip').onclick = go; if ($('rvEx')) $('rvEx').onclick = () => { at = 1; paint(); }; $('rvGo').focus({ preventScroll: true });
-    }; $('rev').onclose = () => { if (G && G.key === key && G.phs[G.pi] && G.phs[G.pi].k === 'count' && !G.phs[G.pi].quiz && teaching() && !busy) showCount(.4); }; paint(); $('rev').showModal(); $('rev').scrollTop = 0; $('rvGo').focus({ preventScroll: true });
+    }; $('rev').onclose = () => { if (G && G.toPaper) { G.toPaper = 0; return paper(key); } if (G && G.key === key && G.phs[G.pi] && G.phs[G.pi].k === 'count' && !G.phs[G.pi].quiz && teaching() && !busy) showCount(.4); }; paint(); $('rev').showModal(); $('rev').scrollTop = 0; $('rvGo').focus({ preventScroll: true });
   }
-  $('steps').addEventListener('pointerdown', e => e.target.id === 'revB' && e.stopPropagation());
-  $('steps').onclick = e => { if (e.target.id === 'revB' && !busy) review(G.key, 1); };
-  const teaching = () => !!(G && G.tier.counts && (G.slipped || G.hinted || COACH.rung(S.know, G.idea.id) < 1)); // the step-by-step tutor: for new ideas, after a slip, or when you ask
+  $('steps').addEventListener('pointerdown', e => /^(rev|pap)B$/.test(e.target.id) && e.stopPropagation());
+  $('steps').onclick = e => { if (e.target.id === 'revB' && !busy) review(G.key, 1); if (e.target.id === 'papB') paper(G.key, 1); };
+  const teaching = () => !!(G && G.tier.counts && (G.slipped || G.hinted || !G.paper && !unread() && COACH.rung(S.know, G.idea.id) < 1)); // the step-by-step tutor: for new ideas, after a slip, or when you ask
   const lowName = s => /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
   const ideaOf = key => G.ids && COACH.ALL[G.ids[key]] || COACH.idea(key, G.lv && G.lv.id);
   function load(key) {
     const I = G.idea = ideaOf(key); G.slipped = G.popped = false; G.sideA = !!G.again[key]; G.sideB = !!G.brk[key]; G.two = {}; askBond(null); TUTOR.clear();
     if (G.ids && !key.includes(':')) { const l = LEVELS.find(x => x.id === I.lv); G.skills = l ? l.skills : ['lone']; }
     $('where').textContent = G.name + (I.name && G.tier.hints && !G.name.includes(I.name) ? `: ${lowName(I.name)}` : '');
-    const it = item(key), z = G.card = it.card ? it.make() : null, from = pillAt(key); let m = it;
+    const it = item(key), z = G.card = it.card ? seeded((G.seed = G.seed || {})[key] = G.seed[key] || 1 + rnd(2e9), it.make) : null, from = pillAt(key); let m = it;
     if (z) { const f = { atoms: z.atoms.map(a => ({ el: a.el, lp: a.tlp, rad: a.rad })), bonds: z.bonds.map(b => ({ a: b.a, b: b.b, o: b.o })) }; m = { key, name: z.name, html: z.html, text: it.text, fact: z.fact, q: 0, res: 1, centers: [], count: it.count, opt: {}, forms: [f], total: C.placed(f), d: it.d }; G.form = f; }
-    walkOff(true); const part = (G.part || {})[key], kept = part && !part.redo ? part : null; G.at0 = { got: G.got, max: G.max, score: G.score, by: JSON.stringify(G.by), kept }; G.key = key; G.m = m; G.won = false; G.orb = null; G.glued = false; G.co = null; G.phs = z ? z.phases : phases(m); G.pi = -1; G.firstMiss = false; G.pts = 0; if (kept && G.phs[0].k === 'count' && G.phs[1]) { G.pi = 0; G.phs[0].f = kept.f; G.phs[0].helped = kept.helped; G.pts = kept.pts || 0; } G.real = z ? [] : C.angles(m).map(q => q.real);
+    walkOff(true); const part = (G.part || {})[key], kept = part && !part.redo ? part : null; G.at0 = { got: G.got, max: G.max, score: G.score, by: JSON.stringify(G.by), kept }; G.key = key; G.m = m; G.won = false; G.orb = null; G.glued = false; G.co = null; G.phs = z ? z.phases : phases(m); G.pq = G.write && G.write[key] ? PAPER.of(key, { phases: G.phs, card: z, skills: G.skills }) : null; G.paper = !!(G.pq && G.wrote && G.wrote[key]); if (G.paper) grading(); G.pi = -1; G.firstMiss = false; G.pts = 0; if (kept && G.phs[0].k === 'count' && G.phs[1]) { G.pi = 0; G.phs[0].f = kept.f; G.phs[0].helped = kept.helped; G.pts = kept.pts || 0; } G.real = z ? [] : C.angles(m).map(q => q.real);
     B = { atoms: [], bonds: [] }; hist = []; G.tell = ''; D = null; arcs = null; A = null; M3 = null; ring = null; busy = false; say('');
     $('formula').innerHTML = m.html; $('formula').className = z ? 'small' : ''; $('cname').innerHTML = m.name; $('zone').classList.remove('done');
     G.arm = null; G.capT = Math.max(20, G.phs.reduce((s, p) => s + stepTime(p, m), 0) * G.tier.slug); G.clock = 0;
     { const n = rows(); if (n !== G.rows) { G.rows = n; $('play').dataset.rows = n; size(); } } place(onTable(G.phs[Math.max(0, G.pi)])); park(); SLUG.mood(''); tube(); if (z) lay(); else scale(); advance(); G.caps = part && part.caps || {}; G.told = part && part.told || 0; G.back = !!(part && part.slipped); if (part) G.slipped = part.slipped; if (!chaining()) fly(key, from);
     if (G.solved === 0 && G.tierN === 0 && G.mode === 'level' && !z) say(G.phs[0].k === 'count' && G.lv.id !== 'lone' ? 'First, add up the valence electrons.' : G.lv.id === 'first' ? 'Drag up a glowing element. Bring the next one close to join them.' : G.lv.id === 'lone' ? 'First, add up the valence electrons. The column numbers below tell you how many each atom has.' : G.lv.id === 'multi' ? 'Two atoms can share 2, 4 or 6 electrons.' : '');
     if (G.again[key]) say(`Here’s another one on ${lowName(I.name)}.`); else if (G.brk[key]) say(`A quick change of topic, then back to ${lowName(ideaOf(G.queue[0] || key).name)}.`);
-    if (!part) { const me = G; setTimeout(() => G === me && G.key === key && !G.won && !G.pi && !G.walk && review(key), calm() ? 30 : 420); }
+    if (!part || unread()) { const me = G; setTimeout(() => G === me && G.key === key && !G.won && !G.pi && !G.walk && (unread() ? paper(key) : review(key)), calm() ? 30 : 420); }
   }
 
   const giveUp = () => chaining() && G.tierN && !G.queue.length, SKIP = $('skip').innerHTML; // Exam has no hints, so the last goal needs a way out
@@ -251,8 +255,8 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     TUTOR.clear(); askBond(null); G.pi++; G.tries = 0; G.hinted = G.shown = false; busy = false; steps();
     const p = G.phs[G.pi]; if (!p) return solved(); if (G.pi) park();
     G.orb = null; place(onTable(p)); $('con').className = ''; $('acts').classList.remove('off');
-    $('undo').hidden = p.k !== 'build' && p.t !== 'flip' && p.t !== 'chain'; $('clear').hidden = p.k !== 'build' && p.t !== 'chain'; $('hint').hidden = !G.tier.hints || p.t === 'smash'; $('skip').hidden = false; skipper(); $('lock').hidden = !!p.quiz && !p.multi && !typed(p) || p.t === 'smash' || p.t === 'chain';
-    offActs(); if (p.k === 'build') $('ask').innerHTML = `${G.pi ? `<small>Step ${G.pi + 1} of ${G.phs.length}</small>` : ''}<b>${G.pi ? 'Now draw' : 'Draw'} ${G.m.html}</b><span>${DESK.matches ? 'Drag atoms up from the periodic table and join them.' : 'Drag atoms up and join them.'}</span>`; // the count is only the first step, so say what's next
+    $('undo').hidden = p.k !== 'build' && p.t !== 'flip' && p.t !== 'chain'; $('clear').hidden = p.k !== 'build' && p.t !== 'chain'; $('hint').hidden = !G.tier.hints || p.t === 'smash' || p.grade; $('skip').hidden = false; skipper(); $('lock').hidden = !!p.quiz && !p.multi && !typed(p) || p.t === 'smash' || p.t === 'chain';
+    offActs(); if (p.k === 'build') $('ask').innerHTML = G.tierN > 1 ? `${G.pi ? `<small>Step ${G.pi + 1} of ${G.phs.length}</small>` : ''}<b>Draw the Lewis structure of ${G.m.html}</b><span>${has('lone') ? `Show every lone pair${G.m.total % 2 ? ' and the single electron' : ''}.` : 'Show every bond.'}</span>` : `${G.pi ? `<small>Step ${G.pi + 1} of ${G.phs.length}</small>` : ''}<b>${G.pi ? 'Now draw' : 'Draw'} ${G.m.html}</b><span>${DESK.matches ? 'Drag atoms up from the periodic table and join them.' : 'Drag atoms up and join them.'}</span>`; // the count is only the first step, so say what's next
     ring = null; arcs = null; say(''); info();
     if (A && how(p) !== 'angle') goHome();
     if (p.k === 'count') { G.num = ''; table(); if (!p.quiz && teaching()) showCount(.9); }
@@ -260,10 +264,10 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     bank();
     if (p.k === 'charge' && !p.quiz) { B.atoms.forEach(a => a.fc = 0); conCharge(); }
     if (how(p) === 'angle') { angleIn(p.q); }
-    if (p.t) task(p); if (p.lam) G.card.wave = p.lam;
+    if (p.grade) conGrade(p); if (p.t) task(p); if (p.lam) G.card.wave = p.lam;
     if (p.quiz) { if (p.c !== undefined && p.k !== 'polar') ring = p.c; if (typed(p)) conNum(p); else conQuiz(p); }
   }
-  const CHECK = '<svg viewBox="0 0 14 12" aria-hidden="true"><path d="M2 6.500 5.500 10 12 2"/></svg>', steps = () => { const n = G.phs.length; const one = new Set(G.phs.map(p => p.k)).size < 2; $('steps').innerHTML = G.phs.map((p, i) => i === G.pi || n < 3 && !one ? `<span class="${i < G.pi ? (p.f >= .85 ? 'ok' : p.helped ? 'help' : 'miss') : i === G.pi ? 'now' : ''}">${i < G.pi && p.f >= .85 ? CHECK : ''}${NAME[p.k]}</span>` : `<i class="${i < G.pi ? (p.f >= .85 ? 'ok' : p.helped ? 'help' : 'miss') : ''}" title="${NAME[p.k]}"></i>`).join('') + (G.tier.hints && G.idea && REVIEW.of(G.idea.id) && G.pi < n ? '<button id="revB" aria-label="Review the key points">Review</button>' : ''); };
+  const CHECK = '<svg viewBox="0 0 14 12" aria-hidden="true"><path d="M2 6.500 5.500 10 12 2"/></svg>', steps = () => { const n = G.phs.length; const one = new Set(G.phs.map(p => p.k)).size < 2; $('steps').innerHTML = G.phs.map((p, i) => i === G.pi || n < 3 && !one ? `<span class="${i < G.pi ? (p.f >= .85 ? 'ok' : p.helped ? 'help' : 'miss') : i === G.pi ? 'now' : ''}">${i < G.pi && p.f >= .85 ? CHECK : ''}${NAME[p.k]}</span>` : `<i class="${i < G.pi ? (p.f >= .85 ? 'ok' : p.helped ? 'help' : 'miss') : ''}" title="${NAME[p.k]}"></i>`).join('') + (G.paper && G.pi < n ? '<button id="papB" aria-label="See the exam question again">Question</button>' : G.tier.hints && G.idea && REVIEW.of(G.idea.id) && G.pi < n ? '<button id="revB" aria-label="Review the key points">Review</button>' : ''); };
 
   /* ---------- scoring ---------- */
   function score(f, x, y, word) {
@@ -277,9 +281,15 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   }
   // The first slip on a problem drops an extra pill on the same idea into the tube, a couple of pills later. Three slips on one idea and it waits for another day.
   function slip() {
-    if (G.slipped) return; G.slipped = true; if (G.sideB) return park(); const I = G.idea, L = G.log[I.id] = G.log[I.id] || { name: I.name, miss: 0 }; L.miss++; if (G.mode === 'test' || !I.name) return park(); if (L.miss > 3) { L.rest = 1; return park(); }
+    if (G.slipped) return; G.slipped = true; if (G.sideB) return park(); const I = G.idea, L = G.log[I.id] = G.log[I.id] || { name: I.name, miss: 0 }; L.miss++; if (G.mode === 'test' || !I.name) return park(); if (G.paper) return slipPaper(I, L); if (L.miss > 3) { L.rest = 1; return park(); }
     const e = COACH.extra(I, G.key, S.know, diff, G.queue, I.lv); G.queue.splice(e.at, 0, e.key); G.again[e.key] = (G.again[e.key] || 0) + 1; if (G.ids) G.ids[e.key] = I.id; if (e.breather) { G.queue.unshift(e.breather); G.brk[e.breather] = 1; if (G.ids) G.ids[e.breather] = ideaOf(e.breather).id; }
     tube(); const t = tubeAt(); pops.push({ x: t.x, y: t.y0 + 60 / K, t: -.1, s: '+1', big: 1 }); SFX.play('drop'); skipper(); park();
+  }
+  /* Missed something on a paper question: two hands-on problems on the same idea, then a new one to write. After two rounds of that, the idea can rest. */
+  function slipPaper(I, L) {
+    L.wr = (L.wr || 0) + 1; if (L.wr > 2) { L.rest = 1; return park(); } const used = [G.key, ...G.queue], level = G.lv ? [...new Set([...G.lv.pool, G.lv.boss])] : G.keys, d0 = diff(G.key), take = k => { if (k) used.push(k); return k; }, close = (ks, ok) => shuffle(ks.filter(k => !used.includes(k) && ok(k))).sort((a, b) => Math.abs(diff(a) - d0) - Math.abs(diff(b) - d0))[0], can = k => PAPER.can(k, G.skills);
+    const w = take(close(I.keys, can) || close(level, can)) || G.key, hands = [0, 1].map(() => take(COACH.example(I, S.know, diff, used, true) || close(level, k => !/^(q|ask):/.test(k)))).filter(Boolean), add = [...hands, w]; G.queue.splice(Math.min(2, G.queue.length), 0, ...add); G.more = hands.length;
+    add.forEach(k => { G.again[k] = (G.again[k] || 0) + 1; if (G.ids) G.ids[k] = I.id; }); G.write[w] = (G.write[w] || 0) + 1; tube(); const t = tubeAt(); pops.push({ x: t.x, y: t.y0 + 60 / K, t: -.1, s: `+${add.length}`, big: 1 }); SFX.play('drop'); skipper(); park();
   }
   const PRAISE2 = ['Nailed it!', 'That’s it!', 'Yes!', 'Spot on!'];
   const PRAISE = ['Perfect octet!', 'That’s it!', 'Nailed it!', 'Stable!', 'Bonded!'];
@@ -371,7 +381,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     [...(on ? [G.key] : []), ...q].forEach((k, i) => { const u = k + '_' + (seen[k] = (seen[k] || 0) + 1); keep.add(u); let b = old[u]; const cur = on && !i, n = on ? i - 1 : i, m = item(k), tx = m.text;
       if (!b) { b = document.createElement('button'); b.dataset.u = u; const els = Object.keys(m.count); b.style.setProperty('--c1', EL[els[0]].col); b.style.setProperty('--c2', EL[els[1] || els[0]].col); b.innerHTML = '<span></span>'; b.style.bottom = zh + 40 + 'px'; T.append(b); void b.offsetWidth; }
       const s = b.firstChild; if (k.includes(':')) { s.innerHTML = split2(tx); s.className = 'two wee'; } else if (tx.length > 6) { s.innerHTML = (tx.match(/CH₃O?|NH₂CH₂|COOH|CH₂OH/g) || [tx]).join('<br>'); s.className = 'two'; } else { s.textContent = tx; s.className = ''; }
-      b.className = cur ? 'now' : G.again[k] ? 'extra' : ''; b.style.bottom = (cur ? foot + 3 : foot + (on ? nowH + n * row : i * row)) + 'px'; b.setAttribute('aria-label', cur ? `${m.name}, the one you’re on` : `Switch to ${m.name}${G.again[k] ? ', an extra one' : ''}`); b.onclick = cur ? null : () => swap(G.queue.indexOf(k)); });
+      b.className = (cur ? 'now' : G.again[k] ? 'extra' : '') + ((G.write || {})[k] ? ' pen' : ''); b.style.bottom = (cur ? foot + 3 : foot + (on ? nowH + n * row : i * row)) + 'px'; b.setAttribute('aria-label', cur ? `${m.name}, the one you’re on` : `Switch to ${m.name}${G.again[k] ? ', an extra one' : ''}${(G.write || {})[k] ? ', on paper' : ''}`); b.onclick = cur ? null : () => swap(G.queue.indexOf(k)); });
     Object.keys(old).forEach(u => { if (!keep.has(u) && !old[u].dataset.gone) old[u].remove(); });
     if (more > 0) T.insertAdjacentHTML('beforeend', `<p>+${more}</p>`);
   }
@@ -400,7 +410,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   function say(t, bad) { sayT = t ? 9 : 0; $('zone').classList.toggle('told', !!t && innerHeight < 720); $('say').className = bad ? 'bad' : ''; $('say').innerHTML = ''; const n = !$('con').hidden && $('note'); if (n) { n.innerHTML = rich(t); n.className = t ? bad ? 'bad' : 'good' : ''; if (t) n.scrollIntoView({ block: 'nearest' }); sayT = 0; return; } if (t) { const p = document.createElement('p'); p.innerHTML = rich(t); $('say').append(p); } }
 
   /* ---------- submit ---------- */
-  $('lock').onclick = () => { if (busy || !G) return; const p = G.phs[G.pi], k = p && how(p); if (!p) return; k === 'count' ? lockCount() : k === 'build' ? lockBuild() : k === 'charge' ? lockCharge() : k === 'angle' ? lockAngle() : typed(p) ? lockNum(p) : p.multi ? lockMulti(p) : p.t && lockTask(p); };
+  $('lock').onclick = () => { if (busy || !G) return; const p = G.phs[G.pi], k = p && how(p); if (!p) return; p.grade ? lockGrade(p) : k === 'count' ? lockCount() : k === 'build' ? lockBuild() : k === 'charge' ? lockCharge() : k === 'angle' ? lockAngle() : typed(p) ? lockNum(p) : p.multi ? lockMulti(p) : p.t && lockTask(p); };
   const F = () => ([1, .6, .3][G.tries] || 0) * (G.shown ? .6 : 1);
   function shake(ids) { B.atoms.forEach((a, i) => { if (!ids.length || ids.includes(i)) { a.sh = 1; a.bad = ids.length ? 2.5 : 0; } }); }
   function miss(msg, ids) { G.tries++; SFX.play('no'); SLUG.mood('sad'); setTimeout(() => SLUG.is('sad') && SLUG.mood(''), 1500); if (ids) shake(ids); G.chain = 0; hud(); slip(); say(msg, true); if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {} return G.tries >= G.tier.tries; }
@@ -415,7 +425,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   function lockCount() {
     const m = G.m, n = +G.num, q = m.q || 0, e = Object.entries(m.count), c = zoneC(); if (!G.num) { SFX.play('tap'); return say('Type a number first.'); }
     const done = f => { G.num = String(m.total); table(); score(f, c.x, c.y, f ? (G.tries ? 'Got it' : 'Counted!') : ''); say(countWhy()); after(readTime(countWhy()), advance, 1); };
-    if (n === m.total) { SFX.play('good', G.chain); SLUG.mood('hop'); burst(c.x, c.y, 18); return done(F()); }
+    if (n === m.total) { SFX.play('good', G.chain); IDLE.dance(0, calm()); burst(c.x, c.y, 18); return done(F()); }
     const all = e.reduce((s, [k, x]) => s + x * EL[k].z, 0) - q, once = e.reduce((s, [k]) => s + EL[k].v, 0) - q, multi = e.filter(x => x[1] > 1).map(([k, x]) => `${x} ${k}`).join(' and ');
     const msg = q && n === m.total + q ? `That’s right without the charge. ${q < 0 ? `A ${ionQ(q)} charge means ${-q} extra.` : `A ${ionQ(q)} charge means ${q} fewer.`}` : q && n === m.total + 2 * q ? `Other way. A − charge adds electrons, a + takes them away.` : n === all ? 'That is every electron. Count only the outer ones, because only they make bonds. The column number tells you how many.' : multi && (n === once || n === once + q) ? `Count every atom. There ${e.find(x => x[1] > 1)[1] > 1 ? 'are' : 'is'} ${multi}.` : `Not ${n}. ${G.tier.hints ? 'Find each element’s column. From 13 up, use the last digit.' : ''}`;
     if (miss(msg)) after(1500, () => done(0)); else { G.num = ''; table(); }
@@ -446,7 +456,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   function lockBuild() {
     if (unsaid()) { SFX.play('tap'); askBond(unsaid()); return say('First, say how many electrons are in each bond.'); }
     const r = C.check(idx(), G.m, has('lone'));
-    if (r.ok) { B.atoms.forEach((a, i) => { a.fi = r.map[i]; const t = r.form.atoms[a.fi]; a.lp = t.lp; a.rad = t.rad; }); G.form = r.form; const c = mid(); score(F(), c.x, c.y, G.tries ? 'Got it' : PRAISE[rnd(PRAISE.length)]); SFX.play('good', G.chain); SLUG.mood('hop'); say(''); burst(c.x, c.y, 26); B.bonds.forEach(b => b.pl = 1); return after(950, advance); }
+    if (r.ok) { B.atoms.forEach((a, i) => { a.fi = r.map[i]; const t = r.form.atoms[a.fi]; a.lp = t.lp; a.rad = t.rad; }); G.form = r.form; const c = mid(); score(F(), c.x, c.y, G.tries ? 'Got it' : PRAISE[rnd(PRAISE.length)]); SFX.play('good', G.chain); IDLE.dance(0, calm()); say(''); burst(c.x, c.y, 26); B.bonds.forEach(b => b.pl = 1); return after(950, advance); }
     if (r.stage === 'atoms' || r.stage === 'float') { SFX.play('tap'); if (r.bad.length) shake(r.bad); return say(G.tier.hints ? r.msg : r.stage === 'atoms' ? 'Not every atom is on the board yet.' : 'Something isn’t joined yet.'); }
     if (r.stage === 'count' && r.short && G.tier.gauge) { SFX.play('tap'); return say(r.msg); }
     if (miss(r.msg, r.bad)) { after(1700, () => { answer(); say(`Here’s ${G.m.text} drawn correctly.`); const c = mid(); score(0, c.x, c.y); after(2300, advance); }); }
@@ -463,7 +473,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   function conCharge() { const sum = B.atoms.reduce((s, a) => s + a.fc, 0); $('con').innerHTML = `<h3>Tap each atom to set its formal charge</h3><p>valence electrons − lone electrons − bonds</p><p>${G.tier.gauge ? `Your charges add up to <b>${C.sign(sum)}</b>. They need to reach <b>${C.sign(G.m.q)}</b>.` : 'Leave an atom at 0 if it has no charge.'}</p><p id="note" role="status"></p>`; }
   function lockCharge() {
     const bad = B.atoms.map((a, i) => a.fc !== need(a) ? i : -1).filter(i => i >= 0), c = mid();
-    if (!bad.length) { score(F(), c.x, c.y, 'Charged up!'); SFX.play('good', G.chain); SLUG.mood('hop'); burst(c.x, c.y, 18); const t = G.m.res > 1 ? 'Right. This one also has resonance: the real bonds are an average of its forms.' : ''; say(t); return t ? after(readTime(t), advance, 1) : after(950, advance); }
+    if (!bad.length) { score(F(), c.x, c.y, 'Charged up!'); SFX.play('good', G.chain); IDLE.dance(0, calm()); burst(c.x, c.y, 18); const t = G.m.res > 1 ? 'Right. This one also has resonance: the real bonds are an average of its forms.' : ''; say(t); return t ? after(readTime(t), advance, 1) : after(950, advance); }
     if (miss(chargeClue(B.atoms[bad[0]]), bad)) after(1900, () => { B.atoms.forEach(a => a.fc = need(a)); conCharge(); score(0, c.x, c.y); after(2000, advance); });
   }
   const chargeClue = a => { const t = G.form.atoms[a.fi]; return `${EL[a.el].name}: ${EL[a.el].v} valence − ${2 * t.lp + t.rad} lone − ${C.sumO(G.form, a.fi)} bond${C.sumO(G.form, a.fi) > 1 ? 's' : ''} = ?`; };
@@ -531,7 +541,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (r.r === 'miss') { const msg = `Not ${deg(t)}. ${G.tier.hints ? regions(q) : ''}`; if (!miss(msg, [A.a, A.b].map(a => B.atoms.indexOf(a)))) return help(A.st + 1); r.f = 0; }
     const m = angleSay(q, r.r);
     const f = r.f * (r.f ? F() : 0); score(f, c.x, c.y - 30, r.r === 'bull' ? 'Bullseye!' : r.r === 'great' ? 'So close!' : r.f ? 'Close' : '');
-    if (r.r === 'bull') { SFX.play('bull'); burst(c.x, c.y, 34); SLUG.mood('hop'); } else if (r.f) SFX.play('good', 0); say(m, !r.f);
+    if (r.r === 'bull') { SFX.play('bull'); burst(c.x, c.y, 34); IDLE.dance(0, calm()); } else if (r.f) SFX.play('good', 0); say(m, !r.f);
     if (f >= .85) { G.rules[q.site.sn] = (G.rules[q.site.sn] || 0) + 1; if (sq) G.rules.lp = (G.rules.lp || 0) + 1; } A.mags = []; $('rl').innerHTML = strip(q, true); $('con').classList.add('done');
     A.from = th(); A.to = q.real; A.tt = 0; after(readTime(m), advance, 1);
   }
@@ -546,16 +556,16 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     const bs = [...$('con').querySelectorAll('.opts button')], good = p.multi ? null : bs[p.opts.indexOf(p.right)];
     if (p.multi) return bs.forEach(b => { b.setAttribute('aria-pressed', 'false'); b.onclick = () => { if (busy) return; b.setAttribute('aria-pressed', b.classList.toggle('on')); SFX.play('tap'); }; });
     bs.forEach(b => b.onclick = () => { if (busy || b.classList.contains('x')) return; const c = mid();
-      if (b === good || (p.also && b.textContent === p.also)) { b.classList.add('y'); G.orb = p.orb ? { t: p.orb, b: p.bond } : null; score(F(), c.x, c.y, G.tries ? 'Got it' : 'Yes!'); SFX.play('good', G.chain); SLUG.mood('hop'); burst(c.x, c.y, 16); say(p.why); return after(readTime(p.why) + (p.orb ? 900 : 0), advance, 1); }
+      if (b === good || (p.also && b.textContent === p.also)) { b.classList.add('y'); G.orb = p.orb ? { t: p.orb, b: p.bond } : null; score(F(), c.x, c.y, G.tries ? 'Got it' : 'Yes!'); SFX.play('good', G.chain); IDLE.dance(0, calm()); burst(c.x, c.y, 16); say(p.why); return after(readTime(p.why) + (p.orb ? 900 : 0), advance, 1); }
       b.classList.add('x'); miss(G.tries + 1 >= t0 ? p.why : p.clue || 'Not that one.'); if (G.tries >= t0) { good.classList.add('y'); G.orb = p.orb ? { t: p.orb, b: p.bond } : null; score(0, c.x, c.y); after(readTime(p.why) + 600, advance, 1); } });
   }
   /* ---------- typing a number: Exam asks for it, Guided lets you pick ---------- */
-  const EXPO = '⁰¹²³⁴⁵⁶⁷⁸⁹', UNITS = /^(J|Hz|nm|m|g|K|°C|mol|g\/mol|g\/mL|M|%|kJ|m\/s|amu|L|atm|mmHg|kPa|ppm|J\/\(g·°C\)|J\/K|kJ\/mol|V|C|A|s|min|h|days|years|M\/s|MeV)?$/, nums = {};
+  const EXPO = '⁰¹²³⁴⁵⁶⁷⁸⁹', UNITS = /^(J|Hz|nm|m|g|K|°C|mol|g\/mol|g\/mL|M|%|kJ|m\/s|amu|L|atm|mmHg|kPa|ppm|J\/\(g·°C\)|J\/K|kJ\/mol|V|C|A|s|min|h|days|years|M\/s|MeV|1\/s)?$/, nums = {};
   function readNum(s) { // "−3.06 × 10⁻¹⁹ J" to a value and a unit, or null if the answer isn't a number with a unit
     if (typeof s !== 'string') return null; if (s in nums) return nums[s]; const m = s.match(/^([+−]?)([\d,]*\.?\d+)(?: × 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+))?(?: ?(\D.*))?$/);
-    return nums[s] = !m || !UNITS.test(m[4] || '') || !m[4] && !m[3] ? null : { v: +((m[1] === '−' ? '-' : '') + m[2].replace(/,/g, '') + 'e' + (m[3] ? [...m[3]].map(c => c === '⁻' ? '-' : EXPO.indexOf(c)).join('') : 0)), unit: m[4] || '', signed: !!m[1], sci: !!m[3] };
+    return nums[s] = !m || !UNITS.test(m[4] || '') ? null : { v: +((m[1] === '−' ? '-' : '') + m[2].replace(/,/g, '') + 'e' + (m[3] ? [...m[3]].map(c => c === '⁻' ? '-' : EXPO.indexOf(c)).join('') : 0)), unit: m[4] || '', signed: !!m[1], sci: !!m[3] };
   }
-  const typed = p => !!(p && p.quiz && !p.multi && G.tierN > 0 && !/^Which\b/.test(p.ask) && readNum(p.right)); // "Which of these" needs its choices
+  const typed = p => !!(p && p.quiz && !p.multi && (G.tierN > 0 || G.paper) && !/^Which\b/.test(p.ask) && (n => n && (n.unit || n.sci || p.num))(readNum(p.right))); // "Which of these" needs its choices
   const showNum = s => { const [m, e] = s.split('e'); return (m.replace('-', '−') || (e === undefined ? '' : '1')) + (e === undefined ? '' : ` × 10${[...e].map(c => c === '-' ? '⁻' : EXPO[c]).join('') || '<i>□</i>'}`); };
   function conNum(p) {
     const n = readNum(p.right), K = [1, 2, 3, 4, 5, 'x', 6, 7, 8, 9, 0, '.', ...(n.sci || n.signed ? ['-'] : []), ...(n.sci ? ['e'] : [])], T = { x: '⌫', '-': '+/−', e: '×10<sup>x</sup>' }, A1 = { x: 'Delete', '-': 'Change the sign', e: 'Times ten to the power', '.': 'Decimal point' };
@@ -573,9 +583,9 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   }
   function lockNum(p) {
     const n = readNum(p.right), v = G.num.endsWith('e') || /[e]-$/.test(G.num) ? NaN : parseFloat(G.num), c = mid(); if (!/\d/.test(G.num) || isNaN(v)) { SFX.play('tap'); return say('Type a number first.'); }
-    const deg = /°C/.test(p.ask) && /^(K|°C)$/.test(n.unit) && n.v % 1 === 0, tol = n.unit === 'amu' ? .0016 : /^(K|°C|kJ|%|mmHg)$/.test(n.unit) ? .004 : .011, near = (a, b) => Math.abs(a - b) <= (deg ? .2 : tol * Math.abs(b)), show = f => { paintNum(p, 1); score(f, c.x, c.y, f ? G.tries ? 'Got it' : 'Yes!' : ''); say(p.why); after(readTime(p.why) + (f ? 0 : 600), advance, 1); };
+    const deg = /°C/.test(p.ask) && /^(K|°C)$/.test(n.unit) && n.v % 1 === 0, tol = n.unit === 'amu' ? .0016 : /^(K|°C|kJ|%|mmHg)$/.test(n.unit) ? .004 : .011, near = (a, b) => Math.abs(a - b) <= (p.abs || (deg ? .2 : (p.tol || tol) * Math.abs(b))) + 1e-300, show = f => { paintNum(p, 1); score(f, c.x, c.y, f ? G.tries ? 'Got it' : 'Yes!' : ''); say(p.why); after(readTime(p.why) + (f ? 0 : 600), advance, 1); };
     if (near(v, n.v) && /^Write\b/.test(p.ask) && n.sci && !(G.num.includes('e') && Math.abs(parseFloat(G.num.split('e')[0])) >= 1 && Math.abs(parseFloat(G.num.split('e')[0])) < 10)) { SFX.play('tap'); return say('That’s the same number, but not in scientific notation. Use a number from 1 to 10, times a power of ten.'); }
-    if (near(v, n.v)) { SFX.play('good', G.chain); SLUG.mood('hop'); burst(c.x, c.y, 16); return show(F()); }
+    if (near(v, n.v)) { SFX.play('good', G.chain); IDLE.dance(0, calm()); burst(c.x, c.y, 16); return show(F()); }
     const off = v ? Math.log10(Math.abs(v / n.v)) : 0, ten = Math.abs(off) > .5 && Math.abs(off - Math.round(off)) < .005, tip = near(-v, n.v) ? 'Right size, wrong sign.' : ten ? n.sci ? 'Right digits. Check the power of ten.' : 'Right digits, but the decimal point is off. Check your units.' : `Not ${showNum(G.num)}.`;
     if (miss(`${tip} ${G.tier.hints && !ten ? p.clue || '' : ''}`)) show(0); else { G.num = ''; paintNum(p); }
   }
@@ -589,10 +599,33 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
       return $('con').querySelectorAll('.opts button').forEach(b => b.onclick = () => { if (busy) return; b.setAttribute('aria-pressed', b.classList.toggle('on')); SFX.play('tap'); }); }
     const bs = [...$('con').querySelectorAll('.opts button')], n = bs.filter(b => b.classList.contains('on')).length, full = n / bs.length, f = full * (G.shown ? .6 : 1); bs.forEach(b => b.classList.add(b.classList.contains('on') ? 'y' : 'x0')); score(f, c.x, c.y, full === 1 ? G.shown ? 'Got it' : 'Full marks' : f ? 'Partly there' : ''); SFX.play(full === 1 ? 'good' : 'tap', G.chain); const s = full === 1 ? 'That’s a full answer.' : 'Next time, make both points.'; say(s, full < 1); after(readTime(s), advance, 1);
   }
+  /* ---------- on paper: an exam question to write out, then the steps on screen check it, then you mark your own page ---------- */
+  const seeded = (n, fn) => { // the same numbers every time you come back to a problem
+    const real_ = Math.random; let a = n >>> 0; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; try { return fn(); } finally { Math.random = real_; } };
+  function written() { // which problems of this round go on paper: the last one that suits it, or all of them, or none
+    if (S.paper === 'off' || G.lv && G.lv.id === 'chain') return {}; const ok = G.keys.filter(k => PAPER.can(k, G.skills)); return Object.fromEntries((S.paper === 'all' ? ok : ok.slice(-1)).map(k => [k, 1])); }
+  const unread = () => !!(G && G.pq && !(G.wrote && G.wrote[G.key] !== undefined)), grading = () => { G.phs = [...G.phs, { k: 'paper', grade: 1, base: 60, ask: 'Mark your paper', marks: G.pq.marks }]; };
+  function paper(key, again) {
+    const q = G && G.key === key && G.pq, d = $('paper'); if (!q || document.querySelector('dialog[open]')) return; let done = 0; const s_ = n => `${n} point${n > 1 ? 's' : ''}`, rv = !again && G.tier.hints && REVIEW.of(G.idea.id, key);
+    $('paperIn').innerHTML = `<div class="ppTop"><svg id="ppSlug" viewBox="0 0 200 180" aria-hidden="true"></svg><div><small>${again ? 'Your question' : G.sideA ? 'Try a new one on paper' : 'Get a pencil and paper'}</small><h2 id="ppT">Exam question</h2></div><p><b>${s_(q.pts)}</b>about ${q.min} min</p></div>${q.q ? `<p class="ppQ">${q.q}</p>` : ''}<ol class="ppL">${q.parts.map((t, i) => `<li${q.parts.length < 2 ? ' class="one"' : ''}><b>(${'abcdefgh'[i]})</b><span>${t}</span><small>${s_(q.per[i])}</small></li>`).join('')}</ol>
+      ${again ? '' : `<p class="ppH">Write it out the way you would on a midterm or a final: every step, with units. Then check it here, one part at a time.</p>`}<div class="row">${again ? '<button class="big" id="ppGo">Back</button>' : '<button class="big alt" id="ppNo">Skip paper</button><button class="big" id="ppGo">I’ve written it</button>'}</div>${rv ? '<button class="ppR" id="ppRv">Review the key points first</button>' : ''}`; SLUG.hero($('ppSlug'));
+    const shut = v => { if (done) return; done = 1; if (d.open) d.close(); if (again || !G || G.key !== key) return; (G.wrote = G.wrote || {})[key] = v; if (!v) { park(); return review(key); } G.paper = true; grading(); G.pi--; advance(); if (DESK.matches) say('Now check it. Use the numbers on your paper.'); park(); SFX.play('order', 1); };
+    d.onclose = () => shut(0); $('ppGo').onclick = () => shut(1); if ($('ppNo')) $('ppNo').onclick = () => shut(0); if (rv) $('ppRv').onclick = () => { done = 1; d.close(); G.toPaper = 1; review(key, 1); }; d.showModal(); d.scrollTop = 0; $('ppGo').focus({ preventScroll: true });
+  }
+  function conGrade(p) {
+    $('con').innerHTML = `<h3 class="q">Mark your paper</h3><p id="cnt">Tick what you wrote. Be honest, like a grader.</p><div class="opts wide marks">${p.marks.map(([n, t]) => `<button aria-pressed="false" data-n="${n}"><i>${n}</i><span>${t}</span></button>`).join('')}</div><p id="note" role="status"></p>`; $('con').scrollTop = 0; const all = p.marks.reduce((s, m) => s + m[0], 0);
+    $('con').querySelectorAll('.marks button').forEach(b => b.onclick = () => { if (busy) return; b.setAttribute('aria-pressed', b.classList.toggle('on')); SFX.play('tap'); p.sure = 0; $('cnt').textContent = `${marked()} of ${all} points`; });
+  }
+  const marked = () => [...$('con').querySelectorAll('.marks .on')].reduce((s, b) => s + +b.dataset.n, 0);
+  function lockGrade(p) {
+    const all = p.marks.reduce((s, m) => s + m[0], 0), n = marked(), f = n / all, c = mid(); if (!n && !p.sure) { p.sure = 1; SFX.play('tap'); return say('Nothing is ticked. If none of it is on your paper, submit again.'); }
+    $('con').querySelectorAll('.marks button').forEach(b => b.classList.add(b.classList.contains('on') ? 'y' : 'x0')); score(f, c.x, c.y, f === 1 ? 'Full marks' : f >= .85 ? 'Nearly all of it' : ''); if (f >= .85) { SFX.play('good', G.chain); IDLE.dance(0, calm()); burst(c.x, c.y, 26); } else SFX.play('tap');
+    const t = f === 1 ? `${n} of ${all} points. That’s a full answer.` : `${n} of ${all} points. ${f < .85 && G.more ? 'Two hands-on problems come next, then a new one to write.' : 'Add the missing lines to your paper before you go on.'}`; say(t, f < .85); after(readTime(t) + 600, advance, 1);
+  }
   function lockMulti(p) {
     const bs = [...$('con').querySelectorAll('.opts button')], on = bs.filter(b => b.classList.contains('on')).map(b => b.textContent), extra = on.some(o => !p.right.includes(o) && !(p.okay || []).includes(o)), full = p.right.every(o => on.includes(o) || (p.skip || []).includes(o)), label = on.some(o => /olar$/.test(o)), c = mid(); if (!on.length) return say('Pick at least one.');
     const show = () => { bs.forEach(b => { b.classList.remove('on'); if (p.right.includes(b.textContent)) b.classList.add('y'); }); stick(); };
-    if (!extra && full) { show(); score(F(), c.x, c.y, G.tries ? 'Got it' : 'Stuck fast!'); SFX.play('good', G.chain); SLUG.mood('hop'); burst(c.x, c.y, 24); say(p.why); return after(readTime(p.why) + 500, advance, 1); }
+    if (!extra && full) { show(); score(F(), c.x, c.y, G.tries ? 'Got it' : 'Stuck fast!'); SFX.play('good', G.chain); IDLE.dance(0, calm()); burst(c.x, c.y, 24); say(p.why); return after(readTime(p.why) + 500, advance, 1); }
     if (miss(label ? '“Polar” and “nonpolar” describe a molecule. Name the forces.' : `${extra ? 'One of those doesn’t apply.' : 'There’s at least one more.'} ${G.tier.hints ? p.clue || '' : ''}`)) after(1500, () => { show(); say(p.why); score(0, c.x, c.y); after(readTime(p.why) + 500, advance, 1); });
   }
   function stick() { // the two molecules slide together along the bond they just made
@@ -629,7 +662,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   const flipGauge = () => { if (!G.tier.gauge) return; const n = C.placed(idx()), t = G.m.total; if ($('gg')) $('gg').innerHTML = `<b>${n}</b> of <b>${t}</b> electrons in use${n > t ? '. Too many.' : ''}`; };
   function lockTask(p) {
     if (p.t === 'explain') return lockSay(p);
-    const c = mid(), win = (word, n = 26) => { score(F(), c.x, c.y, G.tries ? 'Got it' : word); SFX.play('good', G.chain); SLUG.mood('hop'); burst(c.x, c.y, n); say(p.why || ''); after(p.why ? readTime(p.why) : 1100, advance, 1); };
+    const c = mid(), win = (word, n = 26) => { score(F(), c.x, c.y, G.tries ? 'Got it' : word); SFX.play('good', G.chain); IDLE.dance(0, calm()); burst(c.x, c.y, n); say(p.why || ''); after(p.why ? readTime(p.why) : 1100, advance, 1); };
     const lose = (msg, bad, fix) => { if (miss(msg, bad)) after(1600, () => { fix(); say(p.why || ''); score(0, c.x, c.y); after(readTime(p.why || '') + 600, advance, 1); }); }, hint = G.tier.hints ? p.clue || '' : '';
     const scn = SCENES.task[p.t]; if (scn) { const r = scn.check(p, live(p)); if (r.ok) return win(PRAISE2[rnd(PRAISE2.length)]); if (r.soft) { SFX.play('tap'); return say(r.msg); } return lose(r.msg + (r.hint && hint ? ' ' + hint : ''), null, () => scn.fix(live(p))); }
     if (p.t === 'pick') { const extra = [], lack = []; B.atoms.forEach((a, i) => { if (a.sel && !p.req.has(i) && !p.opt.has(i)) extra.push(i); if (!a.sel && p.req.has(i)) lack.push(i); }); if (!extra.length && !lack.length) return win('Spotted!'); return lose(`${extra.length ? 'Something there doesn’t belong.' : 'There’s more to find.'} ${hint}`, extra, () => B.atoms.forEach((a, i) => a.sel = p.req.has(i))); }
@@ -687,14 +720,14 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     const I = G.idea, key = G.key, L = G.sideB ? {} : G.log[I.id] = G.log[I.id] || { name: I.name, miss: 0 }, was = COACH.rung(S.know, I.id), even = !clean && G.back && L.done, // missed, set aside, and the extra pill has already been cleared: that miss is paid for
       o = even ? { r: was } : I.name ? COACH.mark(S.know, I.id, { clean, exam: G.tierN === 2, key }) : { r: 0 }, lost = G.phs.reduce((s, p) => s + p.base * (1 - (p.f || 0)), 0);
     if (clean) { L.done = 1; L.rest = 0; L.r = o.r; if (G.sideA) { G.got += .5 * (G.debt[I.id] || 0); delete G.debt[I.id]; I.keys.forEach(k => delete S.tricky[k]); } } else if (even) G.got += .5 * lost; else { L.done = 0; L.r = o.r; if (!G.sideA && !G.sideB) G.debt[I.id] = (G.debt[I.id] || 0) + lost; }
-    G.hot = clean ? G.hot + 1 : 0; const nx = G.queue[0]; if (G.lv && nx && nx !== G.lv.boss && !G.again[nx] && !G.brk[nx] && !(G.part || {})[nx] && (G.hot > 1 || !clean)) { const k = COACH.tune(nx, G.lv.id, S.know, diff, clean ? 1 : -1, [key, ...G.queue]); if (k) G.queue[0] = k; }
+    G.hot = clean ? G.hot + 1 : 0; const nx = G.queue[0]; if (G.lv && nx && nx !== G.lv.boss && !(G.write || {})[nx] && !G.again[nx] && !G.brk[nx] && !(G.part || {})[nx] && (G.hot > 1 || !clean)) { const k = COACH.tune(nx, G.lv.id, S.know, diff, clean ? 1 : -1, [key, ...G.queue]); if (k) G.queue[0] = k; }
     const brk = G.sideB; if (G.sideA && !--G.again[key]) delete G.again[key]; if (brk) delete G.brk[key]; if (!I.name || G.mode === 'test' || brk) return ''; const n = I.name;
-    return clean ? `<p class="idea ok">${rungs(o.r)}<b>${n}: cleared.</b>${o.r > was ? ['', ' The next one will be a little harder.', ' You’re ready to try this one in Exam.', ' That was with no help at all.'][o.r] : ''}</p>` : L.rest ? `<p class="idea">${rungs(o.r)}<b>${n}</b> can rest for today. It comes back in your next review.</p>` : ''; // the extra pill has already dropped in, and that says it
+    return clean ? `<p class="idea ok">${rungs(o.r)}<b>${n}: cleared.</b>${o.r > was ? ['', ' The next one will be a little harder.', ' You’re ready to try this one in Exam.', ' That was with no help at all.'][o.r] : ''}</p>` : L.rest ? `<p class="idea">${rungs(o.r)}<b>${n}</b> can rest for today. It comes back in your next review.</p>` : G.paper && G.more ? `<p class="idea">${rungs(o.r)}<b>Next:</b> ${['', 'a hands-on problem', 'two hands-on problems'][G.more]} like this one, then a new one to write.</p>` : ''; // the extra pill has already dropped in, and that says it
   }
 
   // Chain mode clears a goal and carries on: the board stays, so there's no page between problems.
   function chained(f, x, y, word) {
-    if (G.part) delete G.part[G.key]; score(f, x, y, word); G.solved++; const clean = !G.slipped; learned(clean); popPill(clean); if (clean) delete S.tricky[G.key]; if (S.run) S.run = { ...S.run, ...Object.fromEntries(KEEP.map(k => [k, G[k]])), left: G.queue.slice() }; if (!G.queue.length) award(G); save(); SFX.play('good', G.chain); SLUG.mood('hop'); TUTOR.clear();
+    if (G.part) delete G.part[G.key]; score(f, x, y, word); G.solved++; const clean = !G.slipped; learned(clean); popPill(clean); if (clean) delete S.tricky[G.key]; if (S.run) S.run = { ...S.run, ...Object.fromEntries(KEEP.map(k => [k, G[k]])), left: G.queue.slice() }; if (!G.queue.length) award(G); save(); SFX.play('good', G.chain); IDLE.dance(0, calm()); TUTOR.clear();
     busy = true; const me = G, key = G.key; setTimeout(() => { if (G === me && G.key === key) { busy = false; next(); } }, G.queue.length ? 1350 : 2000);
   }
   // The first swipe, and the first double bond: a hand shows how.
@@ -708,8 +741,8 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   function solved() {
     if (A) goHome();
     if (racing() && speed() && G.phs.every(p => p.f)) { const n = speed(), z = zoneC(); G.score += n; G.pts += n; hud(); pops.push({ x: z.x, y: z.y + z.h * .3, t: -.5, s: `+${n} beat the slug`, sm: 1 }); }
-    const m = G.m, f = G.form, c0 = m.centers[0]; G.solved++; if (G.part) delete G.part[G.key]; steps(); TUTOR.clear(); const clean = !G.slipped, note_ = learned(clean); popPill(clean); if (clean) delete S.tricky[G.key]; if (!G.card && has('lone') && G.phs.every(p => p.k !== 'build' || p.f >= .85)) S.built[G.key] = 1; if (S.run) { S.run = { ...S.run, ...Object.fromEntries(KEEP.map(k => [k, G[k]])), left: G.queue.slice() }; } if (!G.queue.length) award(G); save();
-    G.won = true; busy = true; const src = G.card ? G.card.m3 : C.model(m, f); M3 = src ? { ...src, rx: -.35, ry: .5, t: 0 } : null; ring = null; G.orb = null; const z = zoneC(); burst(z.x, z.y, 40); SFX.play('solve'); SLUG.mood('hop'); say('');
+    const m = G.m, f = G.form, c0 = m.centers[0]; G.solved++; if (G.part) delete G.part[G.key]; steps(); TUTOR.clear(); const clean = !G.slipped, note_ = learned(clean); if (G.seed) delete G.seed[G.key]; if (G.wrote) delete G.wrote[G.key]; if (G.write && G.write[G.key] && !--G.write[G.key]) delete G.write[G.key]; G.more = 0; popPill(clean); if (clean) delete S.tricky[G.key]; if (!G.card && has('lone') && G.phs.every(p => p.k !== 'build' || p.f >= .85)) S.built[G.key] = 1; if (S.run) { S.run = { ...S.run, ...Object.fromEntries(KEEP.map(k => [k, G[k]])), left: G.queue.slice() }; } if (!G.queue.length) award(G); save();
+    G.won = true; busy = true; const src = G.card ? G.card.m3 : C.model(m, f); M3 = src ? { ...src, rx: -.35, ry: .5, t: 0 } : null; ring = null; G.orb = null; const z = zoneC(); burst(z.x, z.y, 40); SFX.play('solve'); IDLE.dance(1, calm()); say('');
     $('acts').classList.add('off'); $('lock').hidden = $('hint').hidden = $('skip').hidden = true; place(false); info();
     const s = c0 !== undefined && C.site(m.forms[0], c0), bits = [];
     if (m.centers.length > 1) m.centers.forEach(i => bits.push(`${m.forms[0].atoms[i].el}: ${low(C.site(m.forms[0], i).shape)}`)); else if (s) bits.push(s.shape);
@@ -765,7 +798,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (k === 'count') { G.said = {}; table(); showCount(.15, 1); tell2(`${WORKED.count(G.m)} Type ${G.m.total}.`); return; }
     if (k === 'charge') { const L = B.atoms.filter((a, i) => need(a) && B.atoms.findIndex(b => b.el === a.el && need(b) === need(a) && ord(b.id) === ord(a.id)) === i), one = a => { const t = G.form.atoms[a.fi], n = C.sumO(G.form, a.fi), d = 2 * t.lp + t.rad; return `${EL[a.el].name}: ${EL[a.el].v} valence − ${d} in dots − ${n} bond${n > 1 ? 's' : ''} = ${C.sign(need(a))}.`; }; return tell2(`${(L.length ? L : B.atoms.slice(0, 1)).map(one).join(' ')} ${L.length ? L.length < B.atoms.length ? 'Any others are 0.' : '' : 'Every atom here works out to 0.'}`); }
     if (k === 'angle') { help(2); return tell2(`Set it to ${deg(p.q.real)}. ${cap(regs(G.m, p.q.c))}. ${angleSay(p.q, 'bull')}`); }
-    if (p.quiz) { const right = p.multi ? p.right : [p.right]; $('con').querySelectorAll('.opts button').forEach((b, i) => b.classList.toggle('tip', right.includes(p.opts[i]))); return tell2(`${p.multi && right.length > 1 ? 'They’re the gold ones' : 'It’s the gold one'}. ${p.why}`); }
+    if (typed(p)) return tell2(p.why); if (p.quiz) { const right = p.multi ? p.right : [p.right]; $('con').querySelectorAll('.opts button').forEach((b, i) => b.classList.toggle('tip', right.includes(p.opts[i]))); return tell2(`${p.multi && right.length > 1 ? 'They’re the gold ones' : 'It’s the gold one'}. ${p.why}`); }
     showTask(p); tell2(`${p.why || ''}`);
   };
   const tell2 = t => { say(t.trim()); sayT = sayT && 45; };
@@ -990,7 +1023,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (sayT > 0 && !document.querySelector('dialog[open]') && (sayT -= dt) <= 0) say('');
     /* clocks */
     const p = G.phs[G.pi], open = document.querySelector('dialog[open]');
-    if (!racing()) SLUG.rest();
+    if (!racing()) IDLE.tick(open ? 0 : dt, { calm: still, quiet: !!D || !!open || busy });
     else { // he races you for the speed bonus. The clock stops while you read an explanation.
       const on = !open && !!p && !busy && !G.won; if (on) G.clock += dt; const n = speed(), late = G.clock >= G.capT;
       if (late && !G.nap) { const z = zoneC(); SLUG.mood('nap'); SFX.play('slug'); pops.push({ x: z.x, y: Z.y + Z.h - 34, t: 0, s: 'Dr. Slug got there first', sm: 1 }); } G.nap = late; SLUG.crawl(Math.min(1, G.clock / G.capT), { go: on && !late, flag: late ? 'No bonus' : DESK.matches ? `+${n} speed bonus` : `+${n}` }); }
