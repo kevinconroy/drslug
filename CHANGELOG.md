@@ -2,6 +2,16 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.14, December 30, 2026
+
+**Dr. Slug's new poses.**
+
+- The 28 drawings in `assets/variants/` are in the game, as small pictures in `poses/`, made by `tools/make_slug_poses.py`. They line up with the moving puppet, so he changes pose without shifting. The motion comes from `assets/variants-anim.js`.
+- One pose, one meaning (`js/poses.js`): thumbs up for right, a cheer for three in a row or a finished molecule, puzzled for a first miss, and covered in soot for a second miss on the same step. He holds the pointer during hints, worked answers and reviews, a clipboard for written questions and exams, and a magnifier when you check your paper.
+- He moves when you do something, then keeps still while you think. With reduced motion on, he changes pose and doesn't move.
+- Every level has an outfit on its setup sheet. Results have a party hat for three stars, and a graduation cap for three stars in Exam or 90% on a practice exam.
+- On phones, Hint and Skip make room for him, so he never covers them.
+
 ## 2.13, December 30, 2026
 
 **The model and the written structure, together.**

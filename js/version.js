@@ -1,7 +1,8 @@
 /* What players see under Settings. Add a line at the top of news with each update, and put the GitHub address in repo to show the "Report a mistake" link. */
 globalThis.SLUG_INFO = {
-  version: '2.13', date: 'December 30, 2026', repo: 'https://github.com/kevinconroy/drslug', site: 'https://slugchemistry.com/',
+  version: '2.14', date: 'December 30, 2026', repo: 'https://github.com/kevinconroy/drslug', site: 'https://slugchemistry.com/',
   news: [
+    ['2.14', 'December 30, 2026', ['Dr. Slug has 28 new poses. Thumbs up when you’re right, a cheer when you’re on a roll, and a puzzled look when it’s time to look again', 'He dresses for each level: a pH strip for acids, a stopwatch for rates, a scarf for freezing points', 'He points at the steps in a hint, and brings a magnifier when you check your paper']],
     ['2.13', 'December 30, 2026', ['Finish a molecule and you see it in 3D next to the way you’d write it on an exam. On a phone, tap the small one to swap them', 'After a paper question there’s nothing to tick. You get a short list of what to compare, with anything you missed on screen marked. Then pick “I understand it” or “Add another practice problem”']],
     ['2.12', 'December 30, 2026', ['Save Progress is on the first page. Type your email once, with no password, and your stars are backed up under it', 'You get a code when you sign up. It brings your stars back on any phone or computer, and it’s there whenever you press Save Progress', 'Results are back to just your stars. The backup runs by itself']],
     ['2.11', 'December 30, 2026', ['Your stars are backed up online. Finish a level and you get a code, or a link, that brings them back on any phone or computer. No name or sign-in', 'Stars you already had are backed up the next time you open the game', 'Your code is in Settings, under Your save']],
