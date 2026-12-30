@@ -10,17 +10,21 @@ figure img{width:100%;height:auto} figcaption{font-weight:600;margin-top:8px}
 .dark figure{background:#1C2B33} .dark{color:#DCE9F2}
 </style></head><body>
 <h1>Dr. Slug — accessories &amp; modes test page</h1>
-<p>Each variant is a standalone SVG layered on the hero pose
+<p>Each variant is a standalone SVG traced from reference art generated from the hero pose
 (<code>assets/dr-slug.svg</code>), following the character sheet:
 glasses, droopy eyestalks, readable name tag, rack low, prop high,
 tail trailing, palette locked. Serve over http.</p>
 <h2>Accessories</h2><div class="grid" id="acc"></div>
 <h2>Modes / expressions</h2><div class="grid" id="modes"></div>
+<h2>Props (what he is holding)</h2><div class="grid" id="props"></div>
+<h2>Hands (no test tube rack)</h2><div class="grid" id="hands"></div>
 <button onclick="document.body.classList.toggle('dark')">Toggle dark background check</button>
 <script>
 const acc=["goggles","bowtie","gradcap","headphones","partyhat","scarf"];
 const modes=["thinking","surprised","nap","cheer","sad","soot"];
-for(const [id,list] of [["acc",acc],["modes",modes]]){
+const hands=["wave","reading","thumbsup","scratch","shrug","bunsen","box","point"];
+const props=["beaker","pipette","clipboard","magnifier","molecule2","pointer","phstrip","stopwatch"];
+for(const [id,list] of [["acc",acc],["modes",modes],["props",props],["hands",hands]]){
   const el=document.getElementById(id);
   for(const n of list){
     const f=document.createElement("figure");

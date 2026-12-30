@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dr. Slug variants — animation references</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#EFF6F9;color:#14303C;margin:24px}
+h1{font-size:22px} h2{font-size:16px;margin-top:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+figure{background:#fff;border:1px solid #C9DCE6;border-radius:12px;padding:12px;margin:0;text-align:center;overflow:hidden}
+figure img{width:100%;height:auto} figcaption{font-weight:600;margin-top:8px}
+.dark{background:#14222A;color:#DCE9F2} .dark figure{background:#1C2B33}
+button{margin-right:8px;padding:6px 14px;border-radius:8px;border:1px solid #9FBCCB;background:#fff;cursor:pointer}
+</style></head><body>
+<h1>Dr. Slug — variant animation references</h1>
+<p>Every variant loop from <code>variants-anim.js</code>: anticipation,
+squash &amp; stretch, arcs, holds, follow-through. Serve over http.
+Reduced-motion preferences disable the loops.</p>
+<p><button id="toggle">Pause all</button>
+<button onclick="document.body.classList.toggle('dark')">Dark check</button>
+<label>Speed <input id="speed" type="range" min="0.25" max="2" step="0.25" value="1"></label></p>
+<h2>Modes / expressions</h2><div class="grid" id="modes"></div>
+<h2>Accessories</h2><div class="grid" id="acc"></div>
+<h2>Props</h2><div class="grid" id="props"></div>
+<h2>Hands (no test tube rack)</h2><div class="grid" id="hands"></div>
+<script type="module">
+import { animateVariant } from "./variants-anim.js";
+const groups={
+ modes:["thinking","cheer","sad","nap","surprised","soot"],
+ acc:["goggles","bowtie","gradcap","headphones","partyhat","scarf"],
+ props:["beaker","pipette","clipboard","magnifier","molecule2","pointer","phstrip","stopwatch"],
+ hands:["wave","reading","thumbsup","scratch","shrug","bunsen","box","point"]};
+let anims=[];
+function build(speed){
+  anims.forEach(a=>a&&a.cancel()); anims=[];
+  for(const [id,list] of Object.entries(groups)){
+    const el=document.getElementById(id); el.innerHTML="";
+    for(const n of list){
+      const f=document.createElement("figure");
+      f.innerHTML=`<img src="variants/dr-slug-${n}.svg" alt="Dr. Slug ${n}"><figcaption>${n}</figcaption>`;
+      el.appendChild(f);
+      anims.push(animateVariant(f.querySelector("img"),n,{speed}));
+    }
+  }
+}
+build(1);
+let playing=true;
+document.getElementById("toggle").onclick=e=>{
+  playing=!playing;
+  anims.forEach(a=>a&&(playing?a.play():a.pause()));
+  e.target.textContent=playing?"Pause all":"Play all";
+};
+document.getElementById("speed").oninput=e=>build(parseFloat(e.target.value));
+</script></body></html>
