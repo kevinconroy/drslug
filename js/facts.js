@@ -238,7 +238,7 @@
       Ideal gas = PV = nRT
       Boyle’s law = P₁V₁ = P₂V₂
       Heat to warm something = q = mcΔT
-      Percent yield = actual ÷ theoretical × 100
+      Percent yield = (actual ÷ theoretical) × 100
       Freezing point drop = ΔT = iKm
       Osmotic pressure = Π = iMRT
       Graham’s law = √(heavy ÷ light)`),

@@ -64,7 +64,7 @@ for d in D:
             if not re.search('graphite|diamond',t): flag(abs(sum(q*M(x) for q,x in l)-sum(q*M(x) for q,x in r))<.01,k,('not balanced',t))
         l,r=eq(E[0]); goal=collections.Counter(); [goal.update({x:-q}) for q,x in l]; [goal.update({x:q}) for q,x in r]; flag({x:v for x,v in net.items() if v}==dict(goal),k,(E[0],net)); hs=[float(x.replace('−','-')) for x in re.findall(r'Step \d: (\S+) kJ',Q[1]['sub'])]; flag(hs==[h for t,h in E[1]],k,hs); chk(sum(w*h for w,h in zip(Q[0]['w'].values(),hs)),Q[1],k,ab=.06)
     if k=='hf':
-        s=[sum(q*HF.get(x,0) for q,x in side) for side in eq(d['html'])]; chk(s[1],Q[0],k,ab=.11); chk(s[0],Q[1],k,ab=.11); chk(s[1]-s[0],Q[2],k,ab=.16)
+        s=[sum(q*HF.get(x,0) for q,x in side) for side in eq(d['html'])]; chk(s[1],Q[0],k,ab=.21); chk(s[0],Q[1],k,ab=.21); chk(s[1]-s[0],Q[2],k,ab=.41)
     if k=='hc' and Q[0]['t']=='quiz':
         tot=0
         for q in Q[:-1]:
@@ -90,7 +90,7 @@ for d in D:
         if key[0]=='u': g,w,dt=N(a[0])[:3]; m=-dt/1.86; chk(m,Q[0],k); chk(m*w/1000,Q[1],k); X=g/(m*w/1000); chk(X,Q[2],k,.012); r=plain(Q[3]['right']); flag(abs(M(r)/X-1)<.03 and min(Q[3]['opts'],key=lambda o:abs(M(o)-X))==Q[3]['right'],k,(X,Q[3]))
         else: m=re.match(r'([\d.]+) m (\S+)',d['html']); i=IONS[plain(m[2])]; flag(Q[0]['right']==str(i),k,Q[0]); flag(abs(Q[1]['goal']+i*1.86*float(m[1]))<1e-6,k,Q[1]); chk(100+i*.512*float(m[1]),Q[2],k,ab=.011)
     if k=='osm':
-        i={'blood':1,'salt':2,'sugar':1,'sea':1,'cacl2':3}[key]; c=N(d['html'])[0]; t=N(a[1])[0]; chk(i*c*R*(t+273.15),Q[1],k); cell=re.search(r'cell in (.*?)\. What',a[2])[1]; flag(Q[2]['right']=={'pure water':'It swells up','very salty water':'It shrinks'}.get(cell,'Nothing'),k,Q[2])
+        i={'blood':1,'salt':2,'sugar':1,'sea':1,'cacl2':3}[key]; c=N(d['html'])[0]; t=N(a[1])[0]; chk(i*c*R*(t+273.15),Q[1],k); cell=re.search(r'cell in (.*?)\. What',a[2])[1]; flag(Q[2]['right']=={'pure water':'It swells, and can burst','very salty water':'It shrinks'}.get(cell,'Nothing'),k,Q[2])
 print('middle: checked',n,'answers on',len({d['k'] for d in D}),'cards'); print('bad',dict(bad))
 for x,v in list(ex.items()):
     if isinstance(x,str): print('  ',v)

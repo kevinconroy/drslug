@@ -1,7 +1,8 @@
 /* What players see under Settings. Add a line at the top of news with each update, and put the GitHub address in repo to show the "Report a mistake" link. */
 globalThis.SLUG_INFO = {
-  version: '2.8.1', date: 'December 30, 2026', repo: 'https://github.com/kevinconroy/drslug',
+  version: '2.9', date: 'December 30, 2026', repo: 'https://github.com/kevinconroy/drslug',
   news: [
+    ['2.9', 'December 30, 2026', ['Practice exam comes in two forms: like a CHEM 3A final, with printed structures, multiple choice and an equation sheet, or like the OpenStax exercises, with lists from (a) to (h)', 'Math steps show parentheses, so you can see what to do first', 'Each step of a calculation uses the number printed on the line before', 'Fuller answer keys for written questions, and dozens of questions made clearer']],
     ['2.8.1', 'December 30, 2026', ['Practice exam: the printed sheet has room for your answers again, and a few questions that could stop the page are fixed', 'Empirical formula questions give the mass of every element']],
     ['2.8', 'December 30, 2026', ['Eight new levels on gases, heat, melting and boiling, solids and solutions', 'Guided drills more: each new idea comes up twice in a round, and quick questions cover every section of the book', 'Match up: a game for key words, ions, shapes and equations, with no timer', 'Practice exam: a full sheet of written questions to do on paper or print, with an answer key and a score', 'Balancing shows what goes in: packed metal atoms, and gases that travel in pairs']],
     ['2.7', 'December 29, 2026', ['The rest of the book: batteries, reaction rates, metal complexes and the nucleus, in 11 new levels', 'I just read… covers chapters 1 to 20', 'A new name: Dr. Slug’s Chemistry']],

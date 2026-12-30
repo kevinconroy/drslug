@@ -1,5 +1,5 @@
 /* Every question for paper: it can be made, it reads like an exam and not like the screen, and each part has a model answer. */
-for (const f of [...require('./files.js'), 'worked', 'paper']) require('../js/' + f + '.js');
+for (const f of [...require('./files.js'), 'worked', 'molfig', 'paper', 'given']) require('../js/' + f + '.js');
 const show = process.argv[2] && new RegExp(process.argv[2]), bad = {}, t = s => String(s).replace(/<br>/g, ' / ').replace(/<[^>]+>/g, ''), seen = new Set(), levels = []; let n = 0; const fail = (k, why) => { (bad[why] = bad[why] || []).push(k); };
 for (const l of DATA.LEVELS) { let can = 0; const pool = [...new Set([l.boss, ...l.pool])], ks = [...new Set([...pool, ...COACH.of(l.id).flatMap(i => i.keys)])]; // the catalog adds problems that aren't in the pool
   for (const k of ks) { if (!PAPER.can(k, l.skills)) continue; can++; if (seen.has(k)) continue; seen.add(k);

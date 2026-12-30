@@ -1,4 +1,4 @@
-for (const f of ['data','chem','big','cards','atoms','scenes']) require(__dirname + '/../js/'+f+'.js');
+for (const f of ['maths','data','chem','big','cards','atoms','scenes']) require(__dirname + '/../js/'+f+'.js');
 const t=s=>typeof s==='string'?s.replace(/<sub>(\d+)<\/sub>/g,'$1').replace(/<sup>([^<]*)<\/sup>/g,'^$1').replace(/<svg.*?aria-label="([^"]*)".*?<\/svg>/g,'[$1] ').replace(/<[^>]+>/g,''):s, out=[]; const want=/^(en|best|bal|rx|big|sig|bp|boil|qn|conv:prefix|conv:sci|dis|ph|grease|vs|tug|type)/;
 for (const k of [...new Set(DATA.LEVELS.flatMap(l=>[...l.pool,l.boss]))].filter(k=>want.test(k))) for (let i=0;i<80;i++) { const c=CARDS.get(k).make(); out.push({k, atoms:c.atoms.map(a=>[a.el,a.tlp,a.nh,a.fc]), bonds:c.bonds.map(b=>[b.a,b.b,b.o]), eq:c.eq&&{A:c.eq.A,Z:c.eq.Z,amt:c.eq.amt,lim:c.eq.lim}, want:Array.isArray(c.want)?c.want:null, q:c.phases.map(p=>({t:p.t||'quiz',ask:t(p.ask||''),sub:t(p.sub||''),right:Array.isArray(p.right)?p.right.map(t):t(p.right),opts:p.opts&&p.opts.map(t),also:p.also||null,skip:p.skip||null,c:p.c,bond:p.bond,req:p.req&&[...p.req],opt:p.opt&&[...p.opt],why:t(p.why||''),multi:!!p.multi}))}); }
 console.log(JSON.stringify(out));

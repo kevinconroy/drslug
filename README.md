@@ -37,7 +37,7 @@ In Guided, an idea you're still learning comes up twice in a round, with other i
 
 **Match up** is for facts you just have to know: ions, shapes, units, equations and key words, in 29 decks. Tap a word, then what goes with it. There's no timer, and pairs you miss come back. The decks are plain text in `js/facts.js`.
 
-**Practice exam** makes a sheet of 4, 8 or 14 written questions from the topics you pick. Do it on paper or print it, mark it with the answer key, and it shows your score by topic. **Practice what I missed** starts a Guided round on the weak ones.
+**Practice exam** makes a sheet of 4, 8 or 14 written questions from the topics you pick, in one of two forms. *Like a CHEM 3A final* has an equation sheet, multiple choice, printed structures to mark up and long titled questions. *Like the OpenStax exercises* gives one task and a list from (a) on. Do it on paper or print it, mark it with the answer key, and it shows your score by topic. **Practice what I missed** starts a Guided round on the weak ones.
 
 ## Chain mode
 
@@ -98,6 +98,9 @@ The first run takes a few minutes and ends by printing the address. Run it again
     python3 tests/later.check.py   # chapters 16 to 20: every answer worked out again
     node tests/match.test.js       # Match up: every deck, and that no board has two right answers
     node tests/scenes.test.js      # pictures: every one exists, and no two share a name
+    node tests/maths.test.js       # parentheses in every line of math, and nothing else changed
+    node tests/sums.test.js        # every printed line of arithmetic gives the answer that's printed
+    node tests/exam.test.js        # both forms of the practice exam, printed structures and lists
     node tests/paper.test.js       # the exam questions for paper: every one can be made and has a model answer
     node tests/review.test.js      # the review before each question: every idea has one, and it doesn't give away the answer
     node tests/save.test.js        # saves: merging, damaged saves, two open tabs
@@ -123,6 +126,9 @@ The first run takes a few minutes and ends by printing the address. Run it again
 | `js/scenes2.js`, `js/scenes3.js`, `js/scenes4.js`, `js/scenes5.js` | The pictures and hands-on steps for those chapters |
 | `js/facts.js`, `js/match.js` | Match up: the decks, and the game |
 | `js/exam.js` | Practice exam: the sheet, the answer key and the score |
+| `js/sets.js` | OpenStax-style lists for the practice exam |
+| `js/given.js`, `js/molfig.js` | Questions on a printed structure, and the structures |
+| `js/maths.js` | Parentheses in every line of math |
 | `js/paper.js` | Questions to work out on paper: exam wording, points and model answers |
 | `js/idle.js` | What Dr. Slug does between answers, and his dances |
 | `js/chain.js` | Chain mode: the board, its goals and the molecules it can name |

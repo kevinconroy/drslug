@@ -7,7 +7,7 @@ A={'H₂(g)':(0,0,130.7),'O₂(g)':(0,0,205.2),'O₃(g)':(142.7,163.2,238.9),'H�
 PH={'ice':(6.01,273.15),'steam':(40.65,373.15),'ethanol':(38.56,351.4),'benzene':(30.72,353.2),'ammonia':(23.33,239.8),'mercury':(2.29,234.3),'gallium':(5.59,302.9),'bromine':(29.96,332.0)}
 f=lambda s:float(re.sub(r'[^\d.eE+-]','',s.replace('−','-').split(' × ')[0]))*(10**int(''.join(str('⁰¹²³⁴⁵⁶⁷⁸⁹'.index(c)) if c in '⁰¹²³⁴⁵⁶⁷⁸⁹' else '-' for c in re.search(r'10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)',s)[1])) if '× 10' in s else 1)
 bad=collections.Counter(); ex={}; n=0
-def chk(v,want,q,k,tol=.006):
+def chk(v,want,q,k,tol=.012): # the game starts each step from the printed number
     global n; n+=1; got=f(q['right']); hit=[o for o in q['opts'] if abs(f(o)-want)<=max(tol*abs(want),.06 if '×' not in o else 0)]
     if hit!=[q['right']]: bad[k.split(':')[0]]+=1; ex.setdefault(k.split(':')[0]+q['ask'][:20],(k,q['ask'],q['right'],q['opts'],want))
 def side(t): return [(int(m[1] or 1),m[2]) for m in (re.match(r'(?:(\d+) )?(\S+)$',x) for x in t.split(' + '))]
@@ -30,7 +30,7 @@ for c in D:
         want='At every temperature' if H<0<s else 'At no temperature' if s<0<H else 'Only when it’s cool enough' if H<0 else 'Only when it’s hot enough'
         if k=='four': flag(c['want']==[int(s>0),int(H>0)],k,'square'); flag(Q[1]['right']==want,k,('case',c['html'],H,s))
         if k=='gib': chk(0,298.15*s/1000,Q[0],k); chk(0,H-298.15*s/1000,Q[1],k); flag(Q[2]['right']==('It’s spontaneous' if H-298.15*s/1000<0 else 'It isn’t spontaneous'),k,'sign'); flag(abs(H-.29815*s-G)<1.5,k,('two ways disagree',c['html'],H-.29815*s,G))
-        if k=='cross': T=1000*H/s; flag(T>0 and abs(Q[0]['goal']-T)<.5,k,'goal'); chk(0,T,Q[1],k); flag(Q[2]['right'].startswith('Above' if s>0 else 'Below'),k,'side')
+        if k=='cross': T=1000*H/s; flag(T>0 and abs(Q[0]['goal']-T)<.006*T,k,'goal'); chk(0,T,Q[1],k); flag(Q[2]['right'].startswith('Above' if s>0 else 'Below'),k,'side')
     elif k in('srx','gf','four','gib','cross'): flag(False,k,'not read '+c['html'])
     if k=='micro':
         N=int(r); chk(0,2**N,Q[1],k); flag(Q[2]['right']==f'1 in {2**N}',k,'odds')

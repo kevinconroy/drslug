@@ -25,6 +25,8 @@ def sp(t): # '14 H⁺' or 'Cr2O7^2−' to (count, atoms, charge)
     a=collections.Counter()
     for e,k in re.findall(r'([A-Z][a-z]?)(\d*)',re.sub(r'\((s|l|g|aq)\)','',t)): a[e]+=int(k or 1)
     return c,a,q
+def perAtom(l,r): # how far the middle atom's oxidation number moves, worked out from the formulas: O is -2, H is +1
+    t=[[sp(x) for x in h.split(' + ')] for h in(l,r)]; el=next(e for c,a,q in t[0] for e in a if e not in 'OH'); o=[next((q+2*a['O']-a['H'])/a[el] for c,a,q in h if a and el in a) for h in t]; return abs(o[1]-o[0])
 def side(t):
     a=collections.Counter(); q=0
     for x in t.split(' + '): c,b,z=sp(x); q+=c*z; [a.update({e:c*k}) for e,k in b.items()]
@@ -38,13 +40,13 @@ for c in D:
     if k=='ox':
         _,a,z=sp(h); w=Q[0]['w']; flag(sum(a[e]*w[e] for e in a)==z and set(w)==set(a),k,(h,w)); flag(w.get('O',-2)==(-1 if h=='H₂O₂' else -2) and w.get('H',1)==1 and w.get('K',1)==1,k,(h,w)); m=re.match(r'It turns into (\S+)\. What did each (\w+)',Q[1]['ask']); _,b,z2=sp(m[1]); X=[e for e in w if {'manganese':'Mn','sulfur':'S','chromium':'Cr','nitrogen':'N','carbon':'C','oxygen':'O','chlorine':'Cl','iron':'Fe'}[m[2]]==e][0]
         new=(z2-(b['O']*-2 if X!='O' else 0)-(b['H']*1))/b[X]; d=w[X]-new; flag(Q[1]['right'].startswith('Gained' if d>0 else 'Lost') and f(Q[1]['right'])==abs(d) and Q[2]['right']==('Reduced' if d>0 else 'Oxidized'),k,(h,m[1],w[X],new,Q[1]['right']))
-    if k=='hr': t=Q[0]['why'].rstrip('.'); flag(even(t),k,t); w=Q[0]['w']; lh,rh=t.split(' → '); flag(Q[1]['right']==('Reduction' if 'e⁻' in lh else 'Oxidation') and f(Q[2]['right'])==w['h'],k,(t,Q[1]['right'])); flag(all((f'{v} {s}' if v>1 else s) in t for v,s in((w['w'],'H₂O'),(w['h'],'H⁺'),(w['e'],'e⁻')) if v),k,(t,w))
+    if k=='hr': t=Q[0]['why'].rstrip('.'); flag(even(t),k,t); w=Q[0]['w']; lh,rh=t.split(' → '); flag(Q[1]['right']==('Reduction' if 'e⁻' in lh else 'Oxidation') and (f(Q[2]['right'])==w['h'] if 'in base' in Q[2]['ask'] else perAtom(lh,rh)==f(Q[2]['right'])),k,(t,Q[1]['right'],Q[2]['ask'],Q[2]['right'])); flag(all((f'{v} {s}' if v>1 else s) in t for v,s in((w['w'],'H₂O'),(w['h'],'H⁺'),(w['e'],'e⁻')) if v),k,(t,w))
     if k=='rd': net=Q[0]['why'].split('Net: ')[1].rstrip('.'); flag(even(net),k,net); co=[int(m or 1) for m in re.findall(r'(?:^|(?<= ))(\d+)? ?(?=[A-Z(])',net)]; flag(math.gcd(*[sp(x)[0] for x in re.split(r' \+ | → ',net)])==1,k,('not the smallest',net)); w=Q[0]['w']; e=[int(x) for x in re.findall(r'(\d+) on top and (\d+) on the bottom',Q[0]['clue'])[0]]; flag(w['a']*e[0]==w['b']*e[1] and math.gcd(w['a'],w['b'])==1 and f(Q[2]['right'])==w['a']*e[0],k,(w,e,Q[2]['right'])); flag(Q[1]['right']==h.split(' and ')[0],k,Q[1]['right'])
     if k in('cell','gcell','nern'):
         a,b=[NAME[x.lower()] for x in c['name'].split(' and ')]; E=E0[b]-E0[a]; flag(E>0,k,('anode',a,b)); q=lambda m:Q0.get(m,2); g=math.gcd(q(a),q(b)); N=q(a)*q(b)//g
         if k=='cell': flag({t['t']:t['want'] for t in c['tags']}=={a:'anode',b:'cathode'},k,c['tags']); chk(round(E0[b],2)-round(E0[a],2),Q[1],k,ab=.011); flag(abs(f(Q[1]['right'])-E)<.012,k,('E',E,Q[1]['right'])); R=Q[2]['right']; flag(R in(f'From {[x for x in NAME if NAME[x]==a][0]} to {[x for x in NAME if NAME[x]==b][0]}',[x for x in NAME if NAME[x]==b][0].capitalize(),'Keeps the charge balanced'),k,R)
         if k=='gcell': flag(even(h),k,h); flag(f(Q[0]['right'])==N,k,(h,N,Q[0]['right'])); V=float(re.search(r'E° is ([\d.]+) V',Q[1]['ask'])[1]); flag(abs(V-E)<.012,k,(V,E)); chk(-N*96485*V/1000,Q[1],k); chk(N*V/.0592,Q[2],k,ab=.3)
-        if k=='nern': flag(even(h),k,h); s=[float(x) for x in re.findall(r'= ([\d.]+) M',Q[0]['sub'])]; x,y=q(b)//g,q(a)//g; QQ=s[0]**x/s[1]**y; chk(QQ,Q[0],k); V=float(re.search(r'E° is ([\d.]+) V',Q[1]['ask'])[1]); flag(abs(V-E)<.012 and f(Q[1]['ask'].split(', and ')[1])==N,k,(V,E,N)); v=V-.0592/N*math.log10(QQ); chk(v,Q[1],k,ab=.0101); flag(('product' in Q[2]['right'])==(QQ>1),k,(QQ,Q[2]['right']))
+        if k=='nern': flag(even(h),k,h); s=[float(x) for x in re.findall(r'= ([\d.]+) M',Q[0]['sub'])]; x,y=q(b)//g,q(a)//g; QQ=s[0]**x/s[1]**y; chk(QQ,Q[0],k); V=float(re.search(r'E° is ([\d.]+) V',Q[1]['ask'])[1]); flag(abs(V-E)<.012 and f(Q[1]['ask'].split(', and ')[1])==N,k,(V,E,N)); v=V-.0592/N*math.log10(QQ); chk(v,Q[1],k,ab=.0101); flag(('above' in Q[2]['right'])==(QQ>1),k,(QQ,Q[2]['right']))
     if k=='oxr': T=EH if 'oxidizing' in Q[0]['ask'] else E0; v=[T[x] for x in c['want']]; flag(v==sorted(v,reverse=T is EH),k,c['want'])
     if k=='el': m=re.match(r'([\d.]+) A runs for (\d+) minutes',Q[0]['ask']); C=float(m[1])*int(m[2])*60; chk(C,Q[0],k,.001); chk(C/96485,Q[1],k); M=r; z=Q0.get(M,2); flag((f'^{z}+' if z>1 else '^+') in h,k,h); chk(C/96485/z*MASS[M],Q[2],k,.015); flag(even(h),k,h)
     if k=='rt':

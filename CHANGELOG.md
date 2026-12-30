@@ -2,6 +2,16 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.9, December 30, 2026
+
+**Questions that look like her exams, and a second reader for every answer.**
+
+- **Practice exam** has two forms. *Like a CHEM 3A final* follows a real UCSC final: a sheet of equations and constants, multiple choice you answer with a letter, a printed structure to mark up (lone pairs, hydrogen-bonding hydrogens, orbitals in the sigma and pi bonds), and long questions with titles. *Like the OpenStax exercises* gives one task and then (a), (b), (c) and so on, in 31 kinds (`js/sets.js`). New files: `js/molfig.js` draws black-on-white structures, `js/given.js` asks about them.
+- **Parentheses.** `js/maths.js` adds them wherever two operations share a line, such as `(0.75 × 0.08206 × 295) ÷ 10.0`. It adds nothing else, and `tests/maths.test.js` checks that on 250,000 lines.
+- **Blind review.** A separate model answered all 3,520 multiple-choice questions and 750 written parts without seeing the key, then compared. It agreed on 99.5% of the multiple choice, and no key was wrong. The gaps were in the written answers and are fixed: keys that left out part of what was asked, a few that were wrong, questions that needed a table of values, and unlikely equilibrium constants. A second round on the changed questions agreed on 283 of 283 multiple choice and 740 of 751 written parts, and those 11 are fixed too.
+- **Printed numbers add up.** Some steps printed a rounded number and carried on with the full one, so the last digit could be off by one. Every step now starts from what's printed. `tests/sums.test.js` works out all 34,500 printed lines of arithmetic.
+- Corrected chemistry: ethanol mixes with hexane, so that comparison is about water; CO₂ goes straight to gas at −78 °C; balancing in base is only asked for ions that exist in base; lithium and sodium metal no longer go into water solutions; the reason for osmosis; ring and amide nitrogens explain both sp³ (by counting) and sp² (with resonance).
+
 ## 2.8.1, December 30, 2026
 
 **Practice exam fixes.**
