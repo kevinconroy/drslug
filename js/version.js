@@ -1,7 +1,8 @@
 /* What players see under Settings. Add a line at the top of news with each update, and put the GitHub address in repo to show the "Report a mistake" link. */
 globalThis.SLUG_INFO = {
-  version: '2.12', date: 'December 30, 2026', repo: 'https://github.com/kevinconroy/drslug', site: 'https://slugchemistry.com/',
+  version: '2.13', date: 'December 30, 2026', repo: 'https://github.com/kevinconroy/drslug', site: 'https://slugchemistry.com/',
   news: [
+    ['2.13', 'December 30, 2026', ['Finish a molecule and you see it in 3D next to the way you’d write it on an exam. On a phone, tap the small one to swap them', 'After a paper question there’s nothing to tick. You get a short list of what to compare, with anything you missed on screen marked. Then pick “I understand it” or “Add another practice problem”']],
     ['2.12', 'December 30, 2026', ['Save Progress is on the first page. Type your email once, with no password, and your stars are backed up under it', 'You get a code when you sign up. It brings your stars back on any phone or computer, and it’s there whenever you press Save Progress', 'Results are back to just your stars. The backup runs by itself']],
     ['2.11', 'December 30, 2026', ['Your stars are backed up online. Finish a level and you get a code, or a link, that brings them back on any phone or computer. No name or sign-in', 'Stars you already had are backed up the next time you open the game', 'Your code is in Settings, under Your save']],
     ['2.10', 'December 30, 2026', ['Links to any level, section, question, round or practice exam. Copy one and send it, numbers and all', 'Back works, and reloading the page carries on with the question you’re on', 'Your progress is safer: a copy is kept before every update, once a day, and before you erase it. Find them in Settings, under Earlier saves', 'An exam you’ve printed keeps its own answer key, even if the game is updated']],

@@ -2,6 +2,19 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.13, December 30, 2026
+
+**The model and the written structure, together.**
+
+- When a molecule is finished, the board shows the Lewis structure in black on white, the way it's written on an exam, beside the turning 3D model. It has the lone pairs, brackets and charge, and the formal charges on the levels that teach them. Line drawings show for the bigger molecules.
+- Both are large when there's room. When there isn't, one is a thumbnail, and a tap swaps them. They never overlap.
+
+**Checking your paper, without the ticking.**
+
+- The steps on screen already check the work, so the last step is now a review. It lists what to compare, one line at a time ("Same bonds and lone pairs"), puts any line you missed on screen first, and shows the correct drawing on the board.
+- It ends with **I understand it** or **Add another practice problem**. The second adds a similar problem to the tube, on paper, and keeps the idea open until tomorrow. Explain questions end the same way.
+- Entropy sums with one product no longer say "188.8 = 188.8".
+
 ## 2.12, December 30, 2026
 
 **Sign up with an email. No password.**

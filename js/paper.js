@@ -2,6 +2,7 @@
    out first and then uses the hands-on steps to check every part.
      PAPER.of(key, { phases, card, skills })   { q, parts: [html], per: [points for each part], marks: [[points, html]], pts, min }, or null when there's nothing worth writing down
      PAPER.add({ kind: maker })                wording for more kinds of card
+   It also returns checks, one for each line of marks: { part, what, at }. what says what to compare on your page, and at lists the steps on screen that already checked it.
    A maker can also return fig (a structure printed with the question), kfig (the drawing for the answer key) and title. MOLFIG draws them.
    A maker gets { c: the card, P: its steps, a(i): what step i asks, s(i): its extra line, y(i): its worked answer, E: the equation or formula } and returns { q, parts }.
    A part is [what to write, which steps answer it, points]. Text in place of a step number is its own model answer. Nothing here draws. */
@@ -95,12 +96,22 @@
   const bends = (m, an = C.angles(m)) => cap([...new Set(an.map(q => { const d = q.real - q.ideal, r = +q.real.toFixed(1); if (q.ideal === 120 && d < -.5 && !q.site.lp) return `about 120° around ${name(m.forms[0].atoms[q.c].el)}. The double bond needs more room, so the two single bonds sit a little closer (measured: ${r}°)`; return `${Math.abs(d) < .1 ? `${q.ideal}°` : `${Math.abs(d) < 1.5 ? 'about' : d < 0 ? 'a little under' : 'a little over'} ${q.ideal}°`} around ${name(m.forms[0].atoms[q.c].el)}${q.note ? `, ${q.note}` : ''}${Math.abs(d) < .1 ? '' : ` (measured: ${r}°)`}`; }))].join(', ')) + '.';
   function structure(key, P, skills) {
     const m = C.get(key), f = m.forms[0], lone = skills.includes('lone'), parts = [], ix = k => P.map((p, i) => p.k === k ? i : -1).filter(i => i >= 0);
-    const what = `${low(m.name)}, ${m.html}`; parts.push([lone ? `Draw the Lewis structure of ${what}. Show every lone pair${m.total % 2 ? ' and the single electron' : ''}.` : `Draw ${what}, with a line for every bond.`, lone ? [W.count(m), drawing(m, lone)] : drawing(m, lone), 3]); if (m.res > 1 && lone) parts.push(['Draw the other resonance forms.', `There are ${m.res} in all. The extra bond moves, and the atoms stay where they are.${far(key)}`, 2]);
-    if (ix('charge').length) parts.push(['Write the formal charge on every atom.', charges(m), 2]);
+    const what = `${low(m.name)}, ${m.html}`; parts.push([lone ? `Draw the Lewis structure of ${what}. Show every lone pair${m.total % 2 ? ' and the single electron' : ''}.` : `Draw ${what}, with a line for every bond.`, lone ? [W.count(m), drawing(m, lone)] : drawing(m, lone), 3, lone ? [['Same electron total', 'count'], ['Same bonds and lone pairs', 'build']] : [['Same bonds', 'build']]]); if (m.res > 1 && lone) parts.push(['Draw the other resonance forms.', `There are ${m.res} in all. The extra bond moves, and the atoms stay where they are.${far(key)}`, 2, [['Same number of forms, with ↔ between them']]]);
+    if (ix('charge').length) parts.push(['Write the formal charge on every atom.', charges(m), 2, [['Same formal charges', 'charge']]]);
     const sh = ix('shape'), hy = ix('hybrid'), an = P.filter(p => p.k === 'angle'), po = ix('polar'), many = m.centers.length > 1;
-    if (sh.length) parts.push([`Give the electron-pair geometry and the molecular structure${many ? ' around each middle atom' : ''}.`, sh, 2]); if (hy.length) parts.push([`Give the hybridization${many ? ' of each middle atom' : ''}.`, hy, 1]);
-    if (an.length) parts.push([`Predict the bond angle${an.length > 1 ? 's' : ''}.`, bends(m, an.map(p => p.q)), 1]); if (po.length) parts.push(['Is it polar or nonpolar? Explain it with the bond dipoles and the shape.', po, 2]);
+    if (sh.length) parts.push([`Give the electron-pair geometry and the molecular structure${many ? ' around each middle atom' : ''}.`, sh, 2, sh.map(i => [/electron-pair/.test(P[i].ask) ? 'Same electron-pair geometry' : 'Same molecular structure'])]); if (hy.length) parts.push([`Give the hybridization${many ? ' of each middle atom' : ''}.`, hy, 1, hy.map(() => ['Same hybridization'])]);
+    if (an.length) parts.push([`Predict the bond angle${an.length > 1 ? 's' : ''}.`, bends(m, an.map(p => p.q)), 1, [['Same angle', 'angle']]]); if (po.length) parts.push(['Is it polar or nonpolar? Explain it with the bond dipoles and the shape.', po, 2, po.map(() => ['Same answer, and a reason that uses the shape'])]);
     return { parts, kfig: lone ? m.res > 1 ? root.MOLFIG.forms(m) : root.MOLFIG.lewis(m) : root.MOLFIG.lewis(m, 0, { lp: false }) };
+  }
+
+  /* What to compare, for one part of a card: a drawing, a number, an equation, an order, a reason. */
+  const UNIT = /[\d⁰¹²³⁴⁵⁶⁷⁸⁹]\s?(g|mg|mol|kJ|J|M|m|atm|mmHg|torr|mL|L|nm|pm|K|Hz|amu|V|C|s|min|h|MeV|years|days)\b(?![²³⁰-⁹])|°C|%/, REASON = 'Same reason, in your own words';
+  function look(ask, ans) {
+    const q = bare(ask), a = bare(ans), S = a.split(/(?<=[.?]) (?=[A-Z])/), sum = S.find(x => x.includes('=')) || S[0], tail = sum.split('=').pop();
+    if (/^(So )?[Ww]hy\b/.test(q)) return REASON; if (/^Label each/.test(q)) return 'Same labels'; if (/^(Circle|Mark|Label|Use dots|On the structure|Add )|\b(Draw|Sketch)\b/.test(q)) return 'Same drawing'; if (/^Put (these|them)/.test(q)) return 'Same order'; if (/^Sort/.test(q)) return 'Same groups';
+    if (/^Write the (expression|equation)|balanced|net ionic|half-reaction/i.test(q)) return 'Same equation'; if (/configuration/i.test(q)) return 'Same configuration'; if (/formula/i.test(q)) return 'Same formula'; if (/^Name (?!the )/.test(q)) return 'Same name';
+    const talk = /\bwhy\b|[Ee]xplain|[Hh]ow (do )?you know|What happens|\bmean\b/.test(q), pick = /^(Which|Is|Does|Do|Will|Would|Can)\b|limiting reactant/.test(q.split(/(?<=\.) (?=[A-Z])/).pop());
+    if (!pick && (/=\s?[+−(√]?[\d⅛½]/.test(a) || UNIT.test(S[0]) || !/What happens/.test(q) && /[Hh]ow (many|much|likely|fast|long)\b/.test(q))) return UNIT.test(tail) ? 'Same number, with its unit' : 'Same number'; return talk ? pick ? 'Same answer, for the same reason' : REASON : 'Same answer';
   }
 
   const STEPWORD = /\b(tap|drag|slide\b|swipe|glow|scrambled|paint|pick all|circled)/i;
@@ -108,10 +119,11 @@
     const P = phases || (key.includes(':') ? (card = card || root.CARDS.get(key).make()).phases : null); if (!P) return null; let r;
     const a = i => P[i].ask, s = i => String(P[i].sub || '').replace(/<br\s*\/?>\s*/g, ', ').replace(/, ,/g, ','), y = i => { const p = P[i], R = Array.isArray(p.right) ? p.right.join(', ') : p.right; return p.model ? p.model : !R || bare(p.why).includes(bare(R)) ? p.why : `<b>${String(R).replace(/\.$/, '')}</b>. ${p.why || ''}`; };
     if (!key.includes(':')) r = structure(key, P, skills || ['count', 'lone']); else { const f = K[key.split(':')[0]]; if (!f) return null; r = f({ c: { ...card, html: String(card.html || '').replace(/<\/?span[^>]*>/g, '') }, P, a, s, y, key, id: key.slice(key.indexOf(':') + 1) }); }
-    if (!r) return null; const L = r.parts.filter(Boolean), marks = [];
-    const per = [], parts = L.map(([t, m, n]) => { const ms = Array.isArray(m) ? m : [m], each = Math.max(1, Math.floor(n / ms.length)); const had = marks.length; ms.forEach((x, i) => marks.push([i === ms.length - 1 ? Math.max(1, n - each * (ms.length - 1)) : each, typeof x === 'number' ? y(x) : x])); per.push(marks.slice(had).reduce((s, x) => s + x[0], 0)); return t || a(m); });
-    const pts = marks.reduce((t, x) => t + x[0], 0); return { q: root.MATHS.paren(r.q || ''), parts: root.MATHS.each(parts), per, marks: marks.map(([n, t]) => [n, root.MATHS.paren(t)]), fig: r.fig || '', kfig: r.kfig || '', title: r.title || '', pts, min: Math.max(2, Math.round(pts * .8)) };
+    if (!r) return null; const L = r.parts.filter(Boolean), marks = [], checks = [];
+    const per = [], parts = L.map(([t, m, n, w], part) => { const ms = Array.isArray(m) ? m : [m], each = Math.max(1, Math.floor(n / ms.length)); const had = marks.length, ask = t || a(m); ms.forEach((x, i) => { const [what, k] = (w || [])[i] || [], text = typeof x === 'number' ? y(x) : x; checks.push({ part, what: what || look(ask, text), at: typeof x === 'number' ? [x] : k ? P.map((p, j) => p.k === k ? j : -1).filter(j => j >= 0) : [] }); marks.push([i === ms.length - 1 ? Math.max(1, n - each * (ms.length - 1)) : each, text]); }); per.push(marks.slice(had).reduce((s, x) => s + x[0], 0)); return t || a(m); });
+    checks.forEach(c => { const same = checks.filter(d => d.part === c.part && (d.name || d.what) === c.what); if (same.length > 1 && /number/.test(c.what)) same.forEach((d, i) => { d.name = d.name || d.what; d.what = `Step ${i + 1}: ${d.name[0].toLowerCase()}${d.name.slice(1)}`; }); });
+    const pts = marks.reduce((t, x) => t + x[0], 0); return { q: root.MATHS.paren(r.q || ''), parts: root.MATHS.each(parts), per, marks: marks.map(([n, t]) => [n, root.MATHS.paren(t)]), checks, fig: r.fig || '', kfig: r.kfig || '', title: r.title || '', pts, min: Math.max(2, Math.round(pts * .8)) };
   }
   const tried = {}, fits = k => { if (!(k in tried)) { const c = root.CARDS.get(k).make(); tried[k] = !!of(k, { phases: c.phases, card: c, skills: [] }); } return tried[k]; }; // some of these have nothing worth writing down
-  root.PAPER = { far, of, drawing, charges, bends, count: W.count, add: o => Object.assign(K, o), can: (key, skills) => key.includes(':') ? !!K[key.split(':')[0]] && (!key.startsWith('kmt:') || fits(key)) : (skills || []).includes('lone'), STEPWORD };
+  root.PAPER = { far, look, of, drawing, charges, bends, count: W.count, add: o => Object.assign(K, o), can: (key, skills) => key.includes(':') ? !!K[key.split(':')[0]] && (!key.startsWith('kmt:') || fits(key)) : (skills || []).includes('lone'), STEPWORD };
 })(globalThis);

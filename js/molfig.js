@@ -1,11 +1,12 @@
 /* Structures drawn for paper: black lines on white, so they print. The board on screen has its own drawing.
      MOLFIG.card(d, o)      a molecule from CARDS.draw. o: { lp: show lone pairs, ring: Set of atoms to circle, tag: { atom: 'a' }, tint: { atom: 'p' or 'n' }, ends: write CH₃ on line ends }
      MOLFIG.lewis(m, i)     a Lewis structure from CHEM.get, with every lone pair. i: which resonance form
+     o.fc: the formal charge on each atom, written beside it
      MOLFIG.forms(m)        every resonance form, with ↔ between them */
 (function (root) {
   const C = root.CHEM, INK = '#111', f1 = x => x.toFixed(1), TAU = 2 * Math.PI, gap = (p, q) => Math.abs(((p - q + 3 * Math.PI) % TAU + TAU) % TAU - Math.PI), dn = n => n > 1 ? '₀₁₂₃₄₅₆₇₈₉'[n] : '';
   function draw(A, B, o = {}) { // A: [{ el, x, y, nh, lp, rad }]   B: [{ a, b, o }]
-    const u = o.u || 46, pad = o.brk ? 44 : 30, xs = A.map(a => a.x), ys = A.map(a => a.y), x0 = Math.min(...xs), y0 = Math.min(...ys), w = (Math.max(...xs) - x0) * u + 2 * pad, h = (Math.max(...ys) - y0) * u + 2 * pad, wide = w + (o.brk && o.brk.length > 1 ? 10 : 0), X = i => (A[i].x - x0) * u + pad, Y = i => (A[i].y - y0) * u + pad, nb = i => B.filter(b => b.a === i || b.b === i).map(b => b.a === i ? b.b : b.a);
+    const u = o.u || 46, pad = o.brk ? 44 : o.fc ? 34 : 30, xs = A.map(a => a.x), ys = A.map(a => a.y), x0 = Math.min(...xs), y0 = Math.min(...ys), w = (Math.max(...xs) - x0) * u + 2 * pad, h = (Math.max(...ys) - y0) * u + 2 * pad, wide = w + (o.brk && o.brk.length > 1 ? 10 : 0), X = i => (A[i].x - x0) * u + pad, Y = i => (A[i].y - y0) * u + pad, nb = i => B.filter(b => b.a === i || b.b === i).map(b => b.a === i ? b.b : b.a);
     const text = i => { const a = A[i]; if (!o.line || a.el !== 'C') return a.el; return o.ends && nb(i).length < 2 && a.nh ? `CH${dn(a.nh)}` : ''; }, L = A.map((_, i) => text(i)), mid = o.ring3 && o.ring3.length ? [o.ring3.reduce((s, i) => s + X(i), 0) / o.ring3.length, o.ring3.reduce((s, i) => s + Y(i), 0) / o.ring3.length] : null; let back = '', out = '';
     if (o.tint) Object.entries(o.tint).forEach(([i, k]) => { back += k === 'p' ? `<circle cx="${f1(X(i))}" cy="${f1(Y(i))}" r="17" fill="#fbe08a"/>` : `<rect x="${f1(X(i) - 14)}" y="${f1(Y(i) - 14)}" width="28" height="28" fill="#c9dcea"/>`; });
     B.forEach(b => { const ax = X(b.a), ay = Y(b.a), bx = X(b.b), by = Y(b.b), d = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / d, uy = (by - ay) / d, nx = -uy, ny = ux, cut_ = t => !t ? 0 : t.length > 2 ? 19 : t.length > 1 ? 15 : 11, ca = cut_(L[b.a]), cb = cut_(L[b.b]);
@@ -16,6 +17,7 @@
     A.forEach((a, i) => { const x = X(i), y = Y(i), rr = L[i].length > 1 ? 18 : 15, used = nb(i).map(j => Math.atan2(Y(j) - y, X(j) - x)), far = (from = 0) => { let best = 0, d = -1; for (let t = 0; t < 24; t++) { const an = from + t / 24 * TAU, g = Math.min(...used.map(q => gap(q, an)), 9); if (g > d + 1e-6) { d = g; best = an; } } used.push(best); return best; };
       if (L[i]) words += `<text x="${f1(x + (L[i].length > 2 ? 6 : 0))}" y="${f1(y + 6)}">${L[i]}</text>`;
       if (o.lp) { for (let n = 0; n < (a.lp || 0); n++) { const an = far(), cx = x + rr * Math.cos(an), cy = y + 15 * Math.sin(an); for (const s of [-3, 3]) dots += `<circle cx="${f1(cx - s * Math.sin(an))}" cy="${f1(cy + s * Math.cos(an))}" r="1.9"/>`; } if (a.rad) { const an = far(); dots += `<circle cx="${f1(x + rr * Math.cos(an))}" cy="${f1(y + 15 * Math.sin(an))}" r="1.9"/>`; } }
+      if (o.fc && o.fc[i]) { const an = far(), n = o.fc[i]; tags += `<text x="${f1(x + 23 * Math.cos(an))}" y="${f1(y + 23 * Math.sin(an) + 4.5)}" font-size="13" fill="#003c6c">${n > 0 ? '+' : '−'}${Math.abs(n)}</text>`; }
       if (o.ring && o.ring.has(i)) rings += `<circle cx="${f1(x)}" cy="${f1(y)}" r="13"/>`;
       if (o.tag && o.tag[i]) { const an = far(), cx = x + 20 * Math.cos(an), cy = y + 20 * Math.sin(an); tags += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="8.5" fill="#003c6c"/><text x="${f1(cx)}" y="${f1(cy + 4)}" font-size="12" fill="#fff">${o.tag[i]}</text>`; } });
     const br = o.brk ? `<path d="M14 6H6V${f1(h - 6)}H14M${f1(w - 26)} 6H${f1(w - 18)}V${f1(h - 6)}H${f1(w - 26)}"/><text x="${f1(w - 14)}" y="16" font-size="17" font-weight="800" font-family="Nunito,Arial,sans-serif" stroke="none" fill="${INK}">${o.brk}</text>` : '';

@@ -29,7 +29,7 @@ It follows [OpenStax Chemistry: Atoms First 2e](https://openstax.org/details/boo
 
 Each round is a test tube of problems. Get one right and it pops. Miss one and another on the same idea drops in a little later. The tube is clear when every idea is. **Skip** sends a problem to the top of the tube.
 
-The last problem of a round is for paper. It reads like a midterm question, with parts and points. Write it out, check each part on screen, then mark your own page. Miss some of it and you get two hands-on problems, then a new one to write.
+The last problem of a round is for paper. It reads like a midterm question, with parts and points. Write it out, check each part on screen, then look over your own page against a short list. Miss some of it and you get two hands-on problems, then a new one to write.
 
 In Guided, an idea you're still learning comes up twice in a round, with other ideas in between. Each round also asks quick questions from a book section the level covers, so playing the levels covers the whole book.
 

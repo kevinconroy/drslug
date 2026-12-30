@@ -90,9 +90,9 @@
     return S.slice(0, (FACTS[level.id] || []).length > 4 ? 2 : 1).map(n => { const ks = ALL['§' + n].keys, last = (know['§' + n] || {}).k; return ks.find(k => k !== last) || ks[0]; });
   }
 
-  /* You finished a problem. clean: right the first time. exam: in Exam mode. */
-  function mark(know, id, { clean, exam, key, now = Date.now() }) {
-    const o = know[id] || { r: 0, n: 0, m: 0 }, r = clean ? exam ? 3 : Math.max(o.r, Math.min(2, o.r + 1)) : Math.max(0, o.r - 1), again = clean && o.r === 3 && o.gap ? Math.min(30, o.gap * 2) : 0, gap = clean ? again || [1, 1, 3, 7][r] : .5;
+  /* You finished a problem. clean: right the first time. exam: in Exam mode. hold: right, but you asked for another like it, so it stays where it is and comes back tomorrow. */
+  function mark(know, id, { clean, exam, key, hold, now = Date.now() }) {
+    const o = know[id] || { r: 0, n: 0, m: 0 }, r = clean && hold ? o.r : clean ? exam ? 3 : Math.max(o.r, Math.min(2, o.r + 1)) : Math.max(0, o.r - 1), again = clean && o.r === 3 && o.gap ? Math.min(30, o.gap * 2) : 0, gap = clean ? hold ? 1 : again || [1, 1, 3, 7][r] : .5;
     return know[id] = { r, n: (o.n || 0) + 1, m: (o.m || 0) + (clean ? 0 : 1), k: key, gap, due: now + gap * DAY };
   }
 

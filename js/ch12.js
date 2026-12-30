@@ -73,11 +73,12 @@
   const plain = f => f.replace(/\d+/g, d => [...d].map(c => '₀₁₂₃₄₅₆₇₈₉'[c]).join(''));
 
   /* ---------- 12.3 adding up entropies, 12.4 adding up free energies ---------- */
+  const sumUp = (w, v, u, one) => w === v ? `${v}${u}. There’s only one ${one}, so there’s nothing to add.` : `${w} = ${v}${u}.`;
   function add(i) { const S = i === 2, u = S ? ' J/K' : ' kJ', d = S ? 1 : 1, HT = i === 0, k_ = S ? 'entropy' : HT ? 'heat' : 'gibbs', nm = S ? 'S°' : HT ? 'ΔH°<sub>f</sub>' : 'ΔG°<sub>f</sub>', tot = S ? 'ΔS°' : HT ? 'ΔH°' : 'ΔG°';
     return k => { const r = rx[k], R = sum(r.R, i), L = sum(r.L, i), V = R - L, one_ = l => l.reduce((s, x) => s + TH[x.f][i], 0), ne = [...r.L, ...r.R].some(x => !S && !TH[x.f][i]);
       return card({ scene: 'sums', rx: r, col: i, unit: u, html: `<span style="font-size:.72em">${eqn(r)}</span>`, name: r.name, fact: r.fact, phases: [
-        nq(k_, `Add up ${nm} for the products`, R, d, u, [one_(r.R), L, -R].filter(x => Math.abs(x - R) > .06), `${work(r.R, i, d)} = ${pl(R)}${u}.`, { sub: `${half(r.R)}`, clue: 'Multiply each one by the number in front of it. Then add.' }),
-        nq(k_, `Now the reactants`, L, d, u, [one_(r.L), R, L + R].filter(x => Math.abs(x - L) > .06), L === 0 ? `Elements in their standard state have ${HT ? 'ΔH°f' : 'ΔG°f'} = 0.` : `${work(r.L, i, d)} = ${pl(L)}${u}.${ne ? ' Elements in their standard state count as 0.' : ''}`, { sub: `${half(r.L)}`, clue: `Multiply each one by the number in front of it. Then add.${ne ? ' An element in its standard state is 0.' : ''}` }),
+        nq(k_, `Add up ${nm} for the products`, R, d, u, [one_(r.R), L, -R].filter(x => Math.abs(x - R) > .06), `${sumUp(work(r.R, i, d), pl(R), u, 'product')}`, { sub: `${half(r.R)}`, clue: 'Multiply each one by the number in front of it. Then add.' }),
+        nq(k_, `Now the reactants`, L, d, u, [one_(r.L), R, L + R].filter(x => Math.abs(x - L) > .06), L === 0 ? `Elements in their standard state have ${HT ? 'ΔH°f' : 'ΔG°f'} = 0.` : `${sumUp(work(r.L, i, d), pl(L), u, 'reactant')}${ne ? ' Elements in their standard state count as 0.' : ''}`, { sub: `${half(r.L)}`, clue: `Multiply each one by the number in front of it. Then add.${ne ? ' An element in its standard state is 0.' : ''}` }),
         nq(k_, `What’s ${tot} for the reaction?`, V, d, u, [-V, R + L, one_(r.R) - one_(r.L)].filter(x => Math.abs(x - V) > .06), `Products − reactants: ${pl(R)} − ${L < 0 ? `(${pl(L)})` : pl(L)} = ${sg(V)}${u}. ${S ? r.gr === r.gl ? 'The moles of gas didn’t change, so it’s small.' : V > 0 ? 'More gas, so it’s positive.' : 'Less gas, so it’s negative.' : HT ? V < 0 ? 'Negative, so it gives off heat.' : 'Positive, so it takes in heat.' : V < 0 ? 'Negative, so it’s spontaneous under standard conditions.' : 'Positive, so it needs a push under standard conditions.'}`, { clue: 'Products minus reactants.' }, 1)] }); }; }
   const srx = add(2), gf = add(1), hf = add(0);
 

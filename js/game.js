@@ -37,7 +37,7 @@
   function resume() { const r = S.run, lv = r.lv === 'chain' ? CHAIN.LEVEL : LEVELS.find(l => l.id === r.lv); start({ mode: r.mode, name: lv ? titleOf(lv) : r.name, skills: r.skills, pool: r.pool, n: r.n, keys: r.keys, tier: mode2(r.tier), lv }, r); }
   const NAME = { read: 'Reading', paper: 'On paper', link: 'Chain mode', count: 'Electron count', build: 'Structure', ...Object.fromEntries(SKILLS.map(s => [s.k, s.name])), flip: 'Resonance', energy: 'Bond energy', orbit: 'Sigma and pi', line: 'Line drawings', paint: 'Polar parts', hbond: 'Hydrogen bonds', force: 'Forces', react: 'Reactions', light: 'Light', atom: 'Atoms', level: 'Energy levels', config: 'Orbitals', trend: 'Trends', ion: 'Ions', pull: 'Bond polarity', name: 'Names', mo: 'Molecular orbitals', heat: 'Motion', unit: 'Measuring', mole: 'Moles', formula: 'Formulas', conc: 'Solutions', type: 'Reaction types', ...(globalThis.PACK ? PACK.skills : {}) };
   function record(box, dark) {
-    const ks = Object.keys(NAME).filter(k => S.stats[k] && S.stats[k][1]);
+    const ks = Object.keys(NAME).filter(k => k !== 'paper' && S.stats[k] && S.stats[k][1]); // older versions had you grade your own paper
     if (!ks.length) return box.innerHTML = '<p>Play a level and your score for each skill shows up here.</p>';
     const tr = Object.keys(S.tricky).filter(k => k.includes(':') ? CARDS.has(k) : COMPOUNDS[k]);
     box.innerHTML = `<div class="rec">${ks.map(k => { const [a, b] = S.stats[k]; return `<div><span>${NAME[k]}</span><i style="--w:${Math.round(100 * a / b)}%"></i><span>${a} of ${b}</span></div>`; }).join('')}</div>` +
@@ -249,7 +249,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   const ideaOf = key => G.ids && COACH.ALL[G.ids[key]] || COACH.idea(key, G.lv && G.lv.id);
   const spot = key => ({ ...(G.from ? { page: 'level', lv: G.from.id } : G.lv && G.lv.id !== 'chain' ? { page: 'level', lv: G.lv.id } : G.mode === 'book' ? { page: 'read', sec: G.sec } : G.lv ? { page: 'chain' } : { page: 'question' }), ...(G.lv && G.lv.id === 'chain' ? {} : { q: key, n: (G.seed || {})[key], mode: G.tierN === 2 ? 'exam' : '' }) }), nameOf = key => (G.lv && G.lv.n ? `Level ${G.lv.n}, ` : '') + item(key).name;
   function load(key) {
-    const I = G.idea = ideaOf(key); G.slipped = G.popped = false; G.sideA = !!G.again[key]; G.sideB = !!G.brk[key]; G.two = {}; askBond(null); TUTOR.clear();
+    const I = G.idea = ideaOf(key); G.slipped = G.popped = false; G.asked = 0; G.sideA = !!G.again[key]; G.sideB = !!G.brk[key]; G.two = {}; askBond(null); TUTOR.clear();
     if (G.ids && !key.includes(':')) { const l = LEVELS.find(x => x.id === I.lv); G.skills = l ? l.skills : ['lone']; }
     $('where').textContent = G.name + (I.name && G.tier.hints && !G.name.includes(I.name) ? `: ${lowName(I.name)}` : '');
     const it = item(key), z = G.card = it.card ? seeded((G.seed = G.seed || {})[key] = G.seed[key] || 1 + rnd(2e9), it.make) : null, from = pillAt(key); let m = it; G.form = undefined;
@@ -269,8 +269,8 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   function advance() {
     TUTOR.clear(); askBond(null); G.pi++; G.tries = 0; G.hinted = G.shown = false; busy = false; steps();
     const p = G.phs[G.pi]; if (!p) return solved(); if (G.pi) park();
-    G.orb = null; place(onTable(p)); $('con').className = ''; $('acts').classList.remove('off');
-    $('undo').hidden = p.k !== 'build' && p.t !== 'flip' && p.t !== 'chain'; $('clear').hidden = p.k !== 'build' && p.t !== 'chain'; $('hint').hidden = !G.tier.hints || p.t === 'smash' || p.grade; $('skip').hidden = false; skipper(); $('lock').hidden = !!p.quiz && !p.multi && !typed(p) || p.t === 'smash' || p.t === 'chain';
+    G.orb = null; place(onTable(p)); $('con').className = ''; showKey(); $('acts').classList.remove('off');
+    $('undo').hidden = p.k !== 'build' && p.t !== 'flip' && p.t !== 'chain'; $('clear').hidden = p.k !== 'build' && p.t !== 'chain'; $('hint').hidden = !G.tier.hints || p.t === 'smash' || p.grade; $('skip').hidden = !!p.grade; if (!p.grade) skipper(); $('lock').hidden = !!p.quiz && !p.multi && !typed(p) || p.t === 'smash' || p.t === 'chain' || !!p.grade;
     offActs(); if (p.k === 'build') $('ask').innerHTML = G.tierN > 1 ? `${G.pi ? `<small>Step ${G.pi + 1} of ${G.phs.length}</small>` : ''}<b>Draw the Lewis structure of ${G.m.html}</b><span>${has('lone') ? `Show every lone pair${G.m.total % 2 ? ' and the single electron' : ''}.` : 'Show every bond.'}</span>` : `${G.pi ? `<small>Step ${G.pi + 1} of ${G.phs.length}</small>` : ''}<b>${G.pi ? 'Now draw' : 'Draw'} ${G.m.html}</b><span>${DESK.matches ? 'Drag atoms up from the periodic table and join them.' : 'Drag atoms up and join them.'}</span>`; // the count is only the first step, so say what's next
     ring = null; arcs = null; say(''); info();
     if (A && how(p) !== 'angle') goHome();
@@ -346,7 +346,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   const offActs = () => $('acts').classList.toggle('off', (DESK.matches ? $('undo').hidden : G.won)); // nothing to show in that row
   function place(onT) {
     const d = DESK.matches, p = G.phs && G.phs[Math.max(0, G.pi)], cnt = onT && !!p && p.k === 'count', free = d && onT && !cnt, ch = !!p && p.t === 'chain', deck_ = $(ch ? 'deck' : 'ctl'), bare = d && !onT && !TABLE.useful(G.key), was = $('play').className, btn = ['undo', 'clear', 'hint', 'skip', 'lock'].map($);
-    $('play').className = (d && !free ? 'asks' : '') + (bare ? ' bare' : '') + (bare && G.keys.some(TABLE.useful) ? ' mixed' : '') + (!d && p && p.t === 'nuc' && G.tier.counts && !G.won ? ' roomy' : '') + (ch ? ' chainy' : ''); $('panel').hidden = !d || free; $('ptable').hidden = d ? bare : !onT; $('con').hidden = onT; $('padQ').hidden = !(d && cnt);
+    $('play').className = (d && !free ? 'asks' : '') + (bare ? ' bare' : '') + (bare && G.keys.some(TABLE.useful) ? ' mixed' : '') + (!d && p && p.t === 'nuc' && G.tier.counts && !G.won ? ' roomy' : '') + (ch ? ' chainy' : '') + (p && p.grade ? ' looking' : ''); $('panel').hidden = !d || free; $('ptable').hidden = d ? bare : !onT; $('con').hidden = onT; $('padQ').hidden = !(d && cnt);
     put(d ? $('play') : $('zone'), $('tube')); if (d) { put($('panel'), $('con')); if (cnt) { put($('panel'), $('pad')); } $('panel').append($('acts')); } else { put($('deck'), $('con')); if ($('pad').parentNode !== $('mid')) $('mid').insertBefore($('pad'), $('chips')); if ($('acts').parentNode !== deck_) deck_[ch ? 'append' : 'prepend']($('acts')); }
     if (d) { put($(free ? 'tools' : 'acts'), btn[0], btn[1]); put($('sub'), btn[2], btn[3], btn[4]); } else if (btn.some(b => b.parentNode !== $('acts'))) $('acts').append(...btn); // on a computer, Hint, Skip and Submit always sit under the tube
     if (G.walk) { $('play').classList.add('walking'); put(d ? $('zone') : $('deck'), $('lesson')); } if (!G.won) offActs(); // on a computer, Submit always sits under the tube
@@ -425,7 +425,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   function say(t, bad) { sayT = t ? 9 : 0; $('zone').classList.toggle('told', !!t && innerHeight < 720); $('say').className = bad ? 'bad' : ''; $('say').innerHTML = ''; const n = !$('con').hidden && $('note'); if (n) { n.innerHTML = rich(t); n.className = t ? bad ? 'bad' : 'good' : ''; if (t) n.scrollIntoView({ block: 'nearest' }); sayT = 0; return; } if (t) { const p = document.createElement('p'); p.innerHTML = rich(t); $('say').append(p); } }
 
   /* ---------- submit ---------- */
-  $('lock').onclick = () => { if (busy || !G) return; const p = G.phs[G.pi], k = p && how(p); if (!p) return; p.grade ? lockGrade(p) : k === 'count' ? lockCount() : k === 'build' ? lockBuild() : k === 'charge' ? lockCharge() : k === 'angle' ? lockAngle() : typed(p) ? lockNum(p) : p.multi ? lockMulti(p) : p.t && lockTask(p); };
+  $('lock').onclick = () => { if (busy || !G) return; const p = G.phs[G.pi], k = p && how(p); if (!p) return; k === 'count' ? lockCount() : k === 'build' ? lockBuild() : k === 'charge' ? lockCharge() : k === 'angle' ? lockAngle() : typed(p) ? lockNum(p) : p.multi ? lockMulti(p) : p.t && lockTask(p); };
   const F = () => ([1, .6, .3][G.tries] || 0) * (G.shown ? .6 : 1);
   function shake(ids) { B.atoms.forEach((a, i) => { if (!ids.length || ids.includes(i)) { a.sh = 1; a.bad = ids.length ? 2.5 : 0; } }); }
   function miss(msg, ids) { G.tries++; SFX.play('no'); SLUG.mood('sad'); setTimeout(() => SLUG.is('sad') && SLUG.mood(''), 1500); if (ids) shake(ids); G.chain = 0; hud(); slip(); say(msg, true); if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {} return G.tries >= G.tier.tries; }
@@ -610,16 +610,22 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   }
   function lockSay(p) {
     const w = $('words'), c = mid();
-    if (w) { const t = w.value.trim(); if (t.split(/\s+/).length < 4) { SFX.play('tap'); return say('Write a full sentence first.'); } w.blur(); $('con').innerHTML = `<p class="mine"></p><p class="model"><b>Model answer:</b> ${p.model}</p><p>Which of these did you say?</p><div class="opts wide">${p.marks.map(m => `<button aria-pressed="false">${m}</button>`).join('')}</div><p id="note" role="status"></p>`; $('con').querySelector('.mine').textContent = `You: ${t}`; $('con').scrollTop = 0; SFX.play('order', 2);
-      return $('con').querySelectorAll('.opts button').forEach(b => b.onclick = () => { if (busy) return; b.setAttribute('aria-pressed', b.classList.toggle('on')); SFX.play('tap'); }); }
-    const bs = [...$('con').querySelectorAll('.opts button')], n = bs.filter(b => b.classList.contains('on')).length, full = n / bs.length, f = full * (G.shown ? .6 : 1); bs.forEach(b => b.classList.add(b.classList.contains('on') ? 'y' : 'x0')); score(f, c.x, c.y, full === 1 ? G.shown ? 'Got it' : 'Full marks' : f ? 'Partly there' : ''); SFX.play(full === 1 ? 'good' : 'tap', G.chain); const s = full === 1 ? 'That’s a full answer.' : 'Next time, make both points.'; say(s, full < 1); after(readTime(s), advance, 1);
+    if (w) { const t = w.value.trim(); if (t.split(/\s+/).length < 4) { SFX.play('tap'); return say('Write a full sentence first.'); } w.blur(); $('con').innerHTML = `<p class="mine"></p><p class="ckP">Compare yours with this answer:</p><p class="model">${p.model}</p><p class="ckP">Check that you made ${p.marks.length > 1 ? `these ${p.marks.length > 2 ? p.marks.length : 'two'} points` : 'this point'}, in any words:</p><ul class="ckL">${p.marks.map(m => `<li><span>${m}</span></li>`).join('')}</ul>${ASKED}`; $('con').querySelector('.mine').textContent = `You: ${t}`; $('con').scrollTop = 0; SFX.play('order', 2); $('lock').hidden = $('hint').hidden = $('skip').hidden = true;
+      return asked(() => score(G.shown ? .6 : 1, c.x, c.y, '')); }
   }
-  /* ---------- on paper: an exam question to write out, then the steps on screen check it, then you mark your own page ---------- */
+  /* The end of a written question or an explanation. The steps on screen have done the checking, so there's nothing to grade: look yours over, then either go on or ask for another. */
+  const ASKED = '<div class="ckB"><button class="big" id="ckYes">I understand it</button><button class="big alt" id="ckMore">Add another practice problem</button></div><p id="note" role="status"></p>';
+  function asked(done) { const go = more => { if (busy) return; busy = true; $('ckYes').disabled = $('ckMore').disabled = true; done(); if (more) oneMore(); else { const c = mid(); SFX.play('good', G.chain); IDLE.dance(0, calm()); burst(c.x, c.y, 18); } after(more ? 1100 : 700, advance); }; $('ckYes').onclick = () => go(0); $('ckMore').onclick = () => go(1); }
+  function oneMore() { // another like this, a couple of pills later: a different one on the same idea if there is one, or the same kind with new numbers
+    const I = G.idea, used = [G.key, ...G.queue], d0 = diff(G.key), level = G.lv ? [...new Set([...G.lv.pool, G.lv.boss])] : G.keys, ok = k => !used.includes(k) && (G.paper ? PAPER.can(k, G.skills) : !/^(q|ask):/.test(k)), near = ks => shuffle(ks.filter(ok)).sort((a, b) => Math.abs(diff(a) - d0) - Math.abs(diff(b) - d0))[0], k = near(I.keys) || near(level) || G.key;
+    G.queue.splice(Math.min(2, G.queue.length), 0, k); G.again[k] = (G.again[k] || 0) + 1; if (G.ids) G.ids[k] = I.id; if (G.paper) G.write[k] = (G.write[k] || 0) + 1; G.asked = 1; tube(); const t = tubeAt(); pops.push({ x: t.x, y: t.y0 + 60 / K, t: -.1, s: '+1', big: 1 }); SFX.play('drop'); say(`${item(k).name} is in your tube${G.paper ? ', to write out' : ''}.`); park();
+  }
+  /* ---------- on paper: an exam question to write out, then the steps on screen check it, then you look over your own page ---------- */
   const seeded = (n, fn) => { // the same numbers every time you come back to a problem
     const real_ = Math.random; let a = n >>> 0; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; try { return fn(); } finally { Math.random = real_; } };
   function written() { // which problems of this round go on paper: the last one that suits it, or all of them, or none
     if (S.paper === 'off' || G.lv && G.lv.id === 'chain') return {}; const ok = G.keys.filter(k => PAPER.can(k, G.skills)); return Object.fromEntries((S.paper === 'all' ? ok : ok.slice(-1)).map(k => [k, 1])); }
-  const unread = () => !!(G && G.pq && !(G.wrote && G.wrote[G.key] !== undefined)), grading = () => { G.phs = [...G.phs, { k: 'paper', grade: 1, base: 60, ask: 'Mark your paper', marks: G.pq.marks, kfig: G.pq.kfig }]; };
+  const unread = () => !!(G && G.pq && !(G.wrote && G.wrote[G.key] !== undefined)), grading = () => { G.phs = [...G.phs, { k: 'paper', grade: 1, base: 0, ask: 'Check your paper', marks: G.pq.marks, checks: G.pq.checks, kfig: G.pq.kfig }]; };
   function paper(key, again) {
     const q = G && G.key === key && G.pq, d = $('paper'); if (!q || document.querySelector('dialog[open]')) return; let done = 0; const s_ = n => `${n} point${n > 1 ? 's' : ''}`, rv = !again && G.tier.hints && REVIEW.of(G.idea.id, key);
     $('paperIn').innerHTML = `<div class="ppTop"><svg id="ppSlug" viewBox="0 0 200 180" aria-hidden="true"></svg><div><small>${again ? 'Your question' : G.sideA ? 'Try a new one on paper' : 'Get a pencil and paper'}</small><h2 id="ppT">Exam question</h2></div><p><b>${s_(q.pts)}</b>about ${q.min} min</p></div>${q.q ? `<p class="ppQ">${q.q}</p>` : ''}${q.fig ? `<div class="exF">${q.fig}</div>` : ''}<ol class="ppL">${q.parts.map((t, i) => `<li${q.parts.length < 2 ? ' class="one"' : ''}><b>(${'abcdefgh'[i]})</b><span>${t}</span><small>${s_(q.per[i])}</small></li>`).join('')}</ol>
@@ -627,15 +633,10 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     const shut = v => { if (done) return; done = 1; if (d.open) d.close(); if (again || !G || G.key !== key) return; (G.wrote = G.wrote || {})[key] = v; if (!v) { park(); return review(key); } G.paper = true; grading(); G.pi--; advance(); if (DESK.matches) say('Now check it. Use the numbers on your paper.'); park(); SFX.play('order', 1); };
     d.onclose = () => shut(0); $('ppGo').onclick = () => shut(1); if ($('ppNo')) $('ppNo').onclick = () => shut(0); if (rv) $('ppRv').onclick = () => { done = 1; d.close(); G.toPaper = 1; review(key, 1); }; d.showModal(); d.scrollTop = 0; $('ppGo').focus({ preventScroll: true });
   }
-  function conGrade(p) {
-    $('con').innerHTML = `<h3 class="q">Mark your paper</h3><p id="cnt">Tick what you wrote. Be honest, like a grader.</p>${p.kfig ? `<div class="exF">${p.kfig}</div>` : ''}<div class="opts wide marks">${p.marks.map(([n, t]) => `<button aria-pressed="false" data-n="${n}"><i>${n}</i><span>${t}</span></button>`).join('')}</div><p id="note" role="status"></p>`; $('con').scrollTop = 0; const all = p.marks.reduce((s, m) => s + m[0], 0);
-    $('con').querySelectorAll('.marks button').forEach(b => b.onclick = () => { if (busy) return; b.setAttribute('aria-pressed', b.classList.toggle('on')); SFX.play('tap'); p.sure = 0; $('cnt').textContent = `${marked()} of ${all} points`; });
-  }
-  const marked = () => [...$('con').querySelectorAll('.marks .on')].reduce((s, b) => s + +b.dataset.n, 0);
-  function lockGrade(p) {
-    const all = p.marks.reduce((s, m) => s + m[0], 0), n = marked(), f = n / all, c = mid(); if (!n && !p.sure) { p.sure = 1; SFX.play('tap'); return say('Nothing is ticked. If none of it is on your paper, submit again.'); }
-    $('con').querySelectorAll('.marks button').forEach(b => b.classList.add(b.classList.contains('on') ? 'y' : 'x0')); score(f, c.x, c.y, f === 1 ? 'Full marks' : f >= .85 ? 'Nearly all of it' : ''); if (f >= .85) { SFX.play('good', G.chain); IDLE.dance(0, calm()); burst(c.x, c.y, 26); } else SFX.play('tap');
-    const t = f === 1 ? `${n} of ${all} points. That’s a full answer.` : `${n} of ${all} points. ${f < .85 && G.more ? 'Two hands-on problems come next, then a new one to write.' : 'Add the missing lines to your paper before you go on.'}`; say(t, f < .85); after(readTime(t) + 600, advance, 1);
+  function conGrade(p) { // look over your paper. Anything you missed on screen is marked, because that's what's most likely wrong on the page too
+    const n = G.pq.parts.length, bad = p.checks.map(c => c.at.some(i => G.phs[i] && G.phs[i].f !== undefined && G.phs[i].f < .85)), miss = bad.filter(Boolean).length, ord = [...bad.keys()].sort((a, b) => bad[b] - bad[a]); // the lines to fix come first
+    showKey(p.kfig, 'Correct drawing'); const small = p.kfig && $('keyD').clientHeight < 100; if (small) showKey(); // a short screen has no room for it on the board, so it starts the list
+    $('con').innerHTML = `<h3 class="q">Check your paper</h3><p class="ckP">${miss ? `You missed ${miss === 1 ? 'one thing' : `${miss} things`} on screen. Fix ${miss === 1 ? 'the marked line' : 'the marked lines'} on your paper, then compare the rest.` : 'You got every step right on screen. Compare your paper with these:'}</p>${small ? `<div class="exF">${p.kfig}</div>` : ''}<ul class="ckL">${ord.map(i => [p.checks[i], i]).map(([c, i]) => `<li class="${bad[i] ? 'fix' : ''}">${n > 1 ? `<b class="ltr">(${'abcdefgh'[c.part]})</b>` : ''}<span>${bad[i] ? '<em>Fix this one</em>' : ''}<b>${c.what}</b>${p.marks[i][1]}</span></li>`).join('')}</ul>${ASKED}`; $('con').scrollTop = 0; asked(() => { p.f = 1; G.score += 40; G.pts += 40; hud(); const c = mid(); pops.push({ x: c.x, y: c.y, t: 0, s: '+40 on paper' }); park(); });
   }
   function lockMulti(p) {
     const bs = [...$('con').querySelectorAll('.opts button')], on = bs.filter(b => b.classList.contains('on')).map(b => b.textContent), extra = on.some(o => !p.right.includes(o) && !(p.okay || []).includes(o)), full = p.right.every(o => on.includes(o) || (p.skip || []).includes(o)), label = on.some(o => /olar$/.test(o)), c = mid(); if (!on.length) return say('Pick at least one.');
@@ -740,10 +741,11 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   // Tell the coach how it went, and say what happens to this idea next.
   function learned(clean) {
     const I = G.idea, key = G.key, L = G.sideB ? {} : G.log[I.id] = G.log[I.id] || { name: I.name, miss: 0 }, was = COACH.rung(S.know, I.id), even = !clean && G.back && L.done, // missed, set aside, and the extra pill has already been cleared: that miss is paid for
-      o = even ? { r: was } : I.name ? COACH.mark(S.know, I.id, { clean, exam: G.tierN === 2, key }) : { r: 0 }, lost = G.phs.reduce((s, p) => s + p.base * (1 - (p.f || 0)), 0);
+      o = even ? { r: was } : I.name ? COACH.mark(S.know, I.id, { clean, exam: G.tierN === 2, key, hold: G.asked }) : { r: 0 }, lost = G.phs.reduce((s, p) => s + p.base * (1 - (p.f || 0)), 0);
     if (clean) { L.done = 1; L.rest = 0; L.r = o.r; if (G.sideA) { G.got += .5 * (G.debt[I.id] || 0); delete G.debt[I.id]; I.keys.forEach(k => delete S.tricky[k]); } } else if (even) G.got += .5 * lost; else { L.done = 0; L.r = o.r; if (!G.sideA && !G.sideB) G.debt[I.id] = (G.debt[I.id] || 0) + lost; }
     G.hot = clean ? G.hot + 1 : 0; const nx = G.queue[0]; if (G.lv && nx && nx !== G.lv.boss && !(G.write || {})[nx] && !G.again[nx] && !G.brk[nx] && !(G.part || {})[nx] && (G.hot > 1 || !clean)) { const k = COACH.tune(nx, G.lv.id, S.know, diff, clean ? 1 : -1, [key, ...G.queue]); if (k) G.queue[0] = k; }
     const brk = G.sideB; if (G.sideA && !--G.again[key]) delete G.again[key]; if (brk) delete G.brk[key]; if (!I.name || G.mode === 'test' || brk) return ''; const n = I.name;
+    if (clean && G.asked) return `<p class="idea">${rungs(o.r)}<b>Good call.</b> Another one like this is in your tube.</p>`;
     return clean ? `<p class="idea ok">${rungs(o.r)}<b>${n}: cleared.</b>${o.r > was ? ['', ' The next one will be a little harder.', ' You’re ready to try this one in Exam.', ' That was with no help at all.'][o.r] : ''}</p>` : L.rest ? `<p class="idea">${rungs(o.r)}<b>${n}</b> can rest for today. It comes back in your next review.</p>` : G.paper && G.more ? `<p class="idea">${rungs(o.r)}<b>Next:</b> ${['', 'a hands-on problem', 'two hands-on problems'][G.more]} like this one, then a new one to write.</p>` : ''; // the extra pill has already dropped in, and that says it
   }
 
@@ -764,8 +766,8 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (A) goHome();
     if (racing() && speed() && G.phs.every(p => p.f)) { const n = speed(), z = zoneC(); G.score += n; G.pts += n; hud(); pops.push({ x: z.x, y: z.y + z.h * .3, t: -.5, s: `+${n} beat the slug`, sm: 1 }); }
     const m = G.m, f = G.form, c0 = m.centers[0]; G.solved++; if (G.part) delete G.part[G.key]; steps(); TUTOR.clear(); const clean = !G.slipped; if (!G.sideA && !G.sideB) (G.did = G.did || []).push({ key: G.key, seed: (G.seed || {})[G.key] || 0 }); const note_ = learned(clean); if (G.seed) delete G.seed[G.key]; if (G.wrote) delete G.wrote[G.key]; if (G.sig) delete G.sig[G.key]; if (G.write && G.write[G.key] && !--G.write[G.key]) delete G.write[G.key]; G.more = 0; popPill(clean); if (clean) delete S.tricky[G.key]; if (!G.card && has('lone') && G.phs.every(p => p.k !== 'build' || p.f >= .85)) S.built[G.key] = 1; if (S.run && !G.guest) { S.run = { ...S.run, ...Object.fromEntries(KEEP.map(k => [k, G[k]])), left: G.queue.slice() }; } if (!G.queue.length) award(G); save();
-    G.won = true; busy = true; const src = G.card ? G.card.m3 : C.model(m, f); M3 = src ? { ...src, rx: -.35, ry: .5, t: 0 } : null; ring = null; G.orb = null; const z = zoneC(); burst(z.x, z.y, 40); SFX.play('solve'); IDLE.dance(1, calm()); say('');
-    $('acts').classList.add('off'); $('lock').hidden = $('hint').hidden = $('skip').hidden = true; place(false); info();
+    G.won = true; busy = true; const src = G.card ? G.card.m3 : C.model(m, f); M3 = src ? { ...src, rx: -.35, ry: .5, t: 0 } : null; const flat = src && asWritten(src); ring = null; G.orb = null; const z = zoneC(); burst(z.x, z.y, 40); SFX.play('solve'); IDLE.dance(1, calm()); say('');
+    $('acts').classList.add('off'); $('lock').hidden = $('hint').hidden = $('skip').hidden = true; place(false); info(); bank(); if (flat) showKey(flat, 'On paper', 1); else showKey();
     const s = c0 !== undefined && C.site(m.forms[0], c0), bits = [];
     if (m.centers.length > 1) m.centers.forEach(i => bits.push(`${m.forms[0].atoms[i].el}: ${low(C.site(m.forms[0], i).shape)}`)); else if (s) bits.push(s.shape);
     const q = C.angles(m)[0], lay6 = q && LAYOUT[q.site.sn + ',' + q.site.lp], why = !q ? '' : lay6 ? `${EL[m.forms[0].atoms[q.c].el].name}: ${regs(m, q.c)}. ${cap(lay6)}.` : `${EL[m.forms[0].atoms[q.c].el].name}: ${regs(m, q.c)}, so ${q.real === q.ideal ? '' : 'about '}${deg(q.real)}.${q.site.sn === 4 && !q.site.lp ? ' A flat drawing can’t show that, so watch it turn.' : oddAt(q) ? bend(q) : ''}`;
@@ -773,6 +775,10 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     const last = !G.queue.length;
     $('con').innerHTML = `<h3>${item(G.key).name}, +${G.pts}</h3>${bits.length ? `<div class="res">${bits.map(b => `<span>${b}</span>`).join('')}</div>` : ''}${why ? `<p class="why">${why}</p>` : ''}${note_}<p>${m.fact}</p><button class="big" id="nx">${last ? 'See results' : 'Next one'}</button>`; { const w = document.createElement('div'); w.className = 'wt'; w.append(...[...$('con').children].slice(0, -1)); $('con').prepend(w); }
     const go = () => { if (G && G.won) { SFX.play('drop'); next(); } }; $('nx').onclick = go; $('nx').focus({ preventScroll: true });
+  }
+  function asWritten(src) { // the finished molecule the way you'd write it on an exam, to sit beside the model
+    if (!G.card) { const f = G.form || G.m.forms[0], q = has('charge') ? f.atoms.map((_, i) => C.fc(f, i)) : null; return MOLFIG.lewis({ ...G.m, forms: [f] }, 0, { lp: has('lone'), fc: q && q.some(Boolean) ? q : null }); }
+    return !src.id ? '' : DATA.COMPOUNDS[src.id] ? MOLFIG.lewis(C.get(src.id)) : MOLFIG.card(CARDS.draw(src.id), { lp: true });
   }
   function award(run) { // stars and best score, saved when the last problem is solved, even if you never open the results
     if (run.won3) return run.won3; const acc = run.max ? Math.min(1, run.got / run.max) : 0, n = acc >= .9 ? 3 : acc >= .7 ? 2 : 1, id = run.mode === 'level' ? run.lv.id : run.mode === 'book' ? '§' + run.sec : ''; let best = false;
@@ -997,8 +1003,22 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   // On a computer the question is enlarged to fill its box, then eased back until all of it fits.
   function fitCon() {
     const q = $('con'), b = $('panel'); if (!DESK.matches) { q.style.zoom = ''; return; } if (b.hidden || q.hidden) return;
-    let z = clamp(Math.min((b.clientWidth - 44) / 350, q.parentNode.clientHeight / 250), .9, 2); q.style.zoom = z; while (z > .72 && q.scrollHeight > q.clientHeight + 1) { z *= .95; q.style.zoom = z; }
+    let z = clamp(Math.min((b.clientWidth - 44) / 350, q.parentNode.clientHeight / 250), .9, 2); q.style.zoom = z; const low = q.querySelector('.ckB') ? .92 : .72; while (z > low && q.scrollHeight > q.clientHeight + 1) { z *= .95; q.style.zoom = z; }
   }
+  let V3 = null, SEE = '3d'; // where the 3D model goes when the written one is beside it, and which of the two you last made large
+  const GROW = t => `<button class="kX" aria-label="${t}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/></svg></button>`;
+  function showKey(fig, title, two) { // a drawing in black on white paper, on the board: the answer to compare with, or the written structure beside its 3D model
+    const b = $('keyD'); b.hidden = !fig; V3 = null; if (!fig) return b.innerHTML = ''; b.className = two ? 'two' : ''; b.innerHTML = `<div class="kP"><b>${title}</b><div class="exF">${fig}</div>${two ? GROW('Make the written structure larger') : ''}</div>${two ? `<div class="k3"><b>In 3D</b>${GROW('Make the 3D model larger')}</div>` : ''}`;
+    b.querySelectorAll('.kX').forEach((x, i) => x.onclick = () => { SEE = i ? '3d' : 'paper'; SFX.play('tap'); fitKey(); b.querySelectorAll('.kX')[1 - i].focus({ preventScroll: true }); }); fitKey();
+  }
+  function fitKey() { // both large when the board has room, side by side or one above the other. If not, one is large and the other is a thumbnail. Tap the thumbnail to swap them
+    const b = $('keyD'), f = b.querySelector('.exF'), P = b.querySelector('.kP'), M = b.querySelector('.k3'); if (b.hidden || !f) return; const top = DESK.matches ? 1.9 : 1.25;
+    const size = () => { let z = top; const set = () => f.style.setProperty('--z', z); set(); while (z > .12 && (f.offsetTop + f.offsetHeight > P.offsetTop + P.clientHeight + 1 || f.scrollWidth > f.clientWidth + 1 || f.scrollHeight > f.clientHeight + 1)) { z *= .94; set(); } const v = f.querySelector('svg'); return v.getBoundingClientRect().width / v.getAttribute('width'); };
+    if (!M) return size(); P.className = 'kP'; M.className = 'k3'; const best = ['side', 'over'].map(c => { b.className = `two ${c}`; const s = size(), r = Math.min(M.clientWidth, M.clientHeight - 20); return { c, s, r, v: Math.min(s, 1) * r }; }).sort((x, y) => y.v - x.v)[0], both = best.s >= .7 && best.r >= 170;
+    b.className = `two ${both ? best.c : 'one'}`; if (!both) (SEE === 'paper' ? M : P).classList.add('mini'); size();
+    const o = $('play').getBoundingClientRect(), r = M.getBoundingClientRect(), h = M.firstChild.offsetHeight; V3 = { x: (r.left - o.left + r.width / 2) / K, y: (r.top - o.top + h + (r.height - h) / 2) / K, w: r.width / K, h: (r.height - h) / K };
+  }
+  new ResizeObserver(fitKey).observe($('keyD'));
   new MutationObserver(fitCon).observe($('con'), { childList: true, subtree: true, characterData: true, attributeFilter: ['class', 'hidden'] });
   let rightW = 74;
   function size(glide) {
@@ -1059,7 +1079,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (arcs && (arcs.t -= dt) <= 0) arcs = null;
     /* paint */
     g.setTransform(PR * K, 0, 0, PR * K, 0, 0); g.clearRect(0, 0, W, H);
-    if (M3) draw3(dt); else { if (G.card && G.card.eq) drawEq(dt, still); if (G.card && G.card.wave) drawWave(still); if (p && p.k === 'count') drawCount(); draw2(still); if (G.card && G.card.scene) SCENES.draw[G.card.scene](api(dt, p, still)); }
+    if (M3) draw3(dt); else if (!(p && p.grade && p.kfig)) { if (G.card && G.card.eq) drawEq(dt, still); if (G.card && G.card.wave) drawWave(still); if (p && p.k === 'count') drawCount(); draw2(still); if (G.card && G.card.scene) SCENES.draw[G.card.scene](api(dt, p, still)); }
     for (let i = ripples.length - 1; i >= 0; i--) { const r = ripples[i]; r.t += dt * 2.4; if (r.t >= 1) { ripples.splice(i, 1); continue; } g.globalAlpha = 1 - r.t; g.strokeStyle = '#fdc700'; g.lineWidth = 6 * (1 - r.t) + 1; g.beginPath(); g.arc(r.x, r.y, 20 + r.t * 46, 0, 7); g.stroke(); g.globalAlpha = 1; }
     fx = fx.filter(f => (f.t += dt) < f.l); fx.forEach(f => { f.vy += 420 * dt; f.x += f.vx * dt; f.y += f.vy * dt; g.globalAlpha = 1 - f.t / f.l; g.fillStyle = f.c; g.save(); g.translate(f.x, f.y); g.rotate(f.a + f.t * 6); g.fillRect(-f.r * .8, -f.r * .3, f.r * 1.6, f.r * .6); g.restore(); }); g.globalAlpha = 1;
     pops = pops.filter(f => (f.t += dt) < 1.5); pops.forEach(f => { if (f.t < 0) return; const k = Math.min(1, f.t * 5), sc = still ? 1 : k < 1 ? k * 1.2 : 1 + .2 * Math.max(0, 1 - (f.t - .2) * 6); g.globalAlpha = f.t > 1.1 ? (1.5 - f.t) / .4 : 1; const fs = f.big ? 32 : f.sm ? 17 : 25; g.save(); g.font = `400 ${fs}px "Paytone One",Nunito,sans-serif`; const hw = g.measureText(f.s).width / 2 + 8; g.translate(clamp(f.x, hw, W - hw), f.y - f.t * 34); g.scale(sc, sc); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 7; g.lineJoin = 'round'; g.strokeStyle = '#11161a'; g.strokeText(f.s, 0, 0); g.fillStyle = f.big ? '#fdc700' : '#fff'; g.fillText(f.s, 0, 0); g.restore(); }); g.globalAlpha = 1;
@@ -1110,7 +1130,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   }
   const busyHide = () => false;
   function draw3(dt) {
-    const m = M3, z = zoneC(); m.t += dt; if (D && D.t === 'spin') m.hold = .5; else if (m.hold > 0) m.hold -= dt; else { if (!S.calm) m.ry += dt * 2 * Math.PI / 7; m.rx += (-.35 - m.rx) * Math.min(1, dt * 2.5); } const pop = calm() ? 1 : 1 + 1.1 * Math.exp(-m.t * 6) * -Math.cos(m.t * 14), sc = Math.min(z.w, z.h * 1.1) * .43 / (m.size + .25) * clamp(pop, .05, 1.4), cy = Math.cos(m.ry), sy = Math.sin(m.ry), cx = Math.cos(m.rx), sx = Math.sin(m.rx);
+    const m = M3, z = V3 || zoneC(); m.t += dt; if (D && D.t === 'spin') m.hold = .5; else if (m.hold > 0) m.hold -= dt; else { if (!S.calm) m.ry += dt * 2 * Math.PI / 7; m.rx += (-.35 - m.rx) * Math.min(1, dt * 2.5); } const pop = calm() ? 1 : 1 + 1.1 * Math.exp(-m.t * 6) * -Math.cos(m.t * 14), most = V3 ? 1.05 : 1.4, sc = Math.min(z.w, z.h * 1.1) * .43 / (m.size + .25) * clamp(pop, .05, most), cy = Math.cos(m.ry), sy = Math.sin(m.ry), cx = Math.cos(m.rx), sx = Math.sin(m.rx);
     const R3 = v => { const x = v[0] * cy + v[2] * sy, z1 = -v[0] * sy + v[2] * cy; return [x, v[1] * cx - z1 * sx, v[1] * sx + z1 * cx]; }, P = m.pos.map(R3), X = p => z.x + p[0] * sc, Y = p => z.y + 6 - p[1] * sc, r3 = (el, p) => sc * (el === 'H' ? .24 : .33) * (1 + p[2] * .07), it = [];
     m.bonds.forEach(b => { const p = P[b.a], q = P[b.b]; const d = C.V.unit(C.V.sub(q, p)), e = i => m.atoms[i].el === 'H' ? .2 : .29, p1 = C.V.add(p, C.V.mul(d, e(b.a))), q1 = C.V.sub(q, C.V.mul(d, e(b.b))); it.push({ z: (p[2] + q[2]) / 2, f: () => rods(X(p1), Y(p1), X(q1), Y(q1), b.o, clamp(sc * .085, 2, 9), 0, (p[2] + q[2]) / 2 < -.25 ? '#a9c6b4' : '#eef4f8') }); });
     m.atoms.forEach((a, i) => it.push({ z: P[i][2], f: () => ball(X(P[i]), Y(P[i]), r3(a.el, P[i]), a.el) }));

@@ -13,10 +13,10 @@
       const atoms = b.a.map((el, i) => { const sum = bonds.reduce((s, x) => s + (x.a === i || x.b === i ? x.o : 0), 0) + b.h[i]; return { el, u: b.xy[2 * i], v: b.xy[2 * i + 1], nh: b.h[i], tlp: el === 'H' ? 0 : 4 - sum, rad: 0 }; });
       const p = []; for (let i = 0; i < b.p3.length; i += 3) p.push(b.p3.slice(i, i + 3));
       return { key, name: b.name, html: b.f.replace(/\d+/g, d => `<sub>${d}</sub>`), atoms, bonds, line: b.style === 'line', ring: new Set(b.ring), fact: b.fact,
-        m3: { pos: p, atoms: [...b.a3].map(el => ({ el, lp: 0, rad: 0 })), bonds: b.b3.map(([a, z, o]) => ({ a, b: z, o })), lobes: [], size: Math.max(...p.map(v => Math.hypot(...v))) } }; }
+        m3: { id: key, pos: p, atoms: [...b.a3].map(el => ({ el, lp: 0, rad: 0 })), bonds: b.b3.map(([a, z, o]) => ({ a, b: z, o })), lobes: [], size: Math.max(...p.map(v => Math.hypot(...v))) } }; }
     if (/^(Na\+|Cl-)$/.test(key)) { const el = key.slice(0, 2), q = key[2] === '+' ? 1 : -1; return { key, name: el === 'Na' ? 'Sodium ion' : 'Chloride ion', html: `${el}<sup>${q > 0 ? '+' : '−'}</sup>`, atoms: [{ el, u: 0, v: 0, nh: 0, tlp: 0, rad: 0, q }], bonds: [], ion: 1, ring: new Set() }; }
     const m = C.get(key), f = m.forms[0], P = C.flat(f);
-    return { key, name: m.name, html: m.html, atoms: f.atoms.map((a, i) => ({ el: a.el, u: P[i][0], v: P[i][1], nh: 0, tlp: a.lp, rad: a.rad })), bonds: f.bonds.map(b => ({ ...b })), ring: new Set(), fact: m.fact, cm: m, m3: C.model(m) };
+    return { key, name: m.name, html: m.html, atoms: f.atoms.map((a, i) => ({ el: a.el, u: P[i][0], v: P[i][1], nh: 0, tlp: a.lp, rad: a.rad })), bonds: f.bonds.map(b => ({ ...b })), ring: new Set(), fact: m.fact, cm: m, m3: { id: key, ...C.model(m) } };
   }
   const nb = (d, i) => d.bonds.filter(b => b.a === i || b.b === i).map(b => ({ i: b.a === i ? b.b : b.a, o: b.o }));
   const site = (d, i) => { const n = nb(d, i).length + d.atoms[i].nh, lp = d.atoms[i].tlp, sn = n + lp; return { n, lp, sn, hyb: C.HYB[sn] || 's' }; };
