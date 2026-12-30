@@ -362,6 +362,7 @@
   /* ---------- one clock for every Dr. Slug on the page ---------- */
   let calmSeen = 0, calmNow = false, last = 0, running = false;
   function still() {
+    if (root.SLUG_MOTION === true) return false;   // assets/rig.html turns this on to preview motion regardless of settings
     const now = Date.now();
     if (now - calmSeen > 2000) {
       calmSeen = now;

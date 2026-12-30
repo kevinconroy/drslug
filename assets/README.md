@@ -18,6 +18,7 @@ renders that traced SVG untransformed, so its static pose matches the PNG.
 | `dr-slug.js` | Animation library: renders the traced poses, animates slug locomotion. |
 | `character-sheet.svg` / `.png` | Model sheet: hero pose, prop poses, details, palette, movement notes. |
 | `demo.html` | Interactive demo of the library. Serve over http and open it. |
+| `rig.html` | Animation test bench for the game's own rigged slug (`js/slug.js`): crawl, hop, wave, cheer, sad and nap, with slow motion, pause and frame stepping, an 8-frame crawl strip with onion skin, and live previews at game sizes. Serve the repo root over http and open `/assets/rig.html`. |
 | `reference/` | Raster reference frames: transparent PNG per prop, animated GIF + WebP. |
 
 ## Using the animation library

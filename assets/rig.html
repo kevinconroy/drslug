@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dr. Slug: animation test bench</title>
+<style>
+  :root { --navy: #003c6c; --ink: #14191d; --slug: #fdc700; --paper: #f4f8fb; --line: #d5e2ec; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
+  header { background: var(--navy); color: #fff; padding: 14px 22px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 19px; }
+  header p { margin: 0; opacity: .75; font-size: 13px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; padding: 18px 22px; max-width: 1280px; margin: 0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #4b6478; margin: 0 0 10px; }
+
+  #stage { position: relative; height: min(62vh, 560px); border-radius: 12px; overflow: hidden;
+           background: linear-gradient(#dcefff, #f3f9ff 70%, #e6f0f7 70%); border: 1px solid var(--line); }
+  #stage svg { position: absolute; left: 50%; bottom: 6%; height: 84%; aspect-ratio: 1418 / 1480; transform: translateX(-60%); overflow: visible; }
+  #hud { position: absolute; left: 12px; top: 10px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: #4b6478; white-space: pre; }
+
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  button { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 8px; border: 1px solid #b9cbd8; background: #fff; cursor: pointer; }
+  button:hover { border-color: var(--navy); }
+  button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  button[aria-pressed="true"] kbd { background: #ffffff22; border-color: #ffffff66; color: #fff; }
+  button.big { background: var(--slug); border-color: #d9a900; font-weight: 700; }
+  label.slider { display: grid; grid-template-columns: 78px 1fr 44px; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+  label.slider output { font: 12px ui-monospace, Menlo, monospace; text-align: right; color: #4b6478; }
+  input[type=range] { width: 100%; accent-color: var(--navy); }
+  .note { font-size: 12.5px; color: #5d7385; margin: 10px 0 0; }
+  kbd { font: 11px ui-monospace, Menlo, monospace; border: 1px solid #c4d3de; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: #f7fafc; }
+
+  section.wide { grid-column: 1 / -1; }
+  #strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+  #strip figure { margin: 0; background: #f7fbfe; border: 1px solid var(--line); border-radius: 8px; padding: 4px 4px 2px; }
+  #strip svg { width: 100%; display: block; overflow: visible; }
+  #strip figcaption { font: 11px ui-monospace, Menlo, monospace; color: #6b8292; text-align: center; }
+  #onion { position: relative; height: 300px; margin-top: 10px; background: #f7fbfe; border: 1px solid var(--line); border-radius: 8px; }
+  #onion svg { position: absolute; left: 50%; top: 4%; height: 92%; aspect-ratio: 1418 / 1480; transform: translateX(-60%); overflow: visible; }
+
+  #sizes { display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap; }
+  #sizes figure { margin: 0; text-align: center; }
+  #sizes .box { display: flex; align-items: flex-end; justify-content: center; padding: 10px; border-radius: 8px; }
+  #sizes .dark { background: #23292e; } #sizes .navy { background: var(--navy); } #sizes .sky { background: #cfe8fb; }
+  #sizes svg { overflow: visible; display: block; }
+  #sizes figcaption { font-size: 12px; color: #5d7385; margin-top: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Dr. Slug animation test bench</h1>
+  <p>Drives the game's own rig (<code>js/slug.js</code> + <code>js/slugart.js</code>). Serve the repo root over http and open <code>/assets/rig.html</code>.</p>
+</header>
+
+<main>
+  <div>
+    <div id="stage"><div id="hud"></div><svg id="hero"></svg></div>
+  </div>
+
+  <aside class="card">
+    <h2>Actions</h2>
+    <div class="row">
+      <button id="crawl" aria-pressed="true">Crawl <kbd>C</kbd></button>
+      <button id="hop" class="big">Hop <kbd>H</kbd></button>
+      <button id="wave">Wave <kbd>W</kbd></button>
+    </div>
+    <div class="row" id="cheers">
+      <button data-n="1">Cheer ★</button><button data-n="2">★★</button><button data-n="3">★★★</button>
+    </div>
+    <h2>Mood</h2>
+    <div class="row" id="moods">
+      <button data-m="" aria-pressed="true">Normal</button><button data-m="sad">Sad <kbd>S</kbd></button><button data-m="nap">Nap <kbd>N</kbd></button>
+    </div>
+    <h2>Playback</h2>
+    <div class="row">
+      <button id="pause">Pause <kbd>Space</kbd></button>
+      <button id="step">Step <kbd>.</kbd></button>
+    </div>
+    <label class="slider">Speed <input id="speed" type="range" min="0.05" max="2" step="0.05" value="1"><output id="speedV">1.00×</output></label>
+    <label class="slider">Energy <input id="gain" type="range" min="0.3" max="2.5" step="0.05" value="1.5"><output id="gainV">1.50</output></label>
+    <p class="note">Energy scales the crawl (surge, bob, lean, tail hump). The game uses 1.0 for the title and end screens and 1.5 for the runner above the table.</p>
+    <p class="note">Motion is forced on here even if your system asks for reduced motion; the game itself respects that setting.</p>
+  </aside>
+
+  <section class="card wide">
+    <h2>Crawl cycle: 8 key frames (one stride, 0.95 s)</h2>
+    <div id="strip"></div>
+    <div id="onion"></div>
+    <p class="note">Onion skin: the same eight frames stacked, faded from first to last, to show the arcs the head, flask and tail tip travel.</p>
+  </section>
+
+  <section class="card wide">
+    <h2>At game sizes (live, following the controls above)</h2>
+    <div id="sizes"></div>
+  </section>
+</main>
+
+<script>window.SLUG_MOTION = true;</script>
+<script src="../js/slugart.js"></script>
+<script src="../js/slug.js"></script>
+<script>
+(() => {
+  if (!window.SLUG || !SLUG._rig) {
+    document.getElementById('hud').textContent = 'Could not load ../js/slug.js. Serve the repo root over http (python3 -m http.server) and open /assets/rig.html.';
+    return;
+  }
+  const R = SLUG._R, VB = R.box.join(' '), PERIOD = .95, SUB = 1 / 90;
+  const $ = id => document.getElementById(id);
+  const make = (svg, gain) => { svg.setAttribute('viewBox', VB); const r = SLUG._rig(svg, { gain }); r.st.blinkAt = 1.2; return r; };
+
+  /* Live rigs: the big one plus the game-size previews, all stepped by this page's own clock so pause, slow motion and frame stepping work. */
+  const live = [];
+  const hero = make($('hero'), 1.5); live.push(hero);
+  /* Ground line drawn in the slug's own coordinates (ground is y = 1463 in the art), behind him, scrolling while he crawls. */
+  const ground = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  [['x1', -4000], ['x2', 4000], ['y1', 1466], ['y2', 1466], ['stroke', '#9cb4c6'], ['stroke-width', 12], ['stroke-dasharray', '90 90']].forEach(([k, v]) => ground.setAttribute(k, v));
+  $('hero').insertBefore(ground, $('hero').firstChild);
+  const sizes = [
+    { label: 'Runner, desktop (58 px)', w: 58, cls: 'dark' },
+    { label: 'Runner, phone (38 px)', w: 38, cls: 'dark' },
+    { label: 'End screen (132 px)', w: 132, cls: 'navy' },
+    { label: 'Title scene (~240 px)', w: 240, cls: 'sky' },
+  ];
+  sizes.forEach(s => {
+    const f = document.createElement('figure');
+    f.innerHTML = `<div class="box ${s.cls}"><svg style="width:${s.w}px"></svg></div><figcaption>${s.label}</figcaption>`;
+    $('sizes').appendChild(f);
+    live.push(make(f.querySelector('svg'), 1.5));
+  });
+
+  const state = { moving: true, mood: '', paused: false, speed: 1, gain: 1.5, cheer: [] };
+  const all = fn => live.forEach(fn);
+  const apply = () => all(r => { r.moving = state.moving; r.mood(state.mood === 'hop' ? '' : state.mood); r.st.gain = state.gain; });
+  apply();
+
+  /* Clock */
+  let last = 0, simT = 0, groundX = 0;
+  const advance = dt => {
+    for (let left = dt; left > 1e-6; left -= SUB) { const d = Math.min(left, SUB); all(r => r.frame(d)); }
+    simT += dt;
+    state.cheer = state.cheer.filter(c => { if (simT >= c.at) { all(r => r.hop(c.k)); return false; } return true; });   // cheer hops run on sim time, so they slow down too
+    const st = hero.st;
+    $('hud').textContent = `t ${simT.toFixed(2)} s   stride ${((st.phase / (2 * Math.PI)) % 1).toFixed(2)}\nlean ${st.lean.toFixed(1)}°   bob ${st.bob.toFixed(1)}`;
+    if (state.moving) { groundX += dt * 190 * state.gain; ground.setAttribute('stroke-dashoffset', (groundX % 180).toFixed(1)); }
+  };
+  const tick = now => {
+    const dt = Math.min(.05, last ? (now - last) / 1000 : 0); last = now;
+    if (!state.paused) advance(dt * state.speed);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  /* Controls */
+  const press = (el, on) => el.setAttribute('aria-pressed', on ? 'true' : 'false');
+  const toggleCrawl = () => { state.moving = !state.moving; press($('crawl'), state.moving); apply(); };
+  const hop = () => all(r => r.hop());
+  const wave = () => all(r => r.wave());
+  const cheer = n => { const hops = [0, 1, 2, 4][n], k = [0, .6, .9, 1.25][n]; all(r => r.wave()); state.cheer = []; for (let i = 0; i < hops; i++) state.cheer.push({ at: simT + i * .68, k }); };
+  const setMood = m => { state.mood = m; document.querySelectorAll('#moods button').forEach(b => press(b, b.dataset.m === m)); apply(); };
+  const pause = () => { state.paused = !state.paused; press($('pause'), state.paused); };
+  const step = () => { state.paused = true; press($('pause'), true); advance(1 / 24); };   // one film frame
+
+  $('crawl').onclick = toggleCrawl; $('hop').onclick = hop; $('wave').onclick = wave;
+  $('pause').onclick = pause; $('step').onclick = step;
+  document.querySelectorAll('#cheers button').forEach(b => b.onclick = () => cheer(+b.dataset.n));
+  document.querySelectorAll('#moods button').forEach(b => b.onclick = () => setMood(b.dataset.m));
+  $('speed').oninput = e => { state.speed = +e.target.value; $('speedV').textContent = state.speed.toFixed(2) + '×'; };
+  $('gain').oninput = e => { state.gain = +e.target.value; $('gainV').textContent = state.gain.toFixed(2); apply(); };
+  $('gain').onchange = buildStrip;   // rebuild the strip when the slider is released
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    const k = e.key.toLowerCase();
+    if (k === 'c') toggleCrawl(); else if (k === 'h') hop(); else if (k === 'w') wave();
+    else if (k === 's') setMood(state.mood === 'sad' ? '' : 'sad'); else if (k === 'n') setMood(state.mood === 'nap' ? '' : 'nap');
+    else if (k === ' ') { e.preventDefault(); pause(); } else if (k === '.') step();
+  });
+
+  /* Crawl strip + onion skin: fresh rigs stepped to exact points in one stride, so the frames are repeatable. */
+  function frameAt(svg, i, n) {
+    const r = make(svg, state.gain); r.st.blinkAt = 1e9; r.moving = true;
+    const until = 3 + PERIOD * i / n;   // 3 s warm-up lets the springs settle into the cycle
+    for (let t = 0; t < until; t += SUB) r.frame(SUB);
+    return r;
+  }
+  function buildStrip() {
+    const N = 8, strip = $('strip'), onion = $('onion');
+    strip.innerHTML = ''; onion.innerHTML = '';
+    for (let i = 0; i < N; i++) {
+      const f = document.createElement('figure');
+      f.innerHTML = `<svg></svg><figcaption>${i}/${N} · ${(PERIOD * i / N).toFixed(2)} s</figcaption>`;
+      strip.appendChild(f);
+      frameAt(f.querySelector('svg'), i, N);
+      const o = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      o.style.opacity = (.12 + .5 * i / (N - 1)).toFixed(2);
+      onion.appendChild(o); frameAt(o, i, N);
+    }
+  }
+  buildStrip();
+})();
+</script>
+</body>
+</html>
