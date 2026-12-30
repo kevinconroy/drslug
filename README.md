@@ -33,6 +33,19 @@ The last problem of a round is for paper. It reads like a midterm question, with
 
 In Guided, an idea you're still learning comes up twice in a round, with other ideas in between. Each round also asks quick questions from a book section the level covers, so playing the levels covers the whole book.
 
+## Links
+
+| Link | Opens |
+|---|---|
+| `slugchemistry.com/#/level/lone` | A level. Add `?mode=exam` for Exam |
+| `slugchemistry.com/#/level/lone/H2O` | One question from it |
+| `slugchemistry.com/#/read/4.4` | The quiz for a section. `#/read/4` is the whole chapter |
+| `slugchemistry.com/#/round/lone/H2O,NH3,CH4` | Exactly these questions |
+| `slugchemistry.com/#/match/ions` | A Match up deck |
+| `slugchemistry.com/#/exam` | Practice exam. Its own copy button links to one exact exam |
+
+The game has a copy button for each of these. Questions with numbers in them get `?n=...`, so everyone sees the same numbers.
+
 ## Match up and Practice exam
 
 **Match up** is for facts you just have to know: ions, shapes, units, equations and key words, in 29 decks. Tap a word, then what goes with it. There's no timer, and pairs you miss come back. The decks are plain text in `js/facts.js`.
@@ -65,7 +78,17 @@ Mistakes and ideas go under **Issues**. There's a form for each, and the game li
 
 ## Saving
 
-Progress is saved in the browser. **Settings, Copy my save** gives you text you can paste into another browser.
+Progress is saved in the browser. **Settings, Copy my save** gives you text you can paste into another browser. **Earlier saves** goes back to a copy from before an update, from the start of a day, or from before you erased it.
+
+### Keep old saves working
+
+Saves and links hold ids, so never reuse or drop one. Add new quick questions at the end of a list. If you rename or remove a level, an idea or a question, say so in `js/ids.js`. Then record what's new with `node tests/ids.test.js --accept`. The tests stop an update that would break someone's progress.
+
+To change the save format, raise `FORMAT` in `js/save.js`, add a step to `UPGRADE`, and add a save from the last release to `tests/saves/`.
+
+### Save online
+
+GitHub Pages can't store anything, so a backup needs a small service. There's one ready in [`cloud/`](cloud/README.md) for Cloudflare's free plan.
 
 Safari can clear a site's saved data after seven days of use without a visit, so the AWS version also keeps a copy in the cloud. It starts by itself after the first level and gives a short code, like `K7QF-29TM-XWBA`, for picking up on another device. The code is the only key, and there are no logins. A save holds stars, scores and settings, and no names or emails.
 
@@ -103,7 +126,10 @@ The first run takes a few minutes and ends by printing the address. Run it again
     node tests/exam.test.js        # both forms of the practice exam, printed structures and lists
     node tests/paper.test.js       # the exam questions for paper: every one can be made and has a model answer
     node tests/review.test.js      # the review before each question: every idea has one, and it doesn't give away the answer
-    node tests/save.test.js        # saves: merging, damaged saves, two open tabs
+    node tests/save.test.js        # saves: merging, damaged saves, two open tabs, and real saves from old releases
+    node tests/ids.test.js         # no level, idea or question that was ever released has gone missing or been renumbered
+    node tests/links.test.js       # every level, question, section and deck has a link that opens it
+    node tests/cloud.test.js       # the online save service, with a real database
     node tests/chain.test.js       # chain mode: names, goals, and that every board has an answer
     python3 tests/atoms.check.py   # recomputes every number with separate constants
     node tests/table.test.js       # the periodic table, and which elements it points out
@@ -142,7 +168,10 @@ The first run takes a few minutes and ends by printing the address. Run it again
 | `js/sound.js` | Sound effects and music, all made in code |
 | `js/version.js` | What's new, as players see it |
 | `js/game.js` | Screens, drawing, scoring |
-| `js/save.js` | Saving, copying and backing up |
+| `js/save.js` | Saving, upgrading old saves, copying and backing up |
+| `js/ids.js` | What became of ids that were renamed or removed |
+| `js/links.js` | Links, the address bar and the copy buttons |
+| `cloud/` | Saves online, for Cloudflare |
 | `aws/` | The AWS setup |
 | `tools/make_big_molecules.py` | Made `js/big.js` with RDKit |
 

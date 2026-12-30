@@ -2,6 +2,18 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.10, December 30, 2026
+
+**Links, and progress that survives updates.**
+
+- **Links** (`js/links.js`): `#/level/lone`, `#/level/lone/H2O`, `#/read/4.4`, `#/round/lone/H2O,NH3`, `#/match/ions` and `#/exam/...`. A question's link carries its seed, so the numbers match. Copy buttons are on level cards, on each question, on results and on the exam. Opening a link leaves the round in progress alone and doesn't give stars.
+- The address follows the game, so Back goes to the first page and a reload carries on with the same question.
+- **The save format** (`js/save.js`) has a version number and upgrade steps. It keeps anything it doesn't recognize, so an old tab can't throw away what a newer version saved. It puts a copy aside at the start of each day, before each update, and before you erase or load anything. **Settings, Earlier saves** goes back to one.
+- **Ids never change** (`js/ids.js`): levels, ideas and questions are saved by id, and `tests/ids.json` lists every id released so far, 2,331 of them. `tests/ids.test.js` stops an update that drops or renumbers one. Checked against every release since 2.1: nothing was ever lost.
+- `tests/saves/` has real saves from seven old releases. Each one still opens with its stars, ideas, round and exam.
+- A practice exam keeps its pages as they were made, so a printed sheet always matches its key. A question being worked on paper is asked again only if an update changed it.
+- **Saves online** (`cloud/`): a small Cloudflare service that keeps a copy under a code. It's ready and tested, and off until its address goes in `js/config.js`.
+
 ## 2.9, December 30, 2026
 
 **Questions that look like her exams, and a second reader for every answer.**

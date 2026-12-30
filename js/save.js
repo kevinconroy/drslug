@@ -1,15 +1,39 @@
 /* Saving. Progress always lives in this browser, so the game works offline.
-   If js/config.js names a cloud address (see aws/), it's also backed up there under a short code. */
+   If js/config.js names a cloud address (see cloud/), it's also backed up there under a short code.
+
+   How a save survives updates:
+     v          which format it's in. To change the format, raise FORMAT and add a step to UPGRADE. A save goes through every step it hasn't had, in order.
+     ids        levels, ideas and questions are saved by id. js/ids.js says what became of an old one, and it's looked up every time a save is read.
+     the rest   anything this version doesn't know is kept as it is, so an old tab can't throw away what a newer version added.
+     earlier    a copy is put aside at the start of each day, before each update, and before you erase or load anything (KEY-old). Settings can go back to one.
+   tests/saves/ holds real saves from old releases, and tests/save.test.js checks that each one still opens with everything in it. */
 (function (root) {
-  const KEY = 'octet-grove-1', API = root.SLUG_CLOUD || '', NEW = () => ({ stars: {}, best: {}, rush: 0, sound: true, music: true, race: false, calm: false, chainOn: false, stats: {}, tricky: {}, test: null, pick: {}, built: {}, lewis: null, table: { rows: 0, info: '', tint: true }, know: {}, seen: {}, found: {}, run: null, at: 0, wiped: 0 });
+  const KEY = 'octet-grove-1', API = root.SLUG_CLOUD || '', FAR = /^https?:/.test(API), APP = (root.SLUG_INFO || {}).version || '', FORMAT = 3, NEW = () => ({ stars: {}, best: {}, rush: 0, sound: true, music: true, race: false, calm: false, chainOn: false, stats: {}, tricky: {}, test: null, pick: {}, built: {}, lewis: null, table: { rows: 0, info: '', tint: true }, know: {}, seen: {}, found: {}, run: null, at: 0, wiped: 0 });
   const words = a => Array.isArray(a) && a.every(k => typeof k === 'string'), round = r => { // a round in progress, or nothing if part of it is missing
-    if (!words(r.left) || !r.left.length || !words(r.keys) || !words(r.skills) || typeof r.name !== 'string') return false; ['by', 'log', 'again', 'brk', 'debt', 'rules', 'part', 'rev', 'ids', 'seed', 'write', 'wrote'].forEach(k => { if (!obj(r[k])) delete r[k]; }); if (!Array.isArray(r.missed)) delete r.missed; return true; };
+    if (!words(r.left) || !r.left.length || !words(r.keys) || !words(r.skills) || typeof r.name !== 'string') return false; ['by', 'log', 'again', 'brk', 'debt', 'rules', 'part', 'rev', 'ids', 'seed', 'write', 'wrote', 'sig'].forEach(k => { if (!obj(r[k])) delete r[k]; }); if (!Array.isArray(r.missed)) delete r.missed; return true; };
   const obj = x => x && typeof x === 'object' && !Array.isArray(x), read = k => { try { const v = JSON.parse(root.localStorage.getItem(k)); return obj(v) ? v : null; } catch (e) { return null; } };
+  const UPGRADE = { // d is the save as it was. Each step may assume the one before it has run
+    2: d => { if (obj(d.pick) && root.DATA) Object.entries(d.pick).forEach(([id, k]) => { const l = root.DATA.LEVELS.find(l => l.id === id); if (l && obj(k) && Array.isArray(k.skills) && l.skills.includes('count') && !k.skills.includes('count')) k.skills.unshift('count'); }); }, // counting electrons was new, so it's switched on where it belongs
+    3: () => {} // the first format that keeps what it doesn't know. Nothing to change
+  };
+  const vOf = d => Number.isInteger(d.v) && d.v > 0 ? d.v : 1;
+  function upgrade(d) { if (!obj(d)) return d; d = JSON.parse(JSON.stringify(d)); for (let v = vOf(d) + 1; v <= FORMAT; v++) { try { UPGRADE[v](d); } catch (e) {} d.v = v; } return d; }
+  const MINE = ('stars best rush sound music race calm chainOn stats tricky test pick built lewis table know seen found run at wiped revSeen rev paper match exam exams examPick readCh v app').split(' ');
+  /* Old ids become today's. Two that became one keep the better of the two. */
+  function rename(o) {
+    const N = (kind, id) => root.IDS ? root.IDS.now(kind, id) : id, place = k => k[0] === '§' ? (n => n && '§' + n)(N('section', k.slice(1))) : N('level', k), idea = k => k[0] === '§' ? place(k) : N('idea', k), q = k => N('question', k);
+    const each = (x, f, best) => { const r = {}; Object.entries(x).forEach(([k, v]) => { const n = f(k); if (n) r[n] = n in r && best ? best(r[n], v) : v; }); return r; }, list = (a, f) => [...new Set(a.map(f).filter(Boolean))];
+    o.stars = each(o.stars, place, (a, b) => a.map((x, i) => Math.max(x, b[i]))); o.best = each(o.best, place, Math.max); o.pick = each(o.pick, place); o.tricky = each(o.tricky, q); o.built = each(o.built, q); o.found = each(o.found, k => N('mol', k));
+    o.know = each(o.know, idea, (a, b) => a.n >= b.n ? a : b); Object.values(o.know).forEach(v => { v.k = v.k && q(v.k); }); if (o.revSeen) o.revSeen = each(o.revSeen, idea); if (o.match) o.match = each(o.match, k => N('deck', k), (a, b) => ({ ...a, ...b })); if (o.test) o.test.levels = list(o.test.levels, k => N('level', k)); if (o.examPick) o.examPick.parts = list(o.examPick.parts, k => N('part', k));
+    if (o.exam) { o.exam.L = o.exam.L.map(x => ({ ...x, key: /^(mc$|set:)/.test(x.key) ? x.key : q(x.key), lv: N('level', x.lv), idea: x.idea && idea(x.idea), ...(Array.isArray(x.mc) ? { mc: x.mc.map(m => Array.isArray(m) && typeof m[0] === 'string' ? m[0][0] === '@' ? [m[0], q(String(m[1])), idea(String(m[2]))] : [N('section', m[0]), m[1]] : null).filter(m => m && m[0]) } : {}) })).filter(x => x.key && x.lv); if (!o.exam.L.length) delete o.exam; }
+    const r = o.run; if (r) { if (typeof r.lv === 'string') r.lv = N('level', r.lv); ['keys', 'left', 'missed', 'pool'].forEach(k => { if (words(r[k])) r[k] = r[k].map(q).filter(Boolean); }); if (Array.isArray(r.did)) r.did = r.did.filter(x => obj(x) && typeof x.key === 'string').map(x => ({ ...x, key: q(x.key) })).filter(x => x.key); ['again', 'brk', 'seed', 'write', 'wrote', 'part', 'sig', 'ids'].forEach(k => { if (obj(r[k])) r[k] = each(r[k], q); }); if (obj(r.ids)) Object.keys(r.ids).forEach(k => { r.ids[k] = idea(String(r.ids[k])); }); if (obj(r.log)) r.log = each(r.log, idea); if (r.sec) r.sec = N('section', String(r.sec)); if (!r.left.length || r.lv === '' || r.sec === '') o.run = null; }
+    return o;
+  }
   let S = null, ok = true, timer = 0, say = null, repaint = null, dirty = false, busy = null;
 
   /* Make sure anything loaded from outside has the right shape, so a bad save can't break the game. */
   function clean(d) {
-    const o = NEW(), num = v => typeof v === 'number' && isFinite(v) && v >= 0 ? v : 0; if (!obj(d)) return o;
+    const o = NEW(), num = v => typeof v === 'number' && isFinite(v) && v >= 0 ? v : 0; o.v = FORMAT; if (!obj(d)) return o; d = upgrade(d); o.v = Math.max(FORMAT, vOf(d)); if (typeof d.app === 'string') o.app = d.app.slice(0, 20); if (num(d.readCh)) o.readCh = d.readCh;
     if (obj(d.stars)) Object.entries(d.stars).forEach(([k, v]) => { if (Array.isArray(v)) o.stars[k] = [0, 1, 2].map(i => Math.min(3, Math.floor(num(v[i])))); });
     if (obj(d.best)) Object.entries(d.best).forEach(([k, v]) => { o.best[k] = num(v); }); o.rush = num(d.rush);
     if (obj(d.stats)) Object.entries(d.stats).forEach(([k, v]) => { if (Array.isArray(v)) o.stats[k] = [num(v[0]), num(v[1])]; });
@@ -19,27 +43,38 @@
     if (obj(d.seen)) Object.keys(d.seen).forEach(k => { if (d.seen[k]) o.seen[k] = 1; });
     if (obj(d.revSeen)) { o.revSeen = {}; Object.keys(d.revSeen).forEach(k => { if (d.revSeen[k]) o.revSeen[k] = 1; }); } if (['new', 'off'].includes(d.rev)) o.rev = d.rev; if (['all', 'off'].includes(d.paper)) o.paper = d.paper;
     if (obj(d.found)) Object.keys(d.found).forEach(k => { if (d.found[k]) o.found[k] = 1; });
-    if (obj(d.know)) Object.entries(d.know).forEach(([k, v]) => { if (obj(v)) o.know[k] = { r: Math.min(3, Math.floor(num(v.r))), n: num(v.n), m: num(v.m), k: typeof v.k === 'string' ? v.k : '', gap: num(v.gap), due: num(v.due) }; });
+    if (obj(d.know)) Object.entries(d.know).forEach(([k, v]) => { if (obj(v)) o.know[k] = { ...v, r: Math.min(3, Math.floor(num(v.r))), n: num(v.n), m: num(v.m), k: typeof v.k === 'string' ? v.k : '', gap: num(v.gap), due: num(v.due) }; });
     if (obj(d.table)) o.table = { rows: [3, 4, 5].includes(d.table.rows) ? d.table.rows : 0, info: ['mass', 'val', 'ion', 'en', 'blk', 'none'].includes(d.table.info) ? d.table.info : '', tint: d.table.tint !== false };
     if (obj(d.built)) Object.keys(d.built).forEach(k => { if (d.built[k]) o.built[k] = 1; }); if (obj(d.lewis) && typeof d.lewis.kind === 'string' && [0, 1, 2, 3].includes(d.lewis.tier) && [0, 1, 2].includes(d.lewis.n)) o.lewis = { kind: d.lewis.kind, tier: d.lewis.tier, n: d.lewis.n, count: !!d.lewis.count, charge: !!d.lewis.charge };
     if (obj(d.test) && Array.isArray(d.test.levels) && Array.isArray(d.test.skills) && [0, 1, 2].includes(d.test.tier)) o.test = { ...d.test, n: [0, 1, 2, 3].includes(d.test.n) ? d.test.n : 1 }; if (obj(d.run) && round(d.run)) o.run = d.run; if (obj(d.match)) { o.match = {}; Object.entries(d.match).forEach(([k, v]) => { if (obj(v)) o.match[k] = Object.fromEntries(Object.entries(v).map(([t, n]) => [t, Math.min(3, Math.floor(num(n)))])); }); }
-    if (obj(d.exam) && Array.isArray(d.exam.L) && d.exam.L.length && d.exam.L.every(x => obj(x) && typeof x.key === 'string' && typeof x.lv === 'string' && typeof x.idea === 'string' && num(x.seed))) o.exam = { f: d.exam.f === 'book' ? 'book' : 'final', L: d.exam.L, marks: obj(d.exam.marks) ? d.exam.marks : {}, at: num(d.exam.at) }; if (Array.isArray(d.exams)) o.exams = d.exams.filter(e => obj(e) && num(e.of)).slice(-20).map(e => ({ at: num(e.at), got: num(e.got), of: num(e.of) })); if (obj(d.examPick) && Array.isArray(d.examPick.parts) && [0, 1, 2].includes(d.examPick.n)) o.examPick = { parts: d.examPick.parts.filter(x => typeof x === 'string'), n: d.examPick.n, f: d.examPick.f === 'book' ? 'book' : 'final' };
-    o.at = num(d.at); o.wiped = num(d.wiped); if (d.v) o.v = 2; return o;
+    if (obj(d.exam) && Array.isArray(d.exam.L) && d.exam.L.length && d.exam.L.every(x => obj(x) && typeof x.key === 'string' && typeof x.lv === 'string' && typeof x.idea === 'string' && num(x.seed))) o.exam = { ...d.exam, f: d.exam.f === 'book' ? 'book' : 'final', L: d.exam.L, marks: obj(d.exam.marks) ? d.exam.marks : {}, at: num(d.exam.at) }; if (Array.isArray(d.exams)) o.exams = d.exams.filter(e => obj(e) && num(e.of)).slice(-20).map(e => ({ at: num(e.at), got: num(e.got), of: num(e.of) })); if (obj(d.examPick) && Array.isArray(d.examPick.parts) && [0, 1, 2].includes(d.examPick.n)) o.examPick = { parts: d.examPick.parts.filter(x => typeof x === 'string'), n: d.examPick.n, f: d.examPick.f === 'book' ? 'book' : 'final' };
+    o.at = num(d.at); o.wiped = num(d.wiped); Object.keys(d).forEach(k => { if (!MINE.includes(k) && k !== '__proto__') o[k] = d[k]; }); return rename(o);
   }
   /* Two saves become one: best stars and scores from either, settings from whichever is newer. */
   function merge(a, b) {
     a = clean(a); b = clean(b); if (b.wiped > a.at) return b; if (a.wiped > b.at) return a; const [n, o] = a.at >= b.at ? [a, b] : [b, a], r = { ...o, ...n };
     r.stars = { ...o.stars }; Object.entries(n.stars).forEach(([k, v]) => { r.stars[k] = v.map((x, i) => Math.max(x, (o.stars[k] || [])[i] || 0)); });
     r.best = { ...o.best }; Object.entries(n.best).forEach(([k, v]) => { r.best[k] = Math.max(v, o.best[k] || 0); }); r.rush = Math.max(a.rush, b.rush);
-    r.stats = { ...o.stats }; Object.entries(n.stats).forEach(([k, v]) => { r.stats[k] = o.stats[k] && o.stats[k][1] > v[1] ? o.stats[k] : v; }); r.pick = { ...o.pick, ...n.pick }; r.seen = { ...o.seen, ...n.seen }; r.found = { ...o.found, ...n.found }; r.know = { ...o.know }; Object.entries(n.know).forEach(([k, v]) => { r.know[k] = o.know[k] && o.know[k].n > v.n ? o.know[k] : v; }); r.built = { ...o.built, ...n.built }; if (o.match || n.match) { r.match = { ...o.match }; Object.entries(n.match || {}).forEach(([k, v]) => { r.match[k] = { ...(r.match[k] || {}), ...v }; }); } if (o.exams || n.exams) r.exams = [...new Map([...(o.exams || []), ...(n.exams || [])].map(e => [e.at, e])).values()].sort((x, y) => x.at - y.at).slice(-20); if (n.exam) r.exam = n.exam; else delete r.exam; r.run = n.run || o.run; r.wiped = Math.max(a.wiped, b.wiped); return r;
+    r.stats = { ...o.stats }; Object.entries(n.stats).forEach(([k, v]) => { r.stats[k] = o.stats[k] && o.stats[k][1] > v[1] ? o.stats[k] : v; }); r.pick = { ...o.pick, ...n.pick }; r.seen = { ...o.seen, ...n.seen }; r.found = { ...o.found, ...n.found }; r.know = { ...o.know }; Object.entries(n.know).forEach(([k, v]) => { r.know[k] = o.know[k] && o.know[k].n > v.n ? o.know[k] : v; }); r.built = { ...o.built, ...n.built }; if (o.match || n.match) { r.match = { ...o.match }; Object.entries(n.match || {}).forEach(([k, v]) => { r.match[k] = { ...(r.match[k] || {}), ...v }; }); } if (o.exams || n.exams) r.exams = [...new Map([...(o.exams || []), ...(n.exams || [])].map(e => [e.at, e])).values()].sort((x, y) => x.at - y.at).slice(-20); if (n.exam) r.exam = n.exam; else delete r.exam; r.run = n.run || o.run; r.wiped = Math.max(a.wiped, b.wiped); r.v = Math.max(a.v, b.v); return r;
   }
   const put = () => { try { const t = JSON.stringify(S); root.localStorage.setItem(KEY, t); root.localStorage.setItem(KEY + '-copy', t); ok = true; } catch (e) { ok = false; } };
+  /* ---------- earlier saves, kept in case something goes wrong ---------- */
+  const count = d => Object.values(obj(d) && obj(d.stars) ? d.stars : {}).reduce((s, v) => s + (Array.isArray(v) ? Math.max(0, ...v.map(x => +x || 0)) : 0), 0), some = d => obj(d) && (count(d) > 0 || Object.keys(obj(d.know) ? d.know : {}).length > 0 || !!d.exam), MOST = { day: 3, update: 2, erase: 1, load: 1 };
+  const earlier = () => { try { const a = JSON.parse(root.localStorage.getItem(KEY + '-old')); return Array.isArray(a) ? a.filter(x => obj(x) && obj(x.save) && MOST[x.why]) : []; } catch (e) { return []; } };
+  function keep(why, d = read(KEY)) { // put a copy aside before something changes it
+    if (!some(d) || earlier().some(x => x.save.at === d.at && x.why === why)) return; const n = {}; let L = [{ at: Date.now(), why, app: typeof d.app === 'string' ? d.app : '', save: d }, ...earlier()].filter(x => (n[x.why] = (n[x.why] || 0) + 1) <= MOST[x.why]);
+    while (L.length) { try { root.localStorage.setItem(KEY + '-old', JSON.stringify(L)); return; } catch (e) { L.pop(); } } // out of room: let the oldest go
+  }
+  function back(i) { // go back to an earlier save. It counts as newer than everything before it, so another tab or the backup can't undo it
+    const x = earlier()[i]; if (!x) return false; keep('load', S); const d = clean(x.save); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, d); S.wiped = Date.now(); write(); if (repaint) repaint(); return true;
+  }
   function load() { // a second copy covers the rare case where the first one is damaged
-    S = clean(read(KEY) || read(KEY + '-copy')); mine = S.at || 0; try { root.localStorage.setItem(KEY + '-test', '1'); root.localStorage.removeItem(KEY + '-test'); } catch (e) { ok = false; } return S;
+    const d = read(KEY) || read(KEY + '-copy'), today = new Date().toDateString(); if (d) { if (vOf(d) < FORMAT || APP && d.app !== APP) keep('update', d); else if (!earlier().some(x => new Date(x.at).toDateString() === today)) keep('day', d); }
+    S = clean(d); mine = S.at || 0; try { root.localStorage.setItem(KEY + '-test', '1'); root.localStorage.removeItem(KEY + '-test'); } catch (e) { ok = false; } return S;
   }
   let mine = 0; // the time on the save this tab last read or wrote. A different time means another tab is open: keep the best of both
   function write() { const d = read(KEY); if (d && d.at && d.at !== mine) { if (!(d.wiped > (S.at || 0))) S.at = Date.now() + 1; const r = merge(S, d); // this tab’s settings are the newest, unless the other one erased everything
-      Object.keys(S).forEach(k => delete S[k]); Object.assign(S, r); } S.at = Date.now(); mine = S.at; put(); if (API) { dirty = true; clearTimeout(timer); timer = setTimeout(() => push(), 4000); } }
+      Object.keys(S).forEach(k => delete S[k]); Object.assign(S, r); } S.at = Date.now(); mine = S.at; if (APP) S.app = APP; put(); if (API) { dirty = true; clearTimeout(timer); timer = setTimeout(() => push(), 4000); } }
   function take(d) { const r = merge(S, d); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, r); put(); if (repaint) repaint(); }
 
   /* ---------- a save you can copy and paste ---------- */
@@ -48,27 +83,35 @@
 
   /* ---------- the cloud copy ---------- */
   const nice = c => c.replace(/(.{4})(?=.)/g, '$1-'), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-  let code = ''; const status = t => { if (say) say(t); };
-  async function call(method, body, as) { // CloudFront wants a fingerprint of whatever we send
-    const h = {}; if (as) h['x-save-code'] = as; if (body) { h['content-type'] = 'application/json'; h['x-amz-content-sha256'] = hex(await root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(body))); }
-    const r = await fetch(API, { method, headers: h, body, credentials: 'same-origin', cache: 'no-store', keepalive: !!body && body.length < 60000 }); if (r.status === 204) return null; if (r.status === 404) return { missing: 1 }; if (!r.ok) throw new Error(r.status); return r.json();
+  let code = ''; try { const c = root.localStorage.getItem(KEY + '-code') || ''; if (/^[2-9A-HJ-NP-Z]{12}$/.test(c)) code = c; } catch (e) {}
+  const own = c => { code = c; try { root.localStorage.setItem(KEY + '-code', c); } catch (e) {} }, status = t => { if (say) say(t); }, OLD = 'This page is older than your save. Reload it to update.';
+  async function call(method, body, as = code) {
+    const h = {}; if (as) h['x-save-code'] = as; if (body) h['content-type'] = 'application/json'; if (body && !FAR) { // CloudFront wants a fingerprint of whatever we send
+      h['x-amz-content-sha256'] = hex(await root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(body))); }
+    const r = await fetch(API, { method, headers: h, body, credentials: 'same-origin', cache: 'no-store', keepalive: !!body && body.length < 60000 }); if (r.status === 204) return null; if (r.status === 404) return { missing: 1 }; if (r.status === 409) return { newer: 1 }; if (!r.ok) throw new Error(r.status); return r.json();
   }
   const one = f => { busy = (busy || Promise.resolve()).then(f, f); return busy; }; // one request at a time
-  const pull = as => one(async () => { const r = await call('GET', null, as); if (r && r.missing) return false; if (r && r.code) { code = r.code; if (r.save) take(r.save); } status(); return !!(r && r.code); });
+  const pull = as => one(async () => { if (FAR && !as && !code) return false; const r = await call('GET', null, as || code); if (r && r.missing) return false; if (r && r.code) { own(r.code); if (r.save) take(r.save); } status(); return !!(r && r.code); });
   const push = quick => one(async () => { // read what's there first, so two devices never overwrite each other
-    if (!dirty) return; dirty = false; try { if (!quick) { const got = await call('GET'); if (got && got.save) take(got.save); } const { run, ...d } = S, r = await call('PUT', JSON.stringify(d)); if (r && r.code) code = r.code; status('Backed up just now.'); }
+    if (!dirty) return; dirty = false; try { if (!quick && (code || !FAR)) { const got = await call('GET'); if (got && got.save) take(got.save); } const { run, ...d } = S, r = await call('PUT', JSON.stringify(d)); if (r && r.newer) return status(OLD); if (r && r.code) own(r.code); status('Backed up just now.'); }
     catch (e) { dirty = true; status('Couldn’t reach the backup. It will try again.'); clearTimeout(timer); timer = setTimeout(() => push(), 60000); } });
 
   function ui({ $, paint }) {
-    repaint = paint; const now = () => !ok ? 'This browser is blocking saves, so progress is lost when you close the page. Copy your save to keep it.' : API ? code ? '' : 'Saved in this browser. The backup starts when you finish a level.' : 'Saved in this browser.';
-    say = t => { $('svNow').textContent = t || now(); $('svCode').hidden = !code; $('svCode').innerHTML = code ? `Your save code: <b>${nice(code)}</b>. Type it on another phone or computer to pick up where you left off.` : ''; }; say();
+    repaint = paint; const now = () => S.v > FORMAT ? OLD : !ok ? 'This browser is blocking saves, so progress is lost when you close the page. Copy your save to keep it.' : API ? code ? '' : 'Saved in this browser. The backup starts when you finish a level.' : 'Saved in this browser.';
+    say = t => { $('svNow').textContent = t || now(); $('svCode').hidden = !code; $('svCode').innerHTML = code ? `Your save code: <b>${nice(code)}</b>. Type it on another phone or computer to pick up where you left off, or <button class="lkB" id="svLink">${root.LINKS && root.LINKS.phone() ? 'send yourself a link' : 'copy a link'}</button> that opens it.` : ''; const b = $('svLink'); if (b) b.onclick = () => root.LINKS.send(b, { page: 'save', code }, 'My save in Dr. Slug’s Chemistry'); $('svOld').hidden = !earlier().length; }; say();
     const show = (v, ask) => { const T = $('svText'); $('svBox').hidden = false; T.value = v; T.readOnly = !ask; $('svUse').hidden = !ask; $('svHow').textContent = ask ? (API ? 'Type a save code, or paste a copied save.' : 'Paste a copied save.') : 'Select all of this and copy it somewhere safe.'; T.focus(); if (!ask) T.select(); };
     $('svCopy').onclick = async () => { const t = pack(); show(t); try { await navigator.clipboard.writeText(t); $('svHow').textContent = 'Copied. Paste it into a note or a message to yourself.'; } catch (e) {} };
     $('svLoad').onclick = () => show('', true);
-    $('svUse').onclick = async () => { const t = $('svText').value.trim(), d = unpack(t), c = t.toUpperCase().replace(/[^0-9A-Z]/g, ''); if (d) { S.wiped = d.wiped = 0; take(d); write(); $('svBox').hidden = true; return say('Loaded. Your best stars from both are kept.'); }
-      if (API && /^[2-9A-HJ-NP-Z]{12}$/.test(c)) { say('Looking…'); try { if (await pull(c)) { dirty = true; push(); $('svBox').hidden = true; return say('Loaded. Your best stars from both are kept.'); } return say('No save has that code. Check it and try again.'); } catch (e) { return say('Couldn’t reach the backup. Try again in a minute.'); } } say('That doesn’t look like a save. Check that you copied all of it.'); };
+    const WHY = { day: 'Start of the day', update: 'Before an update', erase: 'Before you erased it', load: 'Before you loaded another one' }, list = () => { const L = $('svList'); L.innerHTML = earlier().map((x, i) => `<button class="secb old" data-i="${i}"><span><b>${new Date(x.save.at || x.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</b><small>${WHY[x.why]}</small></span><span>${count(x.save)} star${count(x.save) === 1 ? '' : 's'}</span></button>`).join('');
+      L.querySelectorAll('button').forEach(b => { b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.lastChild.textContent = 'Tap again to go back to it'; return; } if (back(+b.dataset.i)) { L.hidden = true; say('Done. The save you had before is under Earlier saves.'); } }; }); };
+    $('svOld').onclick = () => { const L = $('svList'); L.hidden = !L.hidden; if (!L.hidden) list(); };
+    api.link = c => { if (!API) return false; if (c === code) { say(); return true; } show(nice(c), true); $('svHow').textContent = some(S) ? 'This link opens a save. Loading it adds its stars to the ones on this device.' : 'This link opens a save. Load it to pick up where it left off.'; $('svUse').scrollIntoView({ block: 'nearest' }); return true; }; api.tell = say;
+    $('svUse').onclick = async () => { const t = $('svText').value.trim(), d = unpack(t), c = t.toUpperCase().replace(/[^0-9A-Z]/g, ''); if (d) { keep('load', S); S.wiped = d.wiped = 0; take(d); write(); $('svBox').hidden = true; return say('Loaded. Your best stars from both are kept.'); }
+      if (API && /^[2-9A-HJ-NP-Z]{12}$/.test(c)) { say('Looking…'); keep('load', S); try { if (await pull(c)) { $('svBox').hidden = true; dirty = true; await push(); return say('Loaded. Your best stars from both are kept.'); } return say('No save has that code. Check it and try again.'); } catch (e) { return say('Couldn’t reach the backup. Try again in a minute.'); } } say('That doesn’t look like a save. Check that you copied all of it.'); };
     if (API) { pull().catch(() => {}); addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && dirty) { clearTimeout(timer); push(true); } }); addEventListener('online', () => { if (dirty) push(); }); }
   }
-  const nudge = () => { if (API) { dirty = true; clearTimeout(timer); push(); } if (API && navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {}); };
-  root.SAVE = { load, write, ui, nudge, clean, merge, pack, unpack };
+  const nudge = () => { if (API) { dirty = true; clearTimeout(timer); push(); } if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {}); };
+  /* Something big that belongs to this browser only and isn't worth backing up, like the pages of an exam in progress. Leave v out to read it. */
+  const side = (name, v) => { const k = `${KEY}-${name}`; if (v === undefined) return read(k); try { if (v) root.localStorage.setItem(k, JSON.stringify(v)); else root.localStorage.removeItem(k); return true; } catch (e) { return false; } };
+  const api = root.SAVE = { link: () => false, tell: () => {}, load, write, ui, nudge, clean, merge, pack, unpack, upgrade, keep, earlier, back, side, count, FORMAT, APP };
 })(globalThis);

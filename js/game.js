@@ -9,7 +9,6 @@
 
   /* ---------- saved progress ---------- */
   const S = SAVE.load(), save = () => SAVE.write(S);
-  if (!S.v) { Object.entries(S.pick).forEach(([id, k]) => { const l = LEVELS.find(l => l.id === id); if (l && l.skills.includes('count') && !k.skills.includes('count')) k.skills.unshift('count'); }); S.v = 2; } // the electron count is new, so switch it on where it belongs
   const calm = () => S.calm || matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   /* ---------- small drawings ---------- */
@@ -28,11 +27,12 @@
   const bestOf = id => { const s = S.stars[id] || []; let t = -1; s.forEach((v, i) => { if (v) t = i; }); return { t, n: t < 0 ? 0 : s[t] }; };
   /* Suggest from the furthest level finished: repeat it if it was shaky, else move on. Skipped levels come back at the end. */
   const nextLevel = () => { const top = LEVELS.filter(l => bestOf(l.id).n).pop(); if (!top) return LEVELS[0]; if (bestOf(top.id).n < 2) return top; return LEVELS.slice(top.n).find(l => bestOf(l.id).n < 2) || LEVELS.find(l => bestOf(l.id).n < 2) || LEVELS.find(l => bestOf(l.id).n < 3 || bestOf(l.id).t < 2) || top; };
-  const KEEP = ['seed', 'write', 'wrote', 'part', 'rev', 'mode', 'name', 'skills', 'pool', 'n', 'keys', 'of', 'score', 'chain', 'got', 'max', 'by', 'missed', 'solved', 'angN', 'rules', 'off', 'sec', 'again', 'brk', 'debt', 'log', 'ids', 'left0', 'cleared'];
+  const KEEP = ['did', 'seed', 'write', 'wrote', 'sig', 'part', 'rev', 'mode', 'name', 'skills', 'pool', 'n', 'keys', 'of', 'score', 'chain', 'got', 'max', 'by', 'missed', 'solved', 'angN', 'rules', 'off', 'sec', 'again', 'brk', 'debt', 'log', 'ids', 'left0', 'cleared'];
   function park() { // save the round so closing the page doesn't lose it
-    if (!G || G.won) return; const s = G.pi >= 0 && G.phs && G.at0 ? leaving() : null; S.run = { ...Object.fromEntries(KEEP.map(k => [k, G[k]])), ...(s ? { ...s.tot, part: { ...G.part, [G.key]: s.part } } : {}) }; S.run.lv = G.lv && G.lv.id; S.run.tier = G.tierN; S.run.left = [G.key, ...G.queue]; save();
+    if (!G || G.won || G.guest) return; const s = G.pi >= 0 && G.phs && G.at0 ? leaving() : null; S.run = { ...Object.fromEntries(KEEP.map(k => [k, G[k]])), ...(s ? { ...s.tot, part: { ...G.part, [G.key]: s.part } } : {}) }; S.run.lv = G.lv && G.lv.id; S.run.tier = G.tierN; S.run.left = [G.key, ...G.queue]; save();
   }
   const real = k => typeof k === 'string' && !!(k.includes(':') ? CARDS.has(k) : COMPOUNDS[k]), runOK = r => !!r && Array.isArray(r.left) && r.left.length > 0 && r.left.every(real) && Array.isArray(r.keys) && r.keys.every(real) && r.mode !== 'rush' && (r.lv ? r.lv === 'chain' || LEVELS.some(l => l.id === r.lv) : typeof r.name === 'string'); // a save from an older version may name things that are gone
+  const mend = r => { if (!r) return null; ['left', 'keys', 'missed', 'pool'].forEach(k => { if (Array.isArray(r[k])) r[k] = r[k].filter(real); }); if (r.did) r.did = Array.isArray(r.did) ? r.did.filter(x => x && real(x.key)) : []; return runOK(r) ? r : null; }; S.run = mend(S.run);
   const titleOf = lv => lv.n ? `${lv.n}. ${lv.name}` : lv.name;
   function resume() { const r = S.run, lv = r.lv === 'chain' ? CHAIN.LEVEL : LEVELS.find(l => l.id === r.lv); start({ mode: r.mode, name: lv ? titleOf(lv) : r.name, skills: r.skills, pool: r.pool, n: r.n, keys: r.keys, tier: mode2(r.tier), lv }, r); }
   const NAME = { read: 'Reading', paper: 'On paper', link: 'Chain mode', count: 'Electron count', build: 'Structure', ...Object.fromEntries(SKILLS.map(s => [s.k, s.name])), flip: 'Resonance', energy: 'Bond energy', orbit: 'Sigma and pi', line: 'Line drawings', paint: 'Polar parts', hbond: 'Hydrogen bonds', force: 'Forces', react: 'Reactions', light: 'Light', atom: 'Atoms', level: 'Energy levels', config: 'Orbitals', trend: 'Trends', ion: 'Ions', pull: 'Bond polarity', name: 'Names', mo: 'Molecular orbitals', heat: 'Motion', unit: 'Measuring', mole: 'Moles', formula: 'Formulas', conc: 'Solutions', type: 'Reaction types', ...(globalThis.PACK ? PACK.skills : {}) };
@@ -70,11 +70,12 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   const rungs = r => `<i class="rg" role="img" aria-label="${['New', 'Right once in Guided', 'Right twice in Guided', 'Right in Exam'][r]}">${[0, 1, 2].map(i => `<b class="${i < r ? 'on' : ''}"></b>`).join('')}</i>`;
   const factRow = lv => { const F = COACH.FACTS[lv.id]; if (!F) return ''; const r = Math.min(...F.map(n => COACH.rung(S.know, '§' + n))), some = F.length > 4 ? `${F[0]} to ${F[F.length - 1]}` : F.join(', ').replace(/, ([^,]*)$/, ' and $1'); return `<li>${rungs(r)}<span>Key facts from ${some}</span></li>`; };
   const album = () => { const all = Object.keys(CHAIN.MOLS), n = all.filter(k => S.found[k]).length; return `<details class="grp"><summary>Molecules you’ve made: ${n} of ${all.length}</summary><div class="lst album">${all.map(k => S.found[k] ? `<span title="${CHAIN.MOLS[k][1]}">${CHAIN.sub(k, 1)} <small>${CHAIN.MOLS[k][1]}</small></span>` : '').join('')}${n < all.length ? `<span class="more">${all.length - n} still to find</span>` : ''}</div></details>`; };
-  function sheet(lv) {
+  function sheet(lv, mode) { // mode: from a link that asks for one
+    LINKS.show(lv ? lv.id === 'chain' ? { page: 'chain' } : { page: 'level', lv: lv.id, mode } : { page: 'test' }, lv ? lv.n ? `Level ${lv.n}, ${lv.name}` : lv.name : 'Build a test');
     const T = S.test || { levels: ['lone', 'multi', 'angle'], skills: ['count', 'lone', 'angle'], tier: 2, n: 1 }, NS = [5, 10, 15, 20];
-    const pk = lv && S.pick[lv.id], on = lv ? (pk ? pk.skills : lv.skills) : T.skills, top = lv && bestOf(lv.id), tier = lv ? top.n === 3 && top.t < 2 ? 2 : mode2(pk && pk.tier) : mode2(T.tier);
+    const pk = lv && S.pick[lv.id], on = lv ? (pk ? pk.skills : lv.skills) : T.skills, top = lv && bestOf(lv.id), tier = mode ? mode === 'exam' ? 2 : 0 : lv ? top.n === 3 && top.t < 2 ? 2 : mode2(pk && pk.tier) : mode2(T.tier);
     $('sheetIn').innerHTML = `<h2 id="shT">${lv ? titleOf(lv) : 'Build a test'}</h2>` +
-      (lv ? `<p>${lv.teach}</p>${lv.bonus ? `<p><b>${lv.bonus}</b></p>` : ''}<div><h3>Clear the tube by getting each idea right</h3><ul class="ideas">${COACH.of(lv.id).map(i => `<li>${rungs(COACH.rung(S.know, i.id))}<span>${i.name}</span></li>`).join('')}${factRow(lv)}</ul></div>${lv.id === 'chain' ? album() : ''}<p><a href="${lv.url}">${lv.sec ? 'Read section ' + lv.sec : 'Open the book'}</a></p>${MATCH.forLevel(lv.id).length ? `<div><h3>Warm up with Match up</h3><div class="warms">${MATCH.forLevel(lv.id).slice(0, 2).map(d => `<button class="warm" data-d="${d.id}">${d.name}</button>`).join('')}</div></div>` : ''}`
+      (lv ? `<p>${lv.teach}</p>${lv.bonus ? `<p><b>${lv.bonus}</b></p>` : ''}<div><h3>Clear the tube by getting each idea right</h3><ul class="ideas">${COACH.of(lv.id).map(i => `<li>${rungs(COACH.rung(S.know, i.id))}<span>${i.name}</span></li>`).join('')}${factRow(lv)}</ul></div>${lv.id === 'chain' ? album() : ''}<p class="lkR"><a href="${lv.url}">${lv.sec ? 'Read section ' + lv.sec : 'Open the book'}</a><button class="lkB" id="shLink">${LINKS.phone() ? 'Share this level' : 'Copy a link to this level'}</button></p>${MATCH.forLevel(lv.id).length ? `<div><h3>Warm up with Match up</h3><div class="warms">${MATCH.forLevel(lv.id).slice(0, 2).map(d => `<button class="warm" data-d="${d.id}">${d.name}</button>`).join('')}</div></div>` : ''}`
         : `<p>Pick your topics.</p><div><h3>Topics</h3><div id="pT">${PARTS.map(p => `<details class="grp" ${p.ids.some(i => T.levels.includes(i)) ? 'open' : ''}><summary>${p.name}</summary><div class="pick">${p.ids.map(i => LEVELS.find(l => l.id === i)).map(l => `<label><input type="checkbox" id="t_${l.id}" value="${l.id}" ${T.levels.includes(l.id) ? 'checked' : ''}><span>${l.n}. ${l.name}<small>${l.sec ? 'OpenStax ' + l.sec : 'A mix of everything'}</small></span></label>`).join('')}</div></details>`).join('')}</div></div>`) +
       (lv && lv.kind ? '' : `<div><h3>Skills to practice</h3>${lv ? '' : '<p style="margin:-4px 0 8px;font-size:15px">For Lewis structures and shapes.</p>'}<div class="pick" id="pS">${SKILLS.map(s => `<label><input type="checkbox" id="s_${s.k}" value="${s.k}" ${on.includes(s.k) ? 'checked' : ''}><span>${s.name}</span></label>`).join('')}</div></div>`) +
       `<div><h3>Mode</h3><div class="pick">${tierSeg(tier, lv && lv.modes)}</div></div>` +
@@ -92,13 +93,15 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
       if (lv) keys = (r.tier === 0 && lv.id !== 'chain' ? COACH.drill : COACH.plan)(lv, S.know, diff);
       else { let p = shuffle(r.pool); while (p.length < r.n) p = p.concat(shuffle(r.pool)); keys = p.slice(0, r.n).sort((a, b) => item(a).d - item(b).d); }
       start({ ...r, mode: lv ? 'level' : 'test', keys }); };
-    $('sheet').showModal(); $('sheet').scrollTop = 0;
+    if ($('shLink')) $('shLink').onclick = e => { const x = $('sheetIn').querySelector('[name=tier]:checked'); LINKS.send(e.currentTarget, lv.id === 'chain' ? { page: 'chain' } : { page: 'level', lv: lv.id, mode: x && x.value === '2' ? 'exam' : '' }, titleOf(lv)); };
+    if (!$('sheet').open) $('sheet').showModal(); $('sheet').scrollTop = 0;
   }
   /* ---------- just Lewis structures ---------- */
   const poolOf = id => { const l = LEVELS.find(l => l.id === id); return [...new Set([...l.pool, l.boss])].filter(k => !k.includes(':')); };
   const KINDS = [['mix', 'Easy to hard', 'A bit of everything'], ['single', 'Single bonds', 'H₂O, NH₃, CH₄'], ['multi', 'Double and triple', 'CO₂, N₂, HCN'], ['chains', 'Longer chains', 'CH₃OH, C₂H₆'], ['ions', 'Ions', 'NO₃⁻, NH₄⁺'], ['rules', 'Rule breakers', 'BF₃, SF₆']];
   const ofKind = k => k === 'single' ? [...new Set([...poolOf('first'), ...poolOf('lone')])] : k === 'ions' ? Object.keys(COMPOUNDS).filter(x => C.get(x).q && C.get(x).centers.length) : k === 'mix' ? [...new Set(['single', 'multi', 'chains', 'ions', 'rules'].flatMap(ofKind))] : poolOf(k);
   function lewis() {
+    LINKS.show({ page: 'lewis' }, 'Lewis structures');
     const L = { kind: 'mix', n: 0, count: true, charge: false, ...(S.lewis && KINDS.some(k => k[0] === S.lewis.kind) ? S.lewis : {}), tier: mode2(S.lewis && S.lewis.tier) }, NS = [5, 10, 20], built = Object.keys(COMPOUNDS).filter(k => S.built[k]);
     $('sheetIn').innerHTML = `<h2 id="shT">Lewis structures</h2><p>Just building. Count the electrons, join the atoms, place every pair.</p>
       <div><h3>Which ones?</h3><div class="pick" id="lwK">${KINDS.map(([k, n, w], i) => `<label><input type="radio" name="lwk" value="${k}" ${k === L.kind ? 'checked' : ''}><span>${n}<small>${w}</small></span></label>`).join('')}</div></div>
@@ -111,7 +114,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     const go = (keys, l) => { $('sheet').close(); start({ mode: 'lewis', name: 'Lewis structures', keys, skills: [...(l.count ? ['count'] : []), 'lone', ...(l.charge ? ['charge'] : [])], tier: l.tier }); };
     $('shGo').onclick = () => { const l = read(), n = NS[l.n]; let p = shuffle(ofKind(l.kind)); p.sort((a, b) => !!S.built[a] - !!S.built[b]); while (p.length < n) p = p.concat(shuffle(ofKind(l.kind))); go(p.slice(0, n).sort((a, b) => C.get(a).d - C.get(b).d), l); };
     $('sheetIn').querySelectorAll('.chipset button').forEach(b => b.onclick = () => go([b.dataset.k], read()));
-    $('sheet').showModal(); $('sheet').scrollTop = 0;
+    if (!$('sheet').open) $('sheet').showModal(); $('sheet').scrollTop = 0;
   }
 
   /* ---------- I just read... : a quiz for any section or chapter ---------- */
@@ -121,6 +124,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     const skip = /^(i|just|read|the|a|an|on|about|of|and|section|sections|chapter|we|did|finished|quiz|me|for|to|in|my)$/, w = q.split(/[^a-z0-9₀-₉-]+/).filter(x => x && !skip.test(x)).map(x => x.length > 4 ? x.replace(/(ing|ies|es|s)$/, '') : x); if (!w.length) return null; const all = SECTIONS.filter(s => w.every(x => s.words.includes(x))); return all.length ? all : SECTIONS.filter(s => w.some(x => x.length > 3 && s.words.includes(x)));
   }
   function readList(q = '') {
+    LINKS.show({ page: 'read' }, 'I just read');
     $('sheetIn').innerHTML = `<h2 id="shT">What did you just read?</h2><p>Pick a section or a whole chapter of Atoms First, and play a level built from it.</p><input type="search" id="rdQ" placeholder="Try 4.4, chapter 3 or resonance" aria-label="Search sections" autocomplete="off" value=""><div id="rdL"></div>`;
     const btn = s => { const b = bestOf(secId(s)); return `<button class="secb" data-n="${s.n}"><b>${s.n}</b><span>${s.t}</span><span class="stars" role="img" aria-label="${b.n} of 3 stars">${stars(b.n)}</span></button>`; };
     const paint = q => { const hit = q.trim() ? find(q) : null; $('rdL').innerHTML = hit ? hit.length ? hit.map(btn).join('') : '<p>Nothing matches. Try a section number, like 4.4.</p>' : BOOK.map(c => { const l = secs(c.n); if (!l.length) return ''; const b = bestOf(secId(c.n)); return `<details class="grp" ${S.readCh === c.n ? 'open' : ''}><summary>${c.n}. ${c.name}</summary>${l.length > 1 ? `<button class="secb all" data-ch="${c.n}"><b>All</b><span>The whole chapter</span><span class="stars" role="img" aria-label="${b.n} of 3 stars">${stars(b.n)}</span></button>` : ''}${l.map(btn).join('')}</details>`; }).join('') + (gone => gone.length ? `<p style="font-size:14px">Chapters ${gone[0]} to ${gone[gone.length - 1]} aren’t in the game yet.</p>` : '')(BOOK.filter(c => !secs(c.n).length).map(c => c.n));
@@ -128,12 +132,14 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     $('rdQ').value = q; paint(q); $('rdQ').oninput = e => paint(e.target.value); if (!$('sheet').open) $('sheet').showModal(); $('sheet').scrollTop = 0; const here = !q && $('rdL').querySelector('details[open]'); if (here) here.scrollIntoView({ block: 'start' });
   }
   const label = k => k.startsWith('q:') ? 'Quick questions' : k.includes(':') ? '' : 'Structures to draw';
-  function readSheet(s) {
-    const whole = typeof s === 'number', L = whole ? secs(s) : [s], title = whole ? `Chapter ${s}` : s.n, name = whole ? BOOK.find(c => c.n === s).name : s.t, id = secId(whole ? s : s.n), pk = S.pick[id], tier = mode2(pk && pk.tier), keysN = new Set(L.flatMap(x => x.keys)).size, NS = [5, 10].filter((n, i) => !i || keysN > 5); S.readCh = whole ? s : s.ch;
+  function readSheet(s, mode) {
+    LINKS.show({ page: 'read', sec: typeof s === 'number' ? String(s) : s.n, mode }, typeof s === 'number' ? `Chapter ${s}` : `${s.n}, ${s.t}`);
+    const whole = typeof s === 'number', L = whole ? secs(s) : [s], title = whole ? `Chapter ${s}` : s.n, name = whole ? BOOK.find(c => c.n === s).name : s.t, id = secId(whole ? s : s.n), pk = S.pick[id], tier = mode ? mode === 'exam' ? 2 : 0 : mode2(pk && pk.tier), keysN = new Set(L.flatMap(x => x.keys)).size, NS = [5, 10].filter((n, i) => !i || keysN > 5); S.readCh = whole ? s : s.ch;
     const kinds = [...new Set(L.flatMap(x => x.keys).map(label).filter(Boolean))], hands = L.flatMap(x => x.keys).some(k => k.includes(':') && !k.startsWith('q:'));
     $('sheetIn').innerHTML = `<button class="backb" id="rdBack">All sections</button><h2 id="shT">${title}<small class="sub2">${name}</small></h2><p>${[...(hands ? ['Hands-on steps'] : []), ...kinds].join(', ').toLowerCase().replace(/^./, c => c.toUpperCase())}.${whole ? ' A mix from every section.' : ` <a href="${s.url}" target="_blank" rel="noopener">Read ${s.n} again</a>`}</p>
       <div><h3>Mode</h3><div class="pick">${tierSeg(tier)}</div></div>${NS.length > 1 ? `<div><h3>How long</h3><div class="pick">${seg('num', [{ name: 'Quick check', what: '5 rounds' }, { name: 'Full drill', what: '10 rounds' }], 0)}</div></div>` : ''}
-      <div class="row"><button class="big" id="shGo">Quiz me</button></div>`;
+      <p class="lkR"><button class="lkB" id="shLink">${LINKS.phone() ? 'Share this quiz' : 'Copy a link to this quiz'}</button></p><div class="row"><button class="big" id="shGo">Quiz me</button></div>`;
+    $('shLink').onclick = e => LINKS.send(e.currentTarget, { page: 'read', sec: whole ? String(s) : s.n }, `${title} ${name}`);
     $('rdBack').onclick = () => readList(); $('shGo').onclick = () => { const t = +$('sheetIn').querySelector('[name=tier]:checked').value, nn = $('sheetIn').querySelector('[name=num]:checked'), n = nn ? NS[+nn.value] : 5; S.pick[id] = { skills: [], tier: t }; save();
       const bags = shuffle(L.map(x => { const q = shuffle(x.keys.filter(k => k.startsWith('q:'))), r = shuffle(x.keys.filter(k => !k.startsWith('q:'))), o = []; while (q.length || r.length) { if (r.length) o.push(r.pop()); if (r.length) o.push(r.pop()); if (q.length) o.push(q.pop()); } return whole ? shuffle(o) : o; })), keys = []; // take turns, so every section gets its share
       for (let i = 0; keys.length < n && bags.some(b => b.length); i++) { const b = bags[i % bags.length]; if (b.length) { const k = b.shift(); if (!keys.includes(k)) keys.push(k); } }
@@ -141,9 +147,10 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (!$('sheet').open) $('sheet').showModal(); $('sheet').scrollTop = 0;
   }
   $('goLewis').onclick = lewis; $('goChain').onclick = () => sheet(CHAIN.LEVEL); $('goRead').onclick = () => readList();
-  $('goTest').onclick = () => sheet(null); $('goMatch').onclick = () => { $('match').classList.toggle('still', calm()); MATCH.open(); }; $('goExam').onclick = () => EXAM.open();
-  MATCH.init({ S, save, nudge: SAVE.nudge, calm, sfx: (n, v) => SFX.play(n, v), play: lv => sheet(lv) });
-  EXAM.init({ S, save, nudge: SAVE.nudge, diff, sfx: (n, v) => SFX.play(n, v), closed: () => { if (!G) paintMap(); }, seeded: (n, fn) => seeded(n, fn), quest: (key, seed, skills) => { // a problem as it reads on paper, with the numbers its seed gives
+  $('goTest').onclick = () => sheet(null); $('goMatch').onclick = () => { LINKS.show({ page: 'match' }, 'Match up'); $('match').classList.toggle('still', calm()); MATCH.open(); }; $('goExam').onclick = () => { LINKS.show({ page: 'exam' }, 'Practice exam'); EXAM.open(); };
+  const gone = () => { if (!G && !document.querySelector('dialog[open]') && !$('map').hidden) LINKS.show(null); }; $('sheet').addEventListener('close', gone); // closed a card without starting anything
+  MATCH.init({ closed: gone, S, save, nudge: SAVE.nudge, calm, sfx: (n, v) => SFX.play(n, v), play: lv => sheet(lv) });
+  EXAM.init({ side: SAVE.side, app: SAVE.APP, S, save, nudge: SAVE.nudge, diff, sfx: (n, v) => SFX.play(n, v), closed: () => { if (!G) paintMap(); gone(); }, share: (b, o, n) => LINKS.send(b, o, n), phone: LINKS.phone, seeded: (n, fn) => seeded(n, fn), quest: (key, seed, skills) => { // a problem as it reads on paper, with the numbers its seed gives
     if (!real(key)) return null; const it = item(key), was = G; return seeded(seed, () => { const z = it.card ? it.make() : null; let phs = z && z.phases; if (!z) { G = { skills, tierN: 2, tier: TIERS[2], mode: 'exam' }; try { phs = phases(it); } finally { G = was; } } return PAPER.of(key, { phases: phs, card: z, skills }); }); },
     fix: ids => { const used = [], own = {}, keys = [0, 1].flatMap(n => ids.map(id => { const k = COACH.example(COACH.ALL[id], S.know, diff, used, !n); if (k) { used.push(k); own[k] = id; } return k; })).filter(Boolean); start({ mode: 'review', name: 'What you missed', keys, ids: own, skills: ['lone', 'charge', 'shape'], tier: 0 }); } });
   $('goDue').onclick = () => { const r = COACH.review(S.know, diff); if (!r.length) return; const ids = {}; r.forEach(k => { ids[k] = COACH.due(S.know).find(id => COACH.ALL[id].keys.includes(k) && !Object.values(ids).includes(id)); }); start({ mode: 'review', name: 'Quick review', keys: r, skills: ['lone'], ids, tier: 0 }); };
@@ -156,7 +163,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   $('oSlug').onchange = e => { S.race = e.target.checked; save(); }; $('oCalm').onchange = e => { S.calm = e.target.checked; save(); }; $('oRev').onchange = e => { S.rev = e.target.value === 'all' ? undefined : e.target.value; save(); };
   $('oPaper').onchange = e => { S.paper = e.target.value || undefined; save(); }; $('oChain').onchange = e => { S.chainOn = e.target.checked; save(); paintMap(); };
   $('wipe').onclick = e => { if (e.target.textContent !== 'Tap again to erase') return e.target.textContent = 'Tap again to erase';
-    Object.assign(S, { stars: {}, best: {}, rush: 0, stats: {}, tricky: {}, pick: {}, built: {}, know: {}, run: null, wiped: Date.now() }); save(); paintMap(); e.target.textContent = 'Erased'; };
+    SAVE.keep('erase', S); Object.assign(S, { stars: {}, best: {}, rush: 0, stats: {}, tricky: {}, pick: {}, built: {}, know: {}, run: null, wiped: Date.now() }); save(); paintMap(); e.target.textContent = 'Erased'; SAVE.tell('Erased. Changed your mind? It’s under Earlier saves.'); };
 
   /* ---------- game state ---------- */
   let G = null;                       // the run
@@ -234,20 +241,22 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
       if ($('rvBack')) $('rvBack').onclick = () => { at = 0; paint(); }; if ($('rvSkip')) $('rvSkip').onclick = go; if ($('rvEx')) $('rvEx').onclick = () => { at = 1; paint(); }; $('rvGo').focus({ preventScroll: true });
     }; $('rev').onclose = () => { if (G && G.toPaper) { G.toPaper = 0; return paper(key); } if (G && G.key === key && G.phs[G.pi] && G.phs[G.pi].k === 'count' && !G.phs[G.pi].quiz && teaching() && !busy) showCount(.4); }; paint(); $('rev').showModal(); $('rev').scrollTop = 0; $('rvGo').focus({ preventScroll: true });
   }
-  $('steps').addEventListener('pointerdown', e => /^(rev|pap)B$/.test(e.target.id) && e.stopPropagation());
-  $('steps').onclick = e => { if (e.target.id === 'revB' && !busy) review(G.key, 1); if (e.target.id === 'papB') paper(G.key, 1); };
+  $('steps').addEventListener('pointerdown', e => e.target.closest('button') && e.stopPropagation());
+  $('steps').onclick = e => { if (e.target.id === 'revB' && !busy) review(G.key, 1); if (e.target.id === 'papB') paper(G.key, 1); const b = e.target.closest('#lnkB'); if (b) LINKS.send(b, spot(G.key), nameOf(G.key)); };
   const teaching = () => !!(G && G.tier.counts && (G.slipped || G.hinted || !G.paper && !unread() && COACH.rung(S.know, G.idea.id) < 1)); // the step-by-step tutor: for new ideas, after a slip, or when you ask
+  const mark_ = q => { let h = 7; for (const c of [q.q, ...q.parts].join(' ').split(/\s+/).sort().join(' ')) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return h >>> 0; }; // a fingerprint of a written question, whatever order a list comes in. If an update changes its numbers, she's asked to write the new one
   const lowName = s => /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
   const ideaOf = key => G.ids && COACH.ALL[G.ids[key]] || COACH.idea(key, G.lv && G.lv.id);
+  const spot = key => ({ ...(G.from ? { page: 'level', lv: G.from.id } : G.lv && G.lv.id !== 'chain' ? { page: 'level', lv: G.lv.id } : G.mode === 'book' ? { page: 'read', sec: G.sec } : G.lv ? { page: 'chain' } : { page: 'question' }), ...(G.lv && G.lv.id === 'chain' ? {} : { q: key, n: (G.seed || {})[key], mode: G.tierN === 2 ? 'exam' : '' }) }), nameOf = key => (G.lv && G.lv.n ? `Level ${G.lv.n}, ` : '') + item(key).name;
   function load(key) {
     const I = G.idea = ideaOf(key); G.slipped = G.popped = false; G.sideA = !!G.again[key]; G.sideB = !!G.brk[key]; G.two = {}; askBond(null); TUTOR.clear();
     if (G.ids && !key.includes(':')) { const l = LEVELS.find(x => x.id === I.lv); G.skills = l ? l.skills : ['lone']; }
     $('where').textContent = G.name + (I.name && G.tier.hints && !G.name.includes(I.name) ? `: ${lowName(I.name)}` : '');
     const it = item(key), z = G.card = it.card ? seeded((G.seed = G.seed || {})[key] = G.seed[key] || 1 + rnd(2e9), it.make) : null, from = pillAt(key); let m = it; G.form = undefined;
     if (z) { const f = { atoms: z.atoms.map(a => ({ el: a.el, lp: a.tlp, rad: a.rad })), bonds: z.bonds.map(b => ({ a: b.a, b: b.b, o: b.o })) }; m = { key, name: z.name, html: z.html, text: it.text, fact: z.fact, q: 0, res: 1, centers: [], count: it.count, opt: {}, forms: [f], total: C.placed(f), d: it.d }; G.form = f; }
-    walkOff(true); const part = (G.part || {})[key], kept = part && !part.redo ? part : null; G.at0 = { got: G.got, max: G.max, score: G.score, by: JSON.stringify(G.by), kept }; G.key = key; G.m = m; G.won = false; G.orb = null; G.glued = false; G.co = null; G.phs = z ? z.phases : phases(m); G.pq = G.write && G.write[key] ? PAPER.of(key, { phases: G.phs, card: z, skills: G.skills }) : null; G.paper = !!(G.pq && G.wrote && G.wrote[key]); if (G.paper) grading(); G.pi = -1; G.firstMiss = false; G.pts = 0; if (kept && G.phs[0].k === 'count' && G.phs[1]) { G.pi = 0; G.phs[0].f = kept.f; G.phs[0].helped = kept.helped; G.pts = kept.pts || 0; } G.real = z ? [] : C.angles(m).map(q => q.real);
+    walkOff(true); const part = (G.part || {})[key], kept = part && !part.redo ? part : null; G.at0 = { got: G.got, max: G.max, score: G.score, by: JSON.stringify(G.by), kept }; G.key = key; G.m = m; G.won = false; G.orb = null; G.glued = false; G.co = null; G.phs = z ? z.phases : phases(m); G.pq = G.write && G.write[key] ? seeded((G.seed || {})[key] || 1, () => PAPER.of(key, { phases: G.phs, card: z, skills: G.skills })) : null; if (G.pq) { const s = mark_(G.pq), g_ = G.sig = G.sig || {}; if (g_[key] && g_[key] !== s && G.wrote) delete G.wrote[key]; g_[key] = s; } G.paper = !!(G.pq && G.wrote && G.wrote[key]); if (G.paper) grading(); G.pi = -1; G.firstMiss = false; G.pts = 0; if (kept && G.phs[0].k === 'count' && G.phs[1]) { G.pi = 0; G.phs[0].f = kept.f; G.phs[0].helped = kept.helped; G.pts = kept.pts || 0; } G.real = z ? [] : C.angles(m).map(q => q.real);
     B = { atoms: [], bonds: [] }; hist = []; G.tell = ''; D = null; arcs = null; A = null; M3 = null; ring = null; busy = false; say('');
-    $('formula').innerHTML = m.html; $('formula').className = z ? 'small' : ''; $('cname').innerHTML = m.name; $('zone').classList.remove('done');
+    LINKS.show(G.link && G.link.page === 'round' ? G.link : spot(key), nameOf(key)); $('formula').innerHTML = m.html; $('formula').className = z ? 'small' : ''; $('cname').innerHTML = m.name; $('zone').classList.remove('done');
     G.arm = null; G.capT = Math.max(20, G.phs.reduce((s, p) => s + stepTime(p, m), 0) * G.tier.slug); G.clock = 0;
     { const n = rows(); if (n !== G.rows) { G.rows = n; $('play').dataset.rows = n; size(); } } place(onTable(G.phs[Math.max(0, G.pi)])); park(); SLUG.mood(''); tube(); if (z) lay(); else scale(); advance(); G.caps = part && part.caps || {}; G.told = part && part.told || 0; G.back = !!(part && part.slipped); if (part) G.slipped = part.slipped; if (!chaining()) fly(key, from);
     if (G.solved === 0 && G.tierN === 0 && G.mode === 'level' && !z) say(G.phs[0].k === 'count' && G.lv.id !== 'lone' ? 'First, add up the valence electrons.' : G.lv.id === 'first' ? 'Drag up a glowing element. Bring the next one close to join them.' : G.lv.id === 'lone' ? 'First, add up the valence electrons. The column numbers below tell you how many each atom has.' : G.lv.id === 'multi' ? 'Two atoms can share 2, 4 or 6 electrons.' : '');
@@ -273,7 +282,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (p.grade) conGrade(p); if (p.t) task(p); if (p.lam) G.card.wave = p.lam;
     if (p.quiz) { if (p.c !== undefined && p.k !== 'polar') ring = p.c; if (typed(p)) conNum(p); else conQuiz(p); }
   }
-  const CHECK = '<svg viewBox="0 0 14 12" aria-hidden="true"><path d="M2 6.500 5.500 10 12 2"/></svg>', steps = () => { const n = G.phs.length; const one = new Set(G.phs.map(p => p.k)).size < 2; $('steps').innerHTML = G.phs.map((p, i) => i === G.pi || n < 3 && !one ? `<span class="${i < G.pi ? (p.f >= .85 ? 'ok' : p.helped ? 'help' : 'miss') : i === G.pi ? 'now' : ''}">${i < G.pi && p.f >= .85 ? CHECK : ''}${NAME[p.k]}</span>` : `<i class="${i < G.pi ? (p.f >= .85 ? 'ok' : p.helped ? 'help' : 'miss') : ''}" title="${NAME[p.k]}"></i>`).join('') + (G.paper && G.pi < n ? '<button id="papB" aria-label="See the exam question again">Question</button>' : G.tier.hints && G.idea && REVIEW.of(G.idea.id) && G.pi < n ? '<button id="revB" aria-label="Review the key points">Review</button>' : ''); };
+  const CHECK = '<svg viewBox="0 0 14 12" aria-hidden="true"><path d="M2 6.500 5.500 10 12 2"/></svg>', steps = () => { const n = G.phs.length; const one = new Set(G.phs.map(p => p.k)).size < 2; $('steps').innerHTML = G.phs.map((p, i) => i === G.pi || n < 3 && !one ? `<span class="${i < G.pi ? (p.f >= .85 ? 'ok' : p.helped ? 'help' : 'miss') : i === G.pi ? 'now' : ''}">${i < G.pi && p.f >= .85 ? CHECK : ''}${NAME[p.k]}</span>` : `<i class="${i < G.pi ? (p.f >= .85 ? 'ok' : p.helped ? 'help' : 'miss') : ''}" title="${NAME[p.k]}"></i>`).join('') + (G.paper && G.pi < n ? '<button id="papB" aria-label="See the exam question again">Question</button>' : G.tier.hints && G.idea && REVIEW.of(G.idea.id) && G.pi < n ? '<button id="revB" aria-label="Review the key points">Review</button>' : '') + (chaining() ? '' : `<button id="lnkB" aria-label="${LINKS.phone() ? 'Share this question' : 'Copy a link to this question'}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.500 11.500a3.600 3.600 0 0 0 5.100 0l2.900-2.900a3.600 3.600 0 0 0-5.100-5.100l-1 1M11.500 8.500a3.600 3.600 0 0 0-5.100 0l-2.900 2.900a3.600 3.600 0 0 0 5.100 5.100l1-1"/></svg></button>`); };
 
   /* ---------- scoring ---------- */
   function score(f, x, y, word) {
@@ -754,7 +763,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   function solved() {
     if (A) goHome();
     if (racing() && speed() && G.phs.every(p => p.f)) { const n = speed(), z = zoneC(); G.score += n; G.pts += n; hud(); pops.push({ x: z.x, y: z.y + z.h * .3, t: -.5, s: `+${n} beat the slug`, sm: 1 }); }
-    const m = G.m, f = G.form, c0 = m.centers[0]; G.solved++; if (G.part) delete G.part[G.key]; steps(); TUTOR.clear(); const clean = !G.slipped, note_ = learned(clean); if (G.seed) delete G.seed[G.key]; if (G.wrote) delete G.wrote[G.key]; if (G.write && G.write[G.key] && !--G.write[G.key]) delete G.write[G.key]; G.more = 0; popPill(clean); if (clean) delete S.tricky[G.key]; if (!G.card && has('lone') && G.phs.every(p => p.k !== 'build' || p.f >= .85)) S.built[G.key] = 1; if (S.run) { S.run = { ...S.run, ...Object.fromEntries(KEEP.map(k => [k, G[k]])), left: G.queue.slice() }; } if (!G.queue.length) award(G); save();
+    const m = G.m, f = G.form, c0 = m.centers[0]; G.solved++; if (G.part) delete G.part[G.key]; steps(); TUTOR.clear(); const clean = !G.slipped; if (!G.sideA && !G.sideB) (G.did = G.did || []).push({ key: G.key, seed: (G.seed || {})[G.key] || 0 }); const note_ = learned(clean); if (G.seed) delete G.seed[G.key]; if (G.wrote) delete G.wrote[G.key]; if (G.sig) delete G.sig[G.key]; if (G.write && G.write[G.key] && !--G.write[G.key]) delete G.write[G.key]; G.more = 0; popPill(clean); if (clean) delete S.tricky[G.key]; if (!G.card && has('lone') && G.phs.every(p => p.k !== 'build' || p.f >= .85)) S.built[G.key] = 1; if (S.run && !G.guest) { S.run = { ...S.run, ...Object.fromEntries(KEEP.map(k => [k, G[k]])), left: G.queue.slice() }; } if (!G.queue.length) award(G); save();
     G.won = true; busy = true; const src = G.card ? G.card.m3 : C.model(m, f); M3 = src ? { ...src, rx: -.35, ry: .5, t: 0 } : null; ring = null; G.orb = null; const z = zoneC(); burst(z.x, z.y, 40); SFX.play('solve'); IDLE.dance(1, calm()); say('');
     $('acts').classList.add('off'); $('lock').hidden = $('hint').hidden = $('skip').hidden = true; place(false); info();
     const s = c0 !== undefined && C.site(m.forms[0], c0), bits = [];
@@ -767,10 +776,10 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   }
   function award(run) { // stars and best score, saved when the last problem is solved, even if you never open the results
     if (run.won3) return run.won3; const acc = run.max ? Math.min(1, run.got / run.max) : 0, n = acc >= .9 ? 3 : acc >= .7 ? 2 : 1, id = run.mode === 'level' ? run.lv.id : run.mode === 'book' ? '§' + run.sec : ''; let best = false;
-    if (id) { const a = S.stars[id] = S.stars[id] || [0, 0, 0]; a[run.tierN] = Math.max(a[run.tierN], n); best = run.score > (S.best[id] || 0); if (best) S.best[id] = run.score; } S.run = null; save(); return run.won3 = { best };
+    if (id) { const a = S.stars[id] = S.stars[id] || [0, 0, 0]; a[run.tierN] = Math.max(a[run.tierN], n); best = run.score > (S.best[id] || 0); if (best) S.best[id] = run.score; } if (!run.guest) S.run = null; save(); return run.won3 = { best };
   }
   function finish() {
-    TUTOR.clear(); const run = G, acc = run.max ? Math.min(1, run.got / run.max) : 0, n = acc >= .9 ? 3 : acc >= .7 ? 2 : 1, test = run.mode === 'test', L = Object.values(run.log).filter(l => l.name), back = L.filter(l => l.miss && l.done).length, rest = L.filter(l => !l.done).length; M3 = null; const { best } = award(run);
+    TUTOR.clear(); const run = G; LINKS.show(run.guest ? null : run.mode === 'level' && run.lv.n ? { page: 'level', lv: run.lv.id } : run.mode === 'book' ? { page: 'read', sec: run.sec } : null); const acc = run.max ? Math.min(1, run.got / run.max) : 0, n = acc >= .9 ? 3 : acc >= .7 ? 2 : 1, test = run.mode === 'test', L = Object.values(run.log).filter(l => l.name), back = L.filter(l => l.miss && l.done).length, rest = L.filter(l => !l.done).length; M3 = null; const { best } = award(run);
     const tier = run.tierN, id = run.mode === 'level' ? run.lv.id : run.mode === 'book' ? '§' + run.sec : '';
     save(); const miss = test ? run.missed : [], nl = run.lv && LEVELS[run.lv.n], ns = run.mode === 'book' && run.sec.includes('.') && SECTIONS[SECTIONS.findIndex(s => s.n === run.sec) + 1];
     const head = test ? ['Keep at it', 'Nice work', 'Three stars!'][n - 1] : rest || run.quit ? 'Good stopping point' : 'Tube cleared!', line = test ? n === 3 ? 'That’s ready for the real one.' : 'Now you know what to practice.' : run.quit ? 'You got through everything but the last one.' : rest ? 'You worked hard on that. Sleep helps it stick.' : back ? `You came back and got ${back === 1 ? 'the one' : `all ${back}`} you missed.` : acc > .999 ? 'Every one right the first time!' : 'You cleared them all.';
@@ -782,9 +791,10 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
       ${run.fresh ? `<div><h3>New in your collection</h3><div class="lst">${run.fresh.map(k => `<span>${CHAIN.sub(k, 1)} <small>${CHAIN.MOLS[k][1]}</small></span>`).join('')}</div></div>` : ''}
       <details class="grp"><summary>Score for each skill</summary><div class="rec" style="margin-top:10px">${Object.keys(NAME).filter(k => run.by[k]).map(k => `<div><span>${NAME[k]}</span><i style="--w:${100 * run.by[k][0] / run.by[k][1]}%"></i><span>${run.by[k][0]} of ${run.by[k][1]}</span></div>`).join('')}</div>${Object.keys(run.rules).length ? `<div style="margin-top:12px"><h3>Angle rules you got right</h3>${strip(null, false)}</div>` : ''}</details>
       ${miss.length ? `<div><h3>Worth another look</h3><div class="lst">${miss.map(k => `<span>${item(k).html}</span>`).join('')}</div></div>` : ''}
-      <div class="row">${miss.length ? '<button class="big" id="dMiss">Practice the missed ones</button>' : nl && n > 1 ? `<button class="big" id="dNext">Level ${nl.n}: ${nl.name}</button>` : ns && n > 1 ? `<button class="big" id="dSec">Next: ${ns.n} ${ns.t.split(/[:,(]/)[0]}</button>` : ''}<button class="big alt" id="dAgain">Play again</button><button class="big alt" id="dMap">All levels</button></div>`;
+      ${(run.did || []).length && !(run.lv && run.lv.id === 'chain') ? `<p class="lkR mid"><button class="lkB" id="dLink">${LINKS.phone() ? 'Share these questions' : 'Copy a link to these questions'}</button></p>` : ''}<div class="row">${run.from ? `<button class="big" id="dFrom">Play level ${run.from.n}: ${run.from.name}</button>` : miss.length ? '<button class="big" id="dMiss">Practice the missed ones</button>' : nl && n > 1 ? `<button class="big" id="dNext">Level ${nl.n}: ${nl.name}</button>` : ns && n > 1 ? `<button class="big" id="dSec">Next: ${ns.n} ${ns.t.split(/[:,(]/)[0]}</button>` : ''}<button class="big alt" id="dAgain">Play again</button><button class="big alt" id="dMap">All levels</button></div>`;
     CAMPUS.night($('doneIn').querySelector('.sky')); SAVE.nudge(); const shut = () => { $('done').close(); };
-    $('dMap').onclick = () => { shut(); home(); }; $('dAgain').onclick = () => { shut(); if (run.mode === 'level') { home(); sheet(run.lv); } else if (run.mode === 'book') { home(); readSheet(run.sec.includes('.') ? SECTIONS.find(s => s.n === run.sec) : +run.sec); } else if (run.mode === 'lewis') { home(); lewis(); } else { const { mode, name, keys, skills, tierN, ids } = run; start({ mode, name, keys, skills, ids, tier: tierN }); } };
+    $('dMap').onclick = () => { shut(); home(); }; $('dAgain').onclick = () => { shut(); if (run.mode === 'level') { home(); sheet(run.lv); } else if (run.mode === 'book') { home(); readSheet(run.sec.includes('.') ? SECTIONS.find(s => s.n === run.sec) : +run.sec); } else if (run.mode === 'lewis') { home(); lewis(); } else { const { mode, name, keys, skills, tierN, ids, guest, link, from } = run; start({ mode, name, keys, skills, ids, guest, link, from, tier: tierN, ...(guest && keys.length < 2 ? { write: {} } : {}) }); } };
+    if ($('dLink')) $('dLink').onclick = e => LINKS.send(e.currentTarget, { page: 'round', lv: (run.lv || run.from || {}).id, list: run.did.slice(0, LINKS.MOST), mode: run.tierN === 2 ? 'exam' : '' }, run.name); if ($('dFrom')) $('dFrom').onclick = () => { shut(); home(); sheet(run.from); };
     if ($('dMiss')) $('dMiss').onclick = () => { shut(); start({ mode: 'review', name: 'Missed ones', keys: miss, skills: run.skills, tier: 0 }); }; if ($('dSec')) $('dSec').onclick = () => { shut(); home(); readSheet(ns); }; if ($('dNext')) $('dNext').onclick = () => { shut(); home(); sheet(nl); };
     G = null; $('done').showModal(); $('done').scrollTop = 0; payout(run.score, acc, n);
   }
@@ -800,7 +810,8 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
       c.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${x * .8}px,${y}px) rotate(${rnd(360)}deg)`, opacity: 1, offset: .4, easing: 'ease-in' }, { transform: `translate(${x * 1.2}px,${y + 260}px) rotate(${rnd(900)}deg)`, opacity: 0 }], { duration: 1100 + Math.random() * 900, easing: 'ease-out' }).onfinish = () => c.remove(); }
   }
   $('done').addEventListener('cancel', e => { e.preventDefault(); $('done').close(); home(); });
-  function home() { if (G && !G.won && !busy) park(); walkOff(true); TUTOR.clear(); askBond(null); G = null; B = { atoms: [], bonds: [] }; D = null; A = null; M3 = null; fx = []; pops = []; $('play').hidden = true; $('map').hidden = false; BOARD.show('white'); paintMap(); }
+  let going = false; // a link is being opened, so the address already says where
+  function home() { if (!going) LINKS.show(null); if (G && !G.won && !busy) park(); walkOff(true); TUTOR.clear(); askBond(null); G = null; B = { atoms: [], bonds: [] }; D = null; A = null; M3 = null; fx = []; pops = []; $('play').hidden = true; $('map').hidden = false; BOARD.show('white'); paintMap(); }
   $('quit').onclick = home; $('undo').onclick = () => { undo(); if (chaining()) $('undo').blur(); }; // so Enter picks atoms again
   $('clear').onclick = () => { if (chaining()) { const p = G.phs[G.pi]; if (p && !busy) SCENES.task.chain.wipe(live(p)); return; } if (busy || !B.atoms.length) return; push(); B = { atoms: [], bonds: [] }; askBond(null); SFX.play('snap'); say(''); table(); };
   /* Hint, in Guided: the right answer, and why. On a Lewis structure it's worked through on the board, then you build it yourself.
@@ -1107,5 +1118,23 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     it.sort((a, b) => a.z - b.z).forEach(o => o.f());
   }
 
+  /* ---------- opening a link: js/links.js says what it asks for ---------- */
+  function linked(list, o, lv) { // questions from a link. They count for the ideas you know, but not for a level's stars, and the round you had going stays as it was
+    const seed = {}, ids = {}; list.forEach(x => { if (x.seed) seed[x.key] = x.seed; ids[x.key] = COACH.idea(x.key, x.lv || lv && lv.id).id; });
+    start({ mode: 'link', guest: 1, link: o, from: lv || null, name: lv ? titleOf(lv) : list.length > 1 ? 'A round for you' : COACH.ALL[ids[list[0].key]] ? COACH.ALL[ids[list[0].key]].name : 'One question', keys: list.map(x => x.key), ids, seed, skills: lv ? lv.skills : ['lone'], tier: o.mode === 'exam' ? 2 : 0, ...(list.length < 2 ? { write: {} } : {}) });
+  }
+  function lost(t) { LINKS.show(null); $('sheetIn').innerHTML = `<h2 id="shT">That link didn’t work</h2><p>${t || 'Part of it may be missing. Ask for it again, or pick a level.'}</p><div class="row"><button class="big" id="shGo">All levels</button></div>`; $('shGo').onclick = () => $('sheet').close(); if (!$('sheet').open) $('sheet').showModal(); }
+  function go(o) {
+    going = true; try { if ($('map').hidden) home(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); } finally { going = false; } if (!o) return;
+    const lv = o.lv && LEVELS.find(l => l.id === o.lv), r = S.run, P = o.page;
+    if (o.q) return runOK(r) && r.lv !== 'chain' && r.left[0] === o.q && (!o.n || (r.seed || {})[o.q] === o.n) ? resume() : linked([{ key: o.q, seed: o.n }], o, lv); // a reload lands here too, and carries on with the round
+    if (P === 'round') return linked(o.list, o, lv);
+    if (P === 'level') { sheet(lv, o.mode); if (o.lost) $('shT').insertAdjacentHTML('afterend', '<p>The question in that link isn’t in the game now, so here’s its level.</p>'); return; }
+    if (P === 'read') return o.sec ? readSheet(o.sec.includes('.') ? SECTIONS.find(s => s.n === o.sec) : +o.sec, o.mode) : readList();
+    if (P === 'match') { $('match').classList.toggle('still', calm()); return MATCH.open(o.deck ? { deck: o.deck } : {}); } if (P === 'exam') return EXAM.open(o.list ? o : null);
+    if (P === 'lewis') return lewis(); if (P === 'chain') return sheet(CHAIN.LEVEL); if (P === 'test') return sheet(null); if (P === 'save') { LINKS.show(null); $('mapOpts').onclick(); return SAVE.link(o.code) || ($('opts').close(), lost('Saves aren’t backed up online yet, so there’s nothing to open.')); } lost();
+  }
+
   paintSound(); paintMap(); SAVE.ui({ S, $, paint: () => { if (!$('map').hidden) paintMap(); paintSound(); } }); if (document.fonts) document.fonts.load('400 20px "Paytone One"').catch(() => {}); requestAnimationFrame(frame);
+  LINKS.start(go);
 }
