@@ -2,7 +2,9 @@
 
 GitHub Pages only serves files, so it can't keep anyone's progress. This small service does. It runs on Cloudflare: one Worker (`worker.js`) and one D1 database (`schema.sql`). The free plan is plenty.
 
-Each player gets a 12-letter code, like `K7QF-29TM-XWBA`. No names, no logins. Whoever has the code has the save, so it's like a library card number: fine for chemistry stars, not for anything private.
+Each player gets a 12-letter code, like `K7QF-29TM-XWBA`. There are no passwords. Whoever has the code has the save, so it's like a library card number: fine for chemistry stars, not for anything private.
+
+Players can give an email address. The service keeps a keyed hash of it, not the address, so it can tell when the same person signs up somewhere else but nobody can read the list.
 
 It's running at `https://dr-slug-saves.kevinconroy.workers.dev/`. Opening that address in a browser says "only the game can use this", which is right. A plain visit isn't the game.
 
@@ -15,10 +17,18 @@ It's running at `https://dr-slug-saves.kevinconroy.workers.dev/`. Opening that a
 
 To turn backups off, make the address in `js/config.js` blank and push. The game goes back to saving in the browser only.
 
+## Emailed links
+
+Cloudflare's free plan only sends email to addresses verified in the account. Those are listed in the variable `EMAILS` in the dashboard, separated by commas, and not in this project, because it's public. Anyone on the list who types their address on a new device is emailed a link to their save. Anyone else types their code.
+
+To add someone: in the dashboard, **Email Service, Email Routing, Destination addresses**, add the address. When they've clicked the link in Cloudflare's email, add them to `EMAILS` too. To send to everyone, move to the Workers Paid plan and change the check for `can` in `worker.js`.
+
+It needs the binding `EMAIL` (type: send email) and the variables `EMAILS`, `FROM` (the sender, at a domain set up under Email Sending) and `HOME` (the game's address, with a slash on the end). Without them everything else works, and everyone uses a code.
+
 ## Set up another one
 
 1. Run `npx wrangler login`, then `npx wrangler d1 create dr-slug-saves`.
-2. Put the `database_id` it prints in `wrangler.jsonc`, and your site's address in `SITES`. Then run:
+2. Put the `database_id` it prints in `wrangler.jsonc`, and your site's address in `SITES`. Then run this. Changes to `schema.sql` are safe to run again:
 
        npx wrangler d1 execute dr-slug-saves --remote --file schema.sql
        npx wrangler deploy

@@ -8,7 +8,7 @@
      #/exam   #/exam/final/...    practice exam, or one exact exam
      #/match   #/match/ions       Match up, or one deck
      #/lewis  #/chain  #/test     the other ways to play
-     #/save/K7QF-29TM-XWBA        pick up a save that's backed up online
+     #/save/K7QF-29TM-XWBA        pick up a save that's backed up online. An emailed link can have a few, with + between them
    A question's name in a link is its id with the awkward characters swapped (so:CO(g)|C(s) is so.CO_g~C_s). Old ids still work: js/ids.js says what they became.
    read() turns an address into { page, … } with real ids in it, or { page: 'lost' }. write() goes the other way. No page or game state here, so tests can run it. */
 (function (root) {
@@ -32,11 +32,11 @@
     if (page === 'round') { const L = level(a), list = (b || '').split(',').slice(0, MOST).map(x => into(x, L && L.id)).filter(x => x && !/^(mc$|set:)/.test(x.key)); return list.length ? { page: 'round', lv: L ? L.id : '', list, mode } : LOST; }
     if (page === 'exam') { if (!a) return { page: 'exam' }; const list = (b || '').split(',').slice(0, MOST).map(x => into(x)).filter(x => x && x.lv); return list.length ? { page: 'exam', form: a === 'book' ? 'book' : 'final', list } : { page: 'exam' }; }
     if (page === 'match') { const d = a && now('deck', a); return { page: 'match', ...(d && root.FACTS.some(x => x.id === d) ? { deck: d } : {}) }; }
-    if (page === 'save') { const code = (a || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); return /^[2-9A-HJ-NP-Z]{12}$/.test(code) ? { page: 'save', code } : LOST; }
+    if (page === 'save') { const L = (a || '').split('+').map(c => c.toUpperCase().replace(/[^0-9A-Z]/g, '')).filter(c => /^[2-9A-HJ-NP-Z]{12}$/.test(c)); return L.length ? { page: 'save', code: L.slice(0, 5).join('+') } : LOST; }
     return ['lewis', 'chain', 'test'].includes(page) ? { page } : LOST;
   }
   function write(o) {
-    if (!o) return ''; const Q = [o.mode === 'exam' ? 'mode=exam' : '', o.q && o.n ? 'n=' + n36(o.n) : ''].filter(Boolean).join('&'), p = [o.page, ...({ level: [o.lv, o.q && slug(o.q)], question: [slug(o.q || '')], read: [o.sec, o.q && slug(o.q)], round: [o.lv || 'mix', (o.list || []).map(x => out({ ...x, lv: x.lv === o.lv ? '' : x.lv })).join(',')], exam: o.list ? [o.form, o.list.map(out).join(',')] : [], match: [o.deck], save: [(o.code || '').replace(/(.{4})(?=.)/g, '$1-')] }[o.page] || [])].filter(Boolean).join('/'); return `/${p}${Q ? '?' + Q : ''}`;
+    if (!o) return ''; const Q = [o.mode === 'exam' ? 'mode=exam' : '', o.q && o.n ? 'n=' + n36(o.n) : ''].filter(Boolean).join('&'), p = [o.page, ...({ level: [o.lv, o.q && slug(o.q)], question: [slug(o.q || '')], read: [o.sec, o.q && slug(o.q)], round: [o.lv || 'mix', (o.list || []).map(x => out({ ...x, lv: x.lv === o.lv ? '' : x.lv })).join(',')], exam: o.list ? [o.form, o.list.map(out).join(',')] : [], match: [o.deck], save: [(o.code || '').split('+').map(c => c.replace(/(.{4})(?=.)/g, '$1-')).join('+')] }[o.page] || [])].filter(Boolean).join('/'); return `/${p}${Q ? '?' + Q : ''}`;
   }
 
   /* ---------- the address bar ---------- */
