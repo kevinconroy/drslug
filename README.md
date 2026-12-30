@@ -162,6 +162,7 @@ The first run takes a few minutes and ends by printing the address. Run it again
 | `js/book.js` | The questions behind **I just read…**, by chapter and section |
 | `js/slug.js` | Dr. Slug: how he looks, moves and feels |
 | `js/slugart.js` | His artwork, made from `assets/dr-slug.svg` by `tools/make_slug_art.py` |
+| `js/next.js` | What to practice next, from past rounds, and why |
 | `js/poses.js`, `js/slugposes.js`, `poses/` | His 28 poses, when each one shows, and what he wears for each level. Made from `assets/variants/` by `tools/make_slug_poses.py` |
 | `js/ptable.js` | The periodic table: elements, colors, labels, and options for what to show |
 | `js/board.js` | The blackboard |

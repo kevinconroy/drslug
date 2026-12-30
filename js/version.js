@@ -1,7 +1,8 @@
 /* What players see under Settings. Add a line at the top of news with each update, and put the GitHub address in repo to show the "Report a mistake" link. */
 globalThis.SLUG_INFO = {
-  version: '2.14', date: 'December 30, 2026', repo: 'https://github.com/kevinconroy/drslug', site: 'https://slugchemistry.com/',
+  version: '2.15', date: 'December 30, 2026', repo: 'https://github.com/kevinconroy/drslug', site: 'https://slugchemistry.com/',
   news: [
+    ['2.15', 'December 30, 2026', ['The first page suggests your next step for every kind of practice, from how your last rounds went, and says why', 'It adjusts to you. Get things right the first time and it moves on faster, to longer rounds and Exam. After a hard round it goes over the same thing, or steps back to what it builds on', 'Come back after a break and a quick review is first', 'Build a test can pick your shakiest topics']],
     ['2.14', 'December 30, 2026', ['Dr. Slug has 28 new poses. Thumbs up when you’re right, a cheer when you’re on a roll, and a puzzled look when it’s time to look again', 'He dresses for each level: a pH strip for acids, a stopwatch for rates, a scarf for freezing points', 'He points at the steps in a hint, and brings a magnifier when you check your paper']],
     ['2.13', 'December 30, 2026', ['Finish a molecule and you see it in 3D next to the way you’d write it on an exam. On a phone, tap the small one to swap them', 'After a paper question there’s nothing to tick. You get a short list of what to compare, with anything you missed on screen marked. Then pick “I understand it” or “Add another practice problem”']],
     ['2.12', 'December 30, 2026', ['Save Progress is on the first page. Type your email once, with no password, and your stars are backed up under it', 'You get a code when you sign up. It brings your stars back on any phone or computer, and it’s there whenever you press Save Progress', 'Results are back to just your stars. The backup runs by itself']],

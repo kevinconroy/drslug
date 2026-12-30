@@ -2,6 +2,17 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.15, December 30, 2026
+
+**Suggests what to practice next.**
+
+- `js/next.js` works out the next step for levels, Lewis structures, the book, Match up, the practice exam and Build a test. It looks at what was right the first time, over everything and over the last five rounds, and gives a reason in one sentence.
+- Someone getting nearly everything right moves on after one clean round, gets longer rounds, stops counting electrons on every structure, and goes to a mix in Exam once they know every kind. After a hard round it repeats the round in Guided, and after two it goes back to the kind or level it builds on.
+- The first page shows the suggestion under each kind of practice. After a break of ten hours or more with four or more ideas due, a quick review comes first. Each setup sheet opens on the suggestion, marked, and anything else is a tap away. The main button on the results follows it too.
+- The save keeps the last 30 rounds (`past`): when, what, and how many were right the first time. Old saves work without it.
+- `tests/next.test.js` plays it through as quick, steady and struggling players, and checks that everyone gets to the end.
+- "Erase my stars and record" now clears Match up and practice exam scores too.
+
 ## 2.14, December 30, 2026
 
 **Dr. Slug's new poses.**
