@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dr. Slug variants — test page</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#EFF6F9;color:#14303C;margin:24px}
+h1{font-size:22px} h2{font-size:16px;margin-top:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+figure{background:#fff;border:1px solid #C9DCE6;border-radius:12px;padding:12px;margin:0;text-align:center}
+figure img{width:100%;height:auto} figcaption{font-weight:600;margin-top:8px}
+.dark figure{background:#1C2B33} .dark{color:#DCE9F2}
+</style></head><body>
+<h1>Dr. Slug — accessories &amp; modes test page</h1>
+<p>Each variant is a standalone SVG layered on the hero pose
+(<code>assets/dr-slug.svg</code>), following the character sheet:
+glasses, droopy eyestalks, readable name tag, rack low, prop high,
+tail trailing, palette locked. Serve over http.</p>
+<h2>Accessories</h2><div class="grid" id="acc"></div>
+<h2>Modes / expressions</h2><div class="grid" id="modes"></div>
+<button onclick="document.body.classList.toggle('dark')">Toggle dark background check</button>
+<script>
+const acc=["goggles","bowtie","gradcap","headphones","partyhat","scarf"];
+const modes=["thinking","surprised","nap","cheer","sad","soot"];
+for(const [id,list] of [["acc",acc],["modes",modes]]){
+  const el=document.getElementById(id);
+  for(const n of list){
+    const f=document.createElement("figure");
+    f.innerHTML=`<img src="variants/dr-slug-${n}.svg" alt="Dr. Slug ${n}"><figcaption>${n}</figcaption>`;
+    el.appendChild(f);
+  }
+}
+</script></body></html>
