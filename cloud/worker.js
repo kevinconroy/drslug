@@ -1,22 +1,55 @@
 /* Keeps a copy of each player's save, so progress survives a cleared browser and follows them to another device. Runs on Cloudflare Workers with one D1 database.
-   No names, no logins: the server makes up a 12-letter code, and whoever has the code has the save.
+   No logins: the server makes up a 12-letter code, and whoever has the code has the save. An email address can stand for one or more codes.
      GET  with x-save-code        { code, save }, or 404
      PUT  a save, with x-save-code if there is one     { code }. Without a code, or with one it doesn't know, it makes a new one
+     POST /email  { email, code, send, mine, forget }     { ok, can, known, sent }. Puts the code under that address
+       can     this address can be sent a link. Only the ones in EMAILS can, because Cloudflare's free plan sends only to addresses verified in the account. Everyone else keeps their code
+       known   there's a save from somewhere else under it
+       sent    with send, a link to those saves just went out. With mine, the link has this one too
+   Addresses aren't kept, only a keyed hash that can be matched but not read.
    One row a day for each code, for the last KEEP days it was used, so a bad save can be undone. */
 const LETTERS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', CODE = /^[2-9A-HJ-NP-Z]{12}$/, MOST = 200 * 1024, KEEP = 10; // no 0, 1, I or O, so a code is easy to read out
 const make = () => { let s = ''; while (s.length < 12) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < 248 && s.length < 12) s += LETTERS[b % 31]; return s; };
 const obj = x => !!x && typeof x === 'object' && !Array.isArray(x), int = (v, or) => Number.isInteger(v) && v > 0 ? v : or;
+const tidy = c => { c = String(c || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); return CODE.test(c) ? c : ''; }, nice = c => c.replace(/(.{4})(?=.)/g, '$1-'), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const MAIL = /^[^\s@<>"',;:()\\]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/, LINKS = 5, WAIT = 60e3, A_DAY = 5, DAY = 864e5; // a link has up to 5 saves. One email a minute to an address, and 5 a day
+
+let key; async function hash(env, t) { // the key is made the first time it's needed, and stays in the database
+  if (!key) { await env.DB.prepare('INSERT OR IGNORE INTO keys (id, k) VALUES (1, ?)').bind(hex(crypto.getRandomValues(new Uint8Array(32)))).run(); const r = await env.DB.prepare('SELECT k FROM keys WHERE id = 1').first();
+    key = await crypto.subtle.importKey('raw', new TextEncoder().encode(r.k), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); }
+  return hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(t)));
+}
+function letter(link) {
+  const text = `Open this link to bring back your stars in Dr. Slug's Chemistry:\n\n${link}\n\nIt works on any phone or computer, as often as you like. Anyone with the link can open your save, so keep it to yourself.\n\nIf you didn't ask for this, you can ignore it.`;
+  const html = `<div style="background:#f0f5f9;padding:28px 16px;font:16px/1.5 Arial,sans-serif;color:#0b2136"><div style="max-width:480px;margin:auto;background:#fff;border-radius:16px;overflow:hidden"><div style="background:#003c6c;color:#fff;padding:18px 24px;font-size:20px;font-weight:bold">Dr. Slug\u2019s Chemistry</div><div style="padding:24px"><p style="margin:0 0 20px">Here\u2019s the link to bring back your stars.</p><p style="margin:0 0 20px"><a href="${link}" style="display:inline-block;background:#fdc700;color:#0b2136;font-weight:bold;text-decoration:none;padding:13px 22px;border-radius:12px">Bring back my stars</a></p><p style="margin:0 0 12px;font-size:14px">It works on any phone or computer, as often as you like. Anyone with the link can open your save, so keep it to yourself.</p><p style="margin:0;font-size:14px;color:#4a6072">If you didn\u2019t ask for this, you can ignore it.</p></div></div></div>`;
+  return { subject: 'Your link to Dr. Slug\u2019s Chemistry', text, html };
+}
+async function send(env, to, mail, who, L) { // true if an email went out
+  const now = Date.now(), n = await env.DB.prepare('SELECT COUNT(*) AS every, COALESCE(SUM(mail = ?1), 0) AS some, COALESCE(MAX(CASE WHEN mail = ?1 THEN at END), 0) AS last, COALESCE(SUM(who = ?2), 0) AS here FROM sent WHERE at > ?3').bind(mail, who, now - DAY).first();
+  if (now - n.last < WAIT || n.some >= A_DAY || n.here >= int(+env.MAIL_A_PLACE, 40) || n.every >= int(+env.MAIL_A_DAY, 90)) return false;
+  await env.DB.batch([env.DB.prepare('INSERT INTO sent (mail, who, at) VALUES (?, ?, ?)').bind(mail, who, now), env.DB.prepare('DELETE FROM sent WHERE at < ?').bind(now - 2 * DAY)]);
+  await env.EMAIL.send({ to, from: { email: env.FROM, name: 'Dr. Slug' }, ...letter(`${env.HOME}#/save/${L.map(nice).join('+')}`) }); return true;
+}
 
 export default {
   async fetch(req, env) {
     const from = req.headers.get('origin') || '', ok = (env.SITES || '').split(',').map(s => s.trim()).includes(from), head = { 'content-type': 'application/json', 'cache-control': 'no-store', vary: 'origin', ...(ok ? { 'access-control-allow-origin': from } : {}) };
     const say = (status, body) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers: head });
     if (!ok) return say(403, { error: 'only the game can use this' });
-    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...head, 'access-control-allow-methods': 'GET, PUT', 'access-control-allow-headers': 'content-type, x-save-code', 'access-control-max-age': '86400' } });
-    const typed = (req.headers.get('x-save-code') || '').toUpperCase().replace(/[^0-9A-Z]/g, ''), code = CODE.test(typed) ? typed : '';
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...head, 'access-control-allow-methods': 'GET, PUT, POST', 'access-control-allow-headers': 'content-type, x-save-code', 'access-control-max-age': '86400' } });
+    const code = tidy(req.headers.get('x-save-code'));
     try {
       const last = () => code ? env.DB.prepare('SELECT v, body FROM saves WHERE code = ? ORDER BY day DESC LIMIT 1').bind(code).first() : null;
       if (req.method === 'GET') { const r = await last(); return r ? say(200, { code, save: JSON.parse(r.body) }) : say(404, { error: 'no such save' }); }
+      if (req.method === 'POST' && new URL(req.url).pathname === '/email') {
+        let q = null; try { q = JSON.parse((await req.text()).slice(0, 2000)); } catch (e) {} const to = obj(q) ? String(q.email || '').trim().toLowerCase() : ''; if (to.length > 120 || !MAIL.test(to)) return say(400, { error: 'not an email address' });
+        const mail = await hash(env, to), who = await hash(env, 'ip ' + (req.headers.get('cf-connecting-ip') || '')), own = tidy(q.code);
+        if (q.forget) { if (own) await env.DB.prepare('DELETE FROM emails WHERE mail = ? AND code = ?').bind(mail, own).run(); return say(200, { ok: true }); }
+        if (own) await env.DB.prepare('INSERT OR IGNORE INTO emails (mail, code, at) SELECT ?1, code, ?2 FROM codes WHERE code = ?3').bind(mail, Date.now(), own).run();
+        const can = !!env.EMAIL && (env.EMAILS || '').toLowerCase().split(',').map(s => s.trim()).includes(to), { results } = await env.DB.prepare('SELECT code FROM emails WHERE mail = ? AND EXISTS (SELECT 1 FROM saves WHERE saves.code = emails.code) ORDER BY at LIMIT ?').bind(mail, LINKS + 1).all(), all = results.map(r => r.code), else_ = all.filter(c => c !== own);
+        let sent = false; if (q.send && can && (q.mine ? all : else_).length) try { sent = await send(env, to, mail, who, (q.mine ? all : else_).slice(0, LINKS)); } catch (e) { console.error('email not sent:', e.code || e.message); }
+        return say(200, { ok: true, can, known: else_.length > 0, sent });
+      }
       if (req.method !== 'PUT') return say(405, { error: 'use GET or PUT' });
       const text = await req.text(); let d = null; if (new TextEncoder().encode(text).length > MOST) return say(413, { error: 'too big' }); try { d = JSON.parse(text); } catch (e) {} if (!obj(d) || !obj(d.stars)) return say(400, { error: 'not a save' });
       const now = Date.now(), day = new Date(now).toISOString().slice(0, 10), v = int(d.v, 1), old = await last(); let id = code;
