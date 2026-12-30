@@ -1,7 +1,9 @@
 // Every idea has a review, it isn't about the question that follows, and its pictures draw.
 const J = process.env.GAME ? process.env.GAME + '/js/' : __dirname + '/../js/';
-for (const f of ['data', 'chem', 'big', 'cards', 'atoms', 'catalog', 'book', 'coach', 'review']) require(J + f + '.js');
+for (const f of [...require('./files.js'), 'review']) require(J + f + '.js');
 const bad = [], used = new Set(); let n = 0, pics = 0;
+// every pill has two real colors and a name
+Object.values(COACH.ALL).flatMap(i => i.keys).filter(k => k.includes(':')).forEach(k => { const i = CARDS.get(k); if (!i.els || i.els.length < 2 && !/^(size|ie)/.test(k) && !i.els.length || i.els.some(e => !DATA.ELEMENTS[e]) || !i.text || !(i.d > 0)) bad.push([k, 'pill', JSON.stringify(i.els), i.text, i.d]); });
 Object.entries(COACH.ALL).forEach(([id, i]) => { if (/§|^q/.test(id) || !i.name) return; const R = REVIEW.of(id); if (!R) return bad.push([id, 'no review']); n++; used.add(REVIEW.SAME[id] || id);
   if (R.points.length !== 3) bad.push([id, 'points']); if (R.ex.length < 3 || R.ex.length > 4) bad.push([id, 'example steps', R.ex.length]);
   [...R.points, ...R.ex].forEach(t => { if (/undefined|NaN|  /.test(t) || t.length > 215) bad.push([id, t.length, t]); });

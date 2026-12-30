@@ -45,6 +45,7 @@
     energy: { 'Small molecules': 'en:HCl en:HF en:H2O en:NH3', 'Carbon compounds': 'en:CH3Cl en:C2H6 en:CH3OH', 'Running it backward': 'en:split en:unwater' },
     final: { 'Resonance': 'res:NO2- res:NO3- res:CO32-', 'Shapes and best drawings': 'vs:BCl3|NCl3 best:N2O best:OCN- best:SCN-', 'Bond energy': 'en:H2O en:NH3 en:C2H6 en:CH3Cl en:unwater', 'Bigger molecules': 'big:uracil big:thymine big:adenine big:alanine big:urea', 'Limiting reactants': 'rx:K2O rx:Al2O3 rx:Fe2O3 rx:MgO', 'Light': 'ph:violet ph:red ph:freq ph:long ph:back', 'Molecules from life': 'big:cytosine big:dopamine big:serotonin big:acetaminophen big:aspirin big:caffeine big:capsaicin' }
   };
+  if (root.PACK) Object.assign(IDEAS, root.PACK.ideas); // chapters 12 and up
   const DAY = 864e5, GAP = 2, SIZE = 4, slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-'), rnd = n => Math.floor(Math.random() * n);
   const ALL = {}, BYKEY = {}, OF = {}; // idea by id, ideas by problem, ideas by level
   const add = (lv, o) => { OF[lv] = Object.entries(o).map(([name, ks]) => { const I = ALL[`${lv}/${slug(name)}`] = { id: `${lv}/${slug(name)}`, lv, name, core: ks.split(' '), keys: [...new Set([...ks.split(' '), ...((root.IDEA_MORE || {})[`${lv}/${slug(name)}`] || [])])] }; I.keys.forEach(k => (BYKEY[k] = BYKEY[k] || []).push(I)); return I; }); }; Object.entries(IDEAS).forEach(([lv, o]) => add(lv, o)); // chain.js adds its own

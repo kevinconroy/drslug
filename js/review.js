@@ -165,7 +165,9 @@
       f.atoms.forEach((a, i) => { const used = C.nb(f, i).map(n => Math.atan2(Y(n.i) - Y(i), X(n.i) - X(i))), gap = (p, q) => Math.abs(((p - q + 3 * Math.PI) % (2 * Math.PI)) - Math.PI); for (let n = 0; n < a.lp; n++) { let best = 0, far = -1; for (let t = 0; t < 24; t++) { const an = t / 24 * 2 * Math.PI, g = Math.min(...used.map(x => gap(x, an)), 9); if (g > far + 1e-6) { far = g; best = an; } } used.push(best); const cx = X(i) + 24 * Math.cos(best), cy = Y(i) + 24 * Math.sin(best); for (const s of [-5, 5]) o += `<circle cx="${(cx - s * Math.sin(best)).toFixed(1)}" cy="${(cy + s * Math.cos(best)).toFixed(1)}" r="3.400" fill="${GOLD}"/>`; }
         o += `<circle cx="${X(i).toFixed(1)}" cy="${Y(i).toFixed(1)}" r="16" fill="${EL[a.el].col}" stroke="#eef4f8" stroke-width="2.500"/>${T(X(i).toFixed(1), (Y(i) + 6).toFixed(1), a.el, 17, EL[a.el].dark ? '#0b2136' : '#fff')}`; }); return svg(Math.round(w), Math.round(h), o, `Lewis structure of ${m.name}`) + `<figcaption>${m.name}, ${m.html}</figcaption>`; }
   };
+  if (root.PACK) FIG.fig = v => root.PACK.figs[v](svg, T, GOLD);
   const fig = (spec, key) => { if (!spec) return ''; const [t, v] = spec.split(':'); return FIG[t](v, key); };
   const of = (id, key) => { const e = L[id] || L[SAME[id]]; return e ? { fig: e[0], points: e[1], ex: e[2] } : null; };
+  if (root.PACK) Object.assign(L, root.PACK.reviews); // chapters 12 and up
   root.REVIEW = { of, fig, LESSONS: L, SAME };
 })(globalThis);

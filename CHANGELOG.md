@@ -2,6 +2,16 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.5, December 29, 2026
+
+**Chapter 12, thermodynamics.** Three levels, 13 ideas and 164 problems, with a review for each idea.
+
+- **Spread out** (12.1 and 12.2). What happens by itself, counting microstates by moving atoms between two boxes, whether entropy goes up or down, and ranking entropy.
+- **Second and third laws** (12.3). ΔS = q ÷ T, adding up S°, the third law, and a slider that shows the entropy of the system, the surroundings and the universe as the temperature changes.
+- **Free energy** (12.4). The four cases, ΔG = ΔH − TΔS, the temperature where a reaction switches direction, adding up ΔG°f, and linked reactions like ATP in a cell.
+- Every number comes from the book's Appendix G. `tests/thermo.check.py` works out every answer again on its own.
+- New chapters now plug in as packs. `js/pack.js` says what one looks like, and `js/ch12.js` is the first.
+
 ## 2.4, December 29, 2026
 
 **Guided teaches before it asks.**

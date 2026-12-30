@@ -1,6 +1,6 @@
 /* Chain mode, without a page: the names and formulas, what counts for each goal, and thousands of boards that always have an answer. */
 const path = require('path'), fs = require('fs'), J = [path.join(__dirname, '../js'), process.env.GAME && process.env.GAME + '/js'].filter(Boolean).pop();
-for (const f of ['data', 'chem', 'big', 'cards', 'atoms', 'catalog', 'book', 'coach', 'chain']) require(path.join(J, f + '.js'));
+for (const f of [...require('./files.js'), 'chain']) require(path.join(J, f + '.js'));
 const C = CHAIN, EL = DATA.ELEMENTS; let bad = 0; const no = (...a) => { bad++; if (bad < 30) console.log('WRONG', ...a); };
 const V = { H: 1, C: 4, N: 5, O: 6, F: 7, Cl: 7, S: 6, P: 5, Si: 4 }, atomsIn = f => { const c = {}; f.replace(/\((\w+)\)(\d)/g, (_, a, n) => a.repeat(+n).replace(/NH2/g, 'NH2')).match(/[A-Z][a-z]?\d*/g).forEach(t => { const [, e, n] = /([A-Z][a-z]?)(\d*)/.exec(t); c[e] = (c[e] || 0) + (+n || 1); }); return JSON.stringify(Object.entries(c).sort()); }, countOf = m => { const c = {}; m.atoms.forEach(a => { c[a.el] = (c[a.el] || 0) + 1; }); return JSON.stringify(Object.entries(c).sort()); };
 const seen = {};

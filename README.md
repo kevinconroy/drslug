@@ -4,7 +4,7 @@ A chemistry game you play in a browser. Drag atoms up, build the molecule, beat 
 
 It follows [OpenStax Chemistry: Atoms First 2e](https://openstax.org/details/books/chemistry-atoms-first-2e), with Lewis structures at the center and everything that leads up to them and builds on them. The topics were checked against UC Santa Cruz's two summer 2026 CHEM 3A schedules. Molecular orbitals and Crack the formula are in the book but not named on those schedules, so the game marks them as bonus levels. It isn't affiliated with OpenStax or UC Santa Cruz.
 
-## The 33 levels
+## The levels
 
 | Part | Levels | Book chapters |
 | --- | --- | --- |
@@ -14,7 +14,8 @@ It follows [OpenStax Chemistry: Atoms First 2e](https://openstax.org/details/boo
 | Shapes and orbitals | Bond angles, Molecular shapes, Polar or not, Hybrid orbitals, Sigma and pi, Molecular orbitals | 4, 5 |
 | Molecules together | Line drawings, Sticky molecules, Molecules in motion | 21, 10, 8 |
 | Moles and reactions | Count by weighing, Crack the formula, Mix a solution, What kind of reaction, Grams to grams, What runs out first, Smash and build | 6, 7, 9 |
-| The final | Long questions that mix everything | |
+| The final | Long questions that mix everything, like a CHEM 3A final | |
+| Thermodynamics | Spread out, Second and third laws, Free energy | 12 |
 
 **Guided** is a tutor: a short review of the key points comes before each question, arrows point from the periodic table to each step, **Hint** works through the answer and says why, and you get three tries. **Exam** has no help and one try, and you type your answers. Dr. Slug races you there for a speed bonus, which never affects your stars. Both pick harder or easier problems to match how you're doing.
 
@@ -71,6 +72,7 @@ The first run takes a few minutes and ends by printing the address. Run it again
     node tests/chem.test.js        # every Lewis structure, shape and angle
     node tests/cards.test.js       # every question has its right answer on offer
     node tests/worked.test.js      # the steps Hint shows, for every molecule
+    python3 tests/thermo.check.py  # chapter 12: every answer worked out again from Appendix G
     node tests/review.test.js      # the review before each question: every idea has one, and it doesn't give away the answer
     node tests/save.test.js        # saves: merging, damaged saves, two open tabs
     node tests/chain.test.js       # chain mode: names, goals, and that every board has an answer
@@ -91,6 +93,8 @@ The first run takes a few minutes and ends by printing the address. Run it again
 | `js/tutor.js` | The arrows and tags in Guided |
 | `js/worked.js` | The worked answers Hint shows, step by step, with reasons |
 | `js/review.js` | The review before each question in Guided: key points, a picture and a worked example for every idea |
+| `js/pack.js`, `js/ch12.js` | Chapters 12 and up. A pack holds a chapter's levels, cards, questions and reviews |
+| `js/scenes2.js` | The pictures and hands-on steps for those chapters |
 | `js/chain.js` | Chain mode: the board, its goals and the molecules it can name |
 | `js/scenes.js` | The hands-on steps: orbitals, scales, beakers |
 | `js/book.js` | The questions behind **I just read…**, by chapter and section |

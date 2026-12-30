@@ -197,6 +197,8 @@
       ['What is an emulsion?', 'Drops of one liquid spread in another', ['A solid in a gas', 'A gas in a solid', 'Two gases mixed'], 'Mayonnaise is oil drops in vinegar, held there by egg yolk.', 'Emulsion: liquid in liquid']]
   };
 
+  if (root.PACK) Object.assign(ASK, root.PACK.read); // chapters 12 and up
+
   /* number, title, what to play besides the questions, skills for Lewis drawings, extra words people might search for */
   const L4 = 'lone multi chains rules', OSX = 'https://openstax.org/books/chemistry-atoms-first-2e/pages/';
   const LIST = [
@@ -213,10 +215,11 @@
     ['11.1', 'The Dissolution Process', 'dis:NH3|CH4 dis:CH3CH2OH|CCl4 dis:urea|butane dis:CH3OH|C2H6', '', 'solute solvent dissolve'], ['11.2', 'Electrolytes', 'imf:Na+|H2O', '', 'ions conduct strong weak'], ['11.3', 'Solubility', 'grease:octanol grease:ascorbic grease:lactic dis:CH3OH|C2H6', '', 'henry saturated miscible gases'], ['11.4', 'Colligative Properties', '', '', 'molality freezing point osmosis boiling'], ['11.5', 'Colloids', '', '', 'tyndall soap emulsion'],
     ['21.1', 'Hydrocarbons', '@line', '', 'organic line drawings alkanes']
   ];
+  if (root.PACK) { LIST.push(...root.PACK.sections.map(([n, t, play, words, slug]) => [n, t, play, '', words, slug])); const at = l => { const [a, b] = l[0].split('.'); return +a * 100 + +b; }; LIST.sort((a, b) => at(a) - at(b)); }
   const LV = Object.fromEntries(root.DATA.LEVELS.map(l => [l.id, l])), slugOf = (n, t) => n.replace('.', '-') + '-' + t.toLowerCase().replace(/[(),:]/g, '').replace(/[^a-z0-9-]+/g, '-');
-  const SECTIONS = LIST.map(([n, t, play, skills, words]) => {
+  const SECTIONS = LIST.map(([n, t, play, skills, words, slug]) => {
     const own = play.split(' ').filter(Boolean).flatMap(k => k[0] === '@' ? [...LV[k.slice(1)].pool, LV[k.slice(1)].boss] : [k]), q = ASK[n] ? [...Array(Math.ceil(ASK[n].length / 3))].map((_, i) => `q:${n}/${i}`) : [];
-    return { n, ch: +n.split('.')[0], t, keys: [...new Set([...q, ...own])], ask: q, skills: skills.split(' ').filter(Boolean), words: `${n} ${t} ${words}`.toLowerCase(), url: OSX + slugOf(n, t) }; });
+    return { n, ch: +n.split('.')[0], t, keys: [...new Set([...q, ...own])], ask: q, skills: skills.split(' ').filter(Boolean), words: `${n} ${t} ${words}`.toLowerCase(), url: OSX + (slug || slugOf(n, t)) }; });
 
   /* a card of three questions, with a page that fills in as you answer */
   const titleOf = n => (LIST.find(l => l[0] === n) || [])[1] || '';

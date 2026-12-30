@@ -54,12 +54,12 @@
   const value = (e, info) => info === 'none' ? '' : info === 'val' ? (e.v ? e.v + ' e⁻' : '') : info === 'ion' ? ION[e.s] || '' : info === 'en' ? (e.en ? e.en.toFixed(2) : '') : info === 'blk' ? (e.blk === 'd' ? e.p - 1 : e.p) + e.blk : e.m;
   const symbols = text => [...new Set(text.match(/[A-Z][a-z]?/g) || [])].filter(get);
   // Is the table any help here? Not for sig figs, units, light, energy levels, or how gases and liquids behave.
-  function useful(key) { const q = /^q:(\d+)\.(\d+)/.exec(key); if (q) { const [c, s] = [+q[1], +q[2]]; return [2, 4, 5, 6, 7, 21].includes(c) || c === 3 && s > 3 || c === 10 && s === 1; } return key === 'kmt:race' || !/^(dig|conv|kmt|ph|jump|ask:(measure|light|jump|motion)\/.*):?/.test(key); }
+  function useful(key) { const P = root.PACK, q = /^q:(\d+)\.(\d+)/.exec(key), kind = key.split(':')[0]; if (P && q && +q[1] > 11 && +q[1] < 21) return P.sectionTable.has(`${q[1]}.${q[2]}`); if (P && P.kinds && P.kinds.has(kind)) return P.table.has(kind); { const a = /^ask:([^/]+)\//.exec(key); if (P && a && P.ideas[a[1]]) return P.table.has('ask:' + a[1]); } if (q) { const [c, s] = [+q[1], +q[2]]; return [2, 4, 5, 6, 7, 21].includes(c) || c === 3 && s > 3 || c === 10 && s === 1; } return key === 'kmt:race' || !/^(dig|conv|kmt|ph|jump|ask:(measure|light|jump|motion)\/.*):?/.test(key); }
   // The elements a problem is about: a compound's own atoms, or whatever the card draws, balances or names. ("count" on a card mostly just colors its pill.)
   const known = new Map();
   function inItem(key, it) {
     if (known.has(key)) return known.get(key); const [kind, rest] = key.split(':'); let s;
-    if (rest === undefined) s = Object.keys(it.count || {}); else if (/^(q|qn|conv|dig|kmt|ph|ask)$/.test(kind)) s = []; else if (kind === 'jump') s = ['H']; else if (/^(emp|sol)$/.test(kind)) s = Object.keys(it.count || {});
+    if (root.PACK && root.PACK.kinds.has(kind)) s = it.on || []; else if (rest === undefined) s = Object.keys(it.count || {}); else if (/^(q|qn|conv|dig|kmt|ph|ask)$/.test(kind)) s = []; else if (kind === 'jump') s = ['H']; else if (/^(emp|sol)$/.test(kind)) s = Object.keys(it.count || {});
     else { const z = it.make(); s = z.atoms && z.atoms.length ? [...new Set([...z.atoms.map(a => a.el), ...(z.atoms.some(a => a.nh) ? ['H'] : [])])] : z.eq ? z.eq.els : symbols(kind === 'type' ? (z.html || '').replace(/<[^>]*>/g, '') : rest); }
     s = s.filter(get); known.set(key, s); return s;
   }

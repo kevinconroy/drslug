@@ -1,5 +1,5 @@
 /* The worked answers: every step has to add up, end on the right drawing, and read like a sentence. */
-const path = require('path'), J = [path.join(__dirname, '../js'), process.env.GAME && process.env.GAME + '/js'].filter(Boolean).pop(); for (const f of ['data', 'chem', 'worked']) require(path.join(J, f + '.js'));
+const path = require('path'), J = [path.join(__dirname, '../js'), process.env.GAME && process.env.GAME + '/js'].filter(Boolean).pop(); for (const f of [...require('./files.js'), 'worked']) require(path.join(J, f + '.js'));
 let bad = 0, n = 0; const no = (...a) => { bad++; if (bad < 40) console.log('WRONG', ...a); }, show = process.argv.slice(2);
 for (const k of Object.keys(DATA.COMPOUNDS)) for (const lone of [true, false]) {
   const m = CHEM.get(k), f = m.forms[0]; if (!lone && (m.q || f.atoms.some((a, i) => CHEM.fc(f, i) || a.rad || CHEM.around(f, i) !== (a.el === 'H' ? 2 : 8)))) continue; const st = WORKED.steps(m, lone), end = st[st.length - 1], used = s => 2 * s.bonds.reduce((a, b) => a + b, 0) + s.atoms.reduce((a, x) => a + 2 * x.lp + x.rad, 0); n += st.length;

@@ -1,4 +1,4 @@
-for(const f of ['data','chem','big','cards','atoms']) require(__dirname + '/../js/'+f+'.js');
+for(const f of [...require('./files.js')]) require(__dirname + '/../js/'+f+'.js');
 let bad=0; const fail=(...a)=>{bad++;console.log('FAIL',...a)}, seen=new Set(), out=[];
 for(const l of DATA.LEVELS.filter(l=>l.kind))for(const k of [...l.pool,l.boss]){ if(!CARDS.has(k)){fail('no card',k);continue} const it=CARDS.get(k); if(/undefined/.test(JSON.stringify(it)))fail('undef',k);
   for(let t=0;t<40;t++){const c=it.make(); if(!c.phases)c.phases=[]; const s=JSON.stringify(c,(q,v)=>v instanceof Set?[...v]:v); if(/undefined|NaN(?!O)/.test(s))fail(k,s.match(/.{60}(undefined|NaN(?!O)).{40}/)[0]);

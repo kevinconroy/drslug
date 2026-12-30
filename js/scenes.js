@@ -119,7 +119,7 @@
 
   /* ---------- put them in order ---------- */
   const seats = A => { const z = area(A), n = A.card.items.length, w = Math.min(z.w / n, 110); return A.card.items.map((it, i) => ({ it, x: z.x + (i - (n - 1) / 2) * w, y: z.y + 2, w })); };
-  const NAMEOF = it => it.bond ? it.k : it.q !== undefined && EL[it.el] && it.k[0] === it.el[0] ? ionT(it.k) : it.k, ionT = root.ATOMS.ionT;
+  const NAMEOF = it => it.t ? it.t : it.bond ? it.k : it.q !== undefined && EL[it.el] && it.k[0] === it.el[0] ? ionT(it.k) : it.k, ionT = root.ATOMS.ionT;
   T.rank = { deck(p, A) { head(A, p); this.n(A); }, n(A) { const o = A.st.order; cnt(A, o.length ? o.map(k => NAMEOF(A.card.items.find(i => i.k === k))).join(', ') : 'Tap one to give it a number. Tap again to take it back.'); },
     tap(pt, p, A) { let b = null; seats(A).forEach(s => { const d = Math.abs(s.x - pt.x); if (Math.abs(s.y - pt.y) < 80 && d < s.w * .6 && (!b || d < b.d)) b = { s, d }; }); if (!b) return; const o = A.st.order, k = b.s.it.k, i = o.indexOf(k); if (i >= 0) { o.splice(i, 1); A.play('unpair'); } else { o.push(k); A.play('order', Math.min(3, o.length)); } A.say(''); this.n(A); },
     check(p, A) { const o = A.st.order, w = A.card.want; if (o.length < w.length) return { soft: 1, msg: 'Give every one a number first.' }; const i = o.findIndex((k, j) => k !== w[j]); if (i < 0) { A.st.shown = 1; return { ok: 1 }; } return { msg: `Number ${i + 1} isn’t ${NAMEOF(A.card.items.find(x => x.k === o[i]))}.`, hint: 1 }; }, fix(A) { A.st.order = A.card.want.slice(); A.st.shown = 1; } };
@@ -202,5 +202,5 @@
     P.forEach(([x, y], i) => { const on = !i || A.pi >= i || (A.pi === i - 1 && A.busy) || A.p === undefined; box(A, x - w / 2, y - h / 2, w, h, 14, on ? '#14191d' : '#0a2f4d', on ? GOLD : '#cde6f6', 3.5); fitTxt(A, on ? c.stops[i][0] : i === 3 ? '? g' : '? mol', x, y - h * .14, 21, w - 14, on ? GOLD : '#cde6f6'); lab(A, plain(c.stops[i][1]), x, y + h * .26, 15); });
     c.over.forEach((t, i) => { if (!(A.pi > i || (A.pi === i && A.busy) || A.p === undefined)) return; const [a, b] = [P[i], P[i + 1]], x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; A.pill(x, i === 1 ? y - 0 : y, t, FOG, INK, 14); }); };
 
-  root.SCENES = { draw: D, task: T, total };
+  root.SCENES = { draw: D, task: T, total, kit: { head, cnt, stepper, wire, slide, box, txt, lab, dot, fitTxt, rich, area, glide, seats, clamp, s_, colors: { FOG, GOLD, DARK, INK, MINT, ROSE } } }; // scenes2.js uses the kit
 })(globalThis);

@@ -1,5 +1,5 @@
 /* Plays thousands of simulated rounds against js/coach.js. Run: node tests/coach.test.js */
-const path = require('path'), assert = require('assert'); for (const f of ['data', 'chem', 'big', 'cards', 'atoms', 'catalog', 'book', 'coach']) require(path.join(process.env.GAME || path.join(__dirname, '..'), 'js', f + '.js'));
+const path = require('path'), assert = require('assert'); for (const f of [...require('./files.js')]) require(path.join(process.env.GAME || path.join(__dirname, '..'), 'js', f + '.js'));
 const { LEVELS } = DATA, diff = k => (k.includes(':') ? CARDS.get(k) : CHEM.get(k)).d, DAY = 864e5; let n = 0;
 // every problem in every level belongs to exactly one idea of that level, and every idea is real
 for (const l of LEVELS) { const I = COACH.of(l.id), mine = I.flatMap(i => i.keys), all = [...new Set([...l.pool, l.boss])]; assert(I.length, l.id + ' has no ideas'); assert.equal(new Set(mine).size, mine.length, l.id + ' lists a problem twice'); for (const k of all) assert(mine.includes(k), `${l.id}: ${k} has no idea`); for (const k of mine) { assert(k.includes(':') ? CARDS.has(k) : DATA.COMPOUNDS[k], `${l.id}: ${k} doesn't exist`); diff(k); } }
