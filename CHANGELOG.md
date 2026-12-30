@@ -11,6 +11,7 @@ Players see a short version of this under **Settings**. Update `js/version.js` a
 - Opening a save's link now takes one tap, or none on a device with no stars. An emailed link can hold a few saves, and they're put together.
 - The service keeps a keyed hash of the address, not the address (`cloud/worker.js`). It sends at most one email a minute and five a day to an address.
 - The code no longer shows on the results.
+- A practice exam like the OpenStax exercises now always has at least one (a), (b), (c) list, if the topics have any. About one in several thousand came out without.
 
 ## 2.11, December 30, 2026
 

@@ -19,6 +19,7 @@
       const printed = [parts.includes('Shapes and orbitals') && pick('final', /^big:(?!cap)/), parts.includes('Molecules together') && (r() < .5 ? pick('final', /^big:cap/) : pick('forces', /^grease:/))].filter(Boolean); shuffle(printed, r).slice(0, n > 5 ? 2 : 1).forEach(x => add(...x));
     }
     const room = n - (mc ? 1 : 0), sets = root.SETS;
+    if (form === 'book' && !turn.slice(0, room).some(l => sets.for(l.id).length)) { const i = turn.findIndex(l => sets.for(l.id).length); if (i > 0) turn.unshift(...turn.splice(i, 1)); } // there's always an (a), (b), (c) list, if any level here has one
     for (let round = 0; out.length < room && round < 8; round++) for (const lv of turn) { if (out.length >= room) break;
       if (form === 'book') { const id = shuffle(sets.for(lv.id).filter(x => !used.has('set:' + x)), r)[0]; if (id) { add('set:' + id, lv.id, ''); continue; } }
       const I = shuffle(C.of(lv.id), r).sort((a, b) => out.filter(q => q.idea === a.id).length - out.filter(q => q.idea === b.id).length); let hit = null;
