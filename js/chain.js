@@ -145,7 +145,7 @@
     if (!j.full) return;
     const m = B.molecule(j.list), k = name(m), hit = g.fits(m), cx = j.list.reduce((s, q) => s + q.x, 0) / j.list.length, ys = j.list.map(q => q.y), up = Math.min(...ys) - d * .78, cy = up > oy - (B.rows + .1) * d ? up : Math.max(...ys) + d * 1.25, word = k ? MOLS[k][1] : sub(hill(m)), fresh = k && A.found(k), sh = shape(m), s = COMPOUNDS[k] && C.get(k).fact;
     lock = 1; T = { list: j.list, t: 0, x: cx, y: cy, after: null }; path = []; sel = null; undo = []; const say = hit ? `${word}. ${sh ? `${sh}. ` : ''}${s || ''}` : `${k ? `That’s ${low(word)}` : `${word}, and every atom is full`}.${fresh ? ' One more for your collection.' : ''} ${!g.like && g.near && g.near(m) ? `Same atoms as ${g.text}, joined in a different order. Try again.` : 'Now for the one in the tube.'}`;
-    if (hit) { const f = Math.max(.3, 1 - .4 * snaps - (helped > 1 ? .4 : 0)); T.goal = 1; A.win(f, cx, cy, word); } else { A.bonus(5 * j.list.length, cx, cy, word); A.play('good', 1); }
+    if (hit) { const f = Math.max(.3, 1 - .4 * snaps - (helped > 1 ? .4 : 0)); T.goal = 1; A.win(f, cx, cy, word); T.next = A.next(); } else { A.bonus(5 * j.list.length, cx, cy, word); A.play('good', 1); }
     if (fresh) A.pop(cx + d * 1.5, cy + 12, 'New!'); A.say(say);
   }
   function go(a, A) { // the swipe reaches an atom
@@ -157,7 +157,7 @@
     if (sel && sel !== a && B.near(sel, a)) { const s = sel; if (bump(s, a, A)) { sel = a; settle(a, A); } return; } sel = sel === a ? null : a; A.play('tap'); a.sv = 4;
   }
   function drop(A) { // the cleared molecule goes, everything falls
-    const still = A.still, g = T.goal && A.next() || A.card.goal, // after a molecule that wasn't the goal, the goal still has to be there
+    const still = A.still, g = T.goal && T.next || A.card.goal, // after a molecule that wasn't the goal, the goal still has to be there
       holes = B.clear(T.list), o = B.deal(holes, g, A.soon()); B.atoms.forEach(a => { a.tx = X(a); a.ty = Y(a); }); rain(o.fresh, still); A.play('drop'); if (o.moved) A.say('No way to build it from there, so the board got a shake.'); glow = null; T = {}; cur = null;
   }
   const arms = e => { const n = hooks(e), at = n === 3 ? [-90, 30, 150] : Array.from({ length: n }, (_, i) => 360 / n * i); // an atom with a line for each bond it makes. No numbers: they read as a count of what's left
@@ -176,7 +176,7 @@
     up(p, ph, A) { const a = path[path.length - 1], n = path.length, moved = undo.moved; path = []; tip = null; if (!a || lock > 0) return; if (n === 1) return tap(a, A); sel = null; settle(a, A); },
     undo(A) { const u = undo.pop(); if (!u || lock > 0) return; B.unlink(...u); sel = null; A.play('unpair'); status(A, A.card.goal); A.say(''); },
     wipe(A) { if (!B.bonds.length || lock > 0) return; B.bonds = []; undo = []; sel = null; A.play('snap'); status(A, A.card.goal); A.say(''); },
-    hint(A) { if (!helped) A.slip(); helped = 2; const g = A.card.goal; B.bonds = []; undo = []; const s = B.solve(g); if (!s) return; const at = s.at.map(([c, r]) => B.cell[c][r]), k = name(s.m); glow = { at, bonds: s.m.bonds.map(b => ({ a: at[b.a], b: at[b.b], o: b.o })) }; status(A, g); A.say(`${g.clue}${g.like && k ? ` ${MOLS[k][1]} works.` : ''} Swipe the dashed lines.`); }, // the answer, drawn in dashes
+    hint(A) { if (lock > 0) return; const g = A.card.goal; if (B.ready(g)) fit(A); if (!helped) A.slip(); helped = 2; B.bonds = []; undo = []; const s = B.solve(g); if (!s) return; const at = s.at.map(([c, r]) => B.cell[c][r]), k = name(s.m); glow = { at, bonds: s.m.bonds.map(b => ({ a: at[b.a], b: at[b.b], o: b.o })) }; status(A, g); A.say(`${g.clue}${g.like && k ? ` ${MOLS[k][1]} works.` : ''} Swipe the dashed lines.`); }, // the answer, drawn in dashes
     key(k, A) { // arrows move, Enter or space picks an atom and shares with the next one
       if (lock > 0) return false; const mv = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k]; if (mv) { cur = cur || { c: Math.floor(B.cols / 2), r: Math.floor(B.rows / 2) - mv[1] }; cur = { c: Math.max(0, Math.min(B.cols - 1, cur.c + mv[0])), r: Math.max(0, Math.min(B.rows - 1, cur.r + mv[1])) }; A.play('tick', 60); return true; }
       if ((k === 'Enter' || k === ' ') && cur) { tap(B.cell[cur.c][cur.r], A); return true; } if (k === 'Escape' && sel) { sel = null; return true; } return false;

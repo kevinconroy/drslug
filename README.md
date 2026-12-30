@@ -16,7 +16,7 @@ It follows [OpenStax Chemistry: Atoms First 2e](https://openstax.org/details/boo
 | Moles and reactions | Count by weighing, Crack the formula, Mix a solution, What kind of reaction, Grams to grams, What runs out first, Smash and build | 6, 7, 9 |
 | The final | Long questions that mix everything | |
 
-**Guided** is a tutor: arrows point from the periodic table to each step, **Hint** works through the answer and says why, and you get three tries. **Exam** has no help and one try, and you type your answers. Dr. Slug races you there for a speed bonus, which never affects your stars. Both pick harder or easier problems to match how you're doing.
+**Guided** is a tutor: a short review of the key points comes before each question, arrows point from the periodic table to each step, **Hint** works through the answer and says why, and you get three tries. **Exam** has no help and one try, and you type your answers. Dr. Slug races you there for a speed bonus, which never affects your stars. Both pick harder or easier problems to match how you're doing.
 
 Each round is a test tube of problems. Get one right and it pops. Miss one and another on the same idea drops in a little later. The tube is clear when every idea is. **Skip** sends a problem to the top of the tube.
 
@@ -30,7 +30,7 @@ There's nothing to build. Open `index.html`, or serve the folder:
 
     python3 -m http.server
 
-It's laid out for a computer and works on phones and tablets too, with a mouse, a keyboard or touch. Tested in Chrome 109 and later. Keyboard shortcuts are listed under **Settings**.
+It's laid out for a computer and works on phones and tablets too, with a mouse or touch. Tested in Chrome 109 and later. Keyboard shortcuts for most steps are listed under **Settings**. Lone pairs and a few board steps still need a mouse or touch.
 
 ## Post an update
 
@@ -71,6 +71,8 @@ The first run takes a few minutes and ends by printing the address. Run it again
     node tests/chem.test.js        # every Lewis structure, shape and angle
     node tests/cards.test.js       # every question has its right answer on offer
     node tests/worked.test.js      # the steps Hint shows, for every molecule
+    node tests/review.test.js      # the review before each question: every idea has one, and it doesn't give away the answer
+    node tests/save.test.js        # saves: merging, damaged saves, two open tabs
     node tests/chain.test.js       # chain mode: names, goals, and that every board has an answer
     python3 tests/atoms.check.py   # recomputes every number with separate constants
     node tests/table.test.js       # the periodic table, and which elements it points out
@@ -88,10 +90,12 @@ The first run takes a few minutes and ends by printing the address. Run it again
 | `js/coach.js` | The ideas in each level, what comes next, and when ideas come back |
 | `js/tutor.js` | The arrows and tags in Guided |
 | `js/worked.js` | The worked answers Hint shows, step by step, with reasons |
+| `js/review.js` | The review before each question in Guided: key points, a picture and a worked example for every idea |
 | `js/chain.js` | Chain mode: the board, its goals and the molecules it can name |
 | `js/scenes.js` | The hands-on steps: orbitals, scales, beakers |
 | `js/book.js` | The questions behind **I just read…**, by chapter and section |
 | `js/slug.js` | Dr. Slug: how he looks, moves and feels |
+| `js/slugart.js` | His artwork, made from `assets/dr-slug.svg` by `tools/make_slug_art.py` |
 | `js/ptable.js` | The periodic table: elements, colors, labels, and options for what to show |
 | `js/board.js` | The blackboard |
 | `js/campus.js` | The redwoods and Monterey Bay, by day and by night |

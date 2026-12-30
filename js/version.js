@@ -1,7 +1,8 @@
 /* What players see under Settings. Add a line at the top of news with each update, and put the GitHub address in repo to show the "Report a mistake" link. */
 globalThis.SLUG_INFO = {
-  version: '2.3.1', date: 'December 29, 2026', repo: 'https://github.com/kevinconroy/drslug',
+  version: '2.4', date: 'December 29, 2026', repo: 'https://github.com/kevinconroy/drslug',
   news: [
+    ['2.4', 'December 29, 2026', ['In Guided, a short review of the key points before each question, with a worked example', 'Counting protons, electrons and valence electrons shows where each number comes from', 'Your stars, misses and finished steps are kept when you leave, skip or reload', 'Exam no longer gives hints by accident, and chain mode’s last goal can be given up', 'Dr. Slug has a new look and a new crawl']],
     ['2.3.1', 'December 29, 2026', ['Two chemistry reviews of every question: clearer reasons, better hints, and fixed sig figs', 'Hints for ranking ions and trend breakers now point the right way']],
     ['2.3', 'December 29, 2026', ['A Hint button in Guided works through the answer and says why', 'Skip a question and it moves to the end, so you can come back to it', 'The board says what the next step is', 'One Submit button, always in the same place', 'Your valence electrons are labeled, and the first structure of each game shows how to assign them', 'NO and other odd counts add up, and the game says which atom gets the single electron']],
     ['2.2.1', 'December 29, 2026', ['Chain mode: the molecule you’re asked for can always be built, even after you clear a different one', 'Build a test opens again']],

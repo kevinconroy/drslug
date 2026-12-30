@@ -151,7 +151,7 @@
     }
     function fit() { // as many tiles as there's room for, after the buttons and the tip
 const big = wide.matches, W = gap.clientWidth, H = gap.clientHeight, side = big ? [...gap.children].filter(c => c.dataset.side).reduce((s, c) => s + (c.offsetWidth ? c.offsetWidth + 18 : 0), 0) : 0, text = huge.matches ? 226 : 192, free = W - side + 22, room = Math.max(1, Math.floor(free / (big ? 56 + text : 62))), shown = Math.min(room, one ? 1 : o.samples.length || 1);
-      if (big && H) { const s = Math.max(46, Math.min(huge.matches ? 118 : 88, H - 30, free / shown - text)); box.style.setProperty('--tile', s + 'px'); box.classList.toggle('tight', H < 112); box.classList.toggle('small', s < 72); }
+      if (big && H) { const s = Math.max(46, Math.min(huge.matches ? 118 : 88, H - Math.max(26, ...[...gap.querySelectorAll('.chips')].map(c => c.offsetHeight + 6)) - 4, free / shown - text)); box.style.setProperty('--tile', s + 'px'); box.classList.toggle('tight', H < 112 || s < 62); box.classList.toggle('small', s < 72); }
       if (big && cells[0].offsetHeight) sizeBoxes(cells[0].offsetWidth, cells[0].offsetHeight);
       const list = one ? [one] : o.samples.slice(0, room), k = list.join() + o.info + wide.matches; if (k === seen) return; seen = k; facts_.innerHTML = list.length ? list.map(s => card(get(s))).join('') : big ? FAMS : '';
     }

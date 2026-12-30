@@ -2,6 +2,24 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.4, December 29, 2026
+
+**Guided teaches before it asks.**
+
+- **Review screens** (`js/review.js`). The first time an idea comes up you see two short screens: the key points with a picture, then a worked example that opens one step at a time. After that it's one quick reminder, or the full review again after a miss. **Review** beside the steps opens it any time, and it's free. **Settings, Review before questions** has every question, new ideas only, or never. Exam has none.
+- **Counting.** Guided says where each number comes from: the corner of the box is the protons, the mass number minus the protons is the neutrons, the column is the valence electrons. Then it shows the multiplying and adding.
+
+**Fixed after two independent bug reviews**, one of the code and one by playing every level and mode.
+
+- *Points and progress.* Leaving after the last problem lost the level's stars. Skip, the back arrow or a reload could erase a miss or lose a finished count. A skipped problem could be traded for another and never come back. In a section quiz, a miss could cost nothing.
+- *Saves.* Two open tabs overwrote each other. A copied save didn't come back after Erase. A damaged or very old save could stop the game from starting.
+- *Building.* On a phone, tapped-in atoms could land under the electron bar. The outer atoms of SF₆ and SeF₆ joined each other instead of the center. The electron step now says to join the atoms first. Turning the phone during a hint changed the size of your drawing.
+- *Exam* showed help it shouldn't: electrons in use, live atom counts and green seesaws while balancing, green percent bars, and the word Ice, Water or Steam. The last goal in chain mode had no way out, so it has **Give up**.
+- *Chain mode.* A slow screen could drop atoms for the wrong goal, and a hint could be lost while a molecule was clearing.
+- *Screens.* Formulas in messages showed their code (`H<sub>2</sub>O`). The Exam periodic table covered its own buttons. Skip stayed gray after more pills dropped in. Enter on a button pressed Submit instead. A chapter near the end of the book opened out of sight.
+
+**Dr. Slug** has new art, a new crawl and a new wave (`js/slug.js`, `js/slugart.js`).
+
 ## 2.3.1, December 29, 2026
 
 Two independent reviewers read every question, answer and explanation. No Lewis structure was wrong. What they found, now fixed:
