@@ -241,7 +241,7 @@
     pos[r0] = [0, 0];
     const go = (i, parent, inc) => { const N = nb(f, i).filter(x => x.i !== parent), deg = N.length + (parent < 0 ? 0 : 1), s = site(f, i);
       let step = 360 / deg; if (deg === 2 && s.sn > 2 && s.sn < 5) step = nb(f, i).every(x => nb(f, x.i).length > 1) ? 150 : s.sn === 3 ? 120 : 110;
-      const start = parent < 0 ? (deg === 1 ? 0 : deg === 2 && step < 180 ? 90 - step / 2 : deg === 3 ? 90 : 0) : inc + 180;
+      const start = parent < 0 ? (deg === 1 ? 0 : deg === 2 && step < 180 ? 270 - step / 2 : deg === 3 ? 90 : 0) : inc + 180;
       const cand = [1, -1].map(sg => N.map((x, k) => start + sg * step * (parent < 0 ? k : k + 1)));
       const cost = L => L.reduce((c, a) => c + pos.reduce((t, q, j) => q && j !== i ? t + 1 / (.05 + Math.hypot(pos[i][0] + Math.cos(a * R) - q[0], pos[i][1] + Math.sin(a * R) - q[1])) : t, 0), 0);
       const A = cost(cand[0]) <= cost(cand[1]) + 1e-9 ? cand[0] : cand[1];

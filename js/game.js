@@ -330,7 +330,9 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
   const tubeW = () => DESK.matches ? ($('panel').hidden ? 84 : 14) / K : 74; // room kept clear on the right: the pills on a phone, the undo buttons on a computer
   const zoneC = () => { const b = bankH(), tw = tubeW(); if (G && G.walk && DESK.matches) { const cw = ($('lesson').offsetWidth + 44) / K; return { x: Z.x + cw + (Z.w - 70 / K - cw) / 2, y: Z.y + 14 + (Z.h - 14 - b) / 2, w: Z.w - 100 / K - cw, h: Z.h - 18 - b }; } // the worked answer sits on the left
     if (DESK.matches && $('panel').hidden) { const side = Math.min(Z.w * .24, 400 / K); return { x: Z.x + (Z.w - tw) / 2, y: Z.y + 14 + (Z.h - 14 - b) / 2, w: Z.w - tw - 2 * side, h: Z.h - 18 - b }; } const top = DESK.matches ? 120 / K : 88; return { x: Z.x + (Z.w - tw) / 2 + 4, y: Z.y + top + (Z.h - top - b) / 2 - 4, w: Z.w - tw, h: Z.h - top - b }; };
-  function scale() { if (!G || !G.m) return; if (G.card) return L; const P = C.flat(G.m.forms[0]), e = Math.max(...P.map(p => Math.abs(p[0])), ...P.map(p => Math.abs(p[1]))) * 2, c = zoneC();
+  /* Where the atoms go when the game draws the answer: the way you'd write it, or nearer the real shape on levels about shape. */
+  const answerAt = f => ['angle', 'shape', 'polar', 'hybrid'].some(has) ? C.flat(f) : MOLFIG.paper(f);
+  function scale() { if (!G || !G.m) return; if (G.card) return L; const P = answerAt(G.m.forms[0]), e = Math.max(...P.map(p => Math.abs(p[0])), ...P.map(p => Math.abs(p[1]))) * 2, c = zoneC();
     const old = L; L = clamp(Math.min(c.w, c.h * 1.15) / (e + 1.3), 36, 96); return old; }
 
   /* ---------- periodic table ---------- */
@@ -485,7 +487,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (miss(r.msg, r.bad)) { after(1700, () => { answer(); say(`Here’s ${G.m.text} drawn correctly.`); const c = mid(); score(0, c.x, c.y); after(2300, advance); }); }
   }
   function answer() { // morph the board into the right drawing
-    const f = G.m.forms[0], P = C.flat(f), c = zoneC(), pool = B.atoms.slice(); G.form = f;
+    const f = G.m.forms[0], P = answerAt(f), c = zoneC(), pool = B.atoms.slice(); G.form = f;
     B.atoms = f.atoms.map((a, i) => { const x = c.x + P[i][0] * L, y = c.y - 20 - P[i][1] * L, k = pool.findIndex(o => o.el === a.el); const o = k >= 0 ? pool.splice(k, 1)[0] : mk(a.el, x, y); return Object.assign(o, { tx: x, ty: y, lp: a.lp, rad: a.rad, fi: i, bad: 0 }); });
     B.bonds = f.bonds.map(b => ({ a: B.atoms[b.a].id, b: B.atoms[b.b].id, o: b.o, pl: 1 })); SFX.play('unpair');
   }
@@ -778,7 +780,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     G.won = true; busy = true; const src = G.card ? G.card.m3 : C.model(m, f); M3 = src ? { ...src, rx: -.35, ry: .5, t: 0 } : null; const flat = src && asWritten(src); ring = null; G.orb = null; const z = zoneC(); burst(z.x, z.y, 40); SFX.play('solve'); IDLE.dance(1, calm()); say('');
     $('acts').classList.add('off'); $('lock').hidden = $('hint').hidden = $('skip').hidden = true; place(false); info(); bank(); if (flat) showKey(flat, 'On paper', 1); else showKey();
     const s = c0 !== undefined && C.site(m.forms[0], c0), bits = [];
-    if (m.centers.length > 1) m.centers.forEach(i => bits.push(`${m.forms[0].atoms[i].el}: ${low(C.site(m.forms[0], i).shape)}`)); else if (s) bits.push(s.shape);
+    if (m.centers.length > 1) m.centers.forEach(i => bits.push(`${m.forms[0].atoms[i].el}: ${low(C.site(m.forms[0], i).shape)}`)); else if (s) bits.push(`3D shape: ${low(s.shape)}`); // the written one shows bonds and pairs, not the shape
     const q = C.angles(m)[0], lay6 = q && LAYOUT[q.site.sn + ',' + q.site.lp], why = !q ? '' : lay6 ? `${EL[m.forms[0].atoms[q.c].el].name}: ${regs(m, q.c)}. ${cap(lay6)}.` : `${EL[m.forms[0].atoms[q.c].el].name}: ${regs(m, q.c)}, so ${q.real === q.ideal ? '' : 'about '}${deg(q.real)}.${q.site.sn === 4 && !q.site.lp ? ' A flat drawing can’t show that, so watch it turn.' : oddAt(q) ? bend(q) : ''}`;
     if (!G.card && !m.q && (has('polar') || has('shape'))) bits.push(C.polar(m) ? 'Polar' : 'Nonpolar'); if (m.res > 1) bits.push('Has resonance');
     const last = !G.queue.length;
@@ -850,7 +852,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (p.t === 'flip') { const nh = i => B.atoms[i].nh || 0, fcs = q => q.atoms.reduce((s, a, i) => s + Math.abs(EL[a.el].v - 2 * a.lp - a.rad - C.sumO(q, i) - nh(i)), 0), alt = other(G.form, nh, fcs); if (alt) { B.bonds.forEach((b, i) => { b.o = alt.bonds[i].o; b.pl = 1; }); B.atoms.forEach((a, i) => a.lp = alt.atoms[i].lp); flipGauge(); } }
   }
   function walkOn() {
-    askBond(null); G.arm = null; arcs = null; say(''); G.walk = { steps: WORKED.steps(G.m, has('lone')), keep: B, i: 0, hot: [] }; busy = true; $('play').classList.add('walking'); put(DESK.matches ? $('zone') : $('deck'), $('lesson')); $('lesson').hidden = false; size(); scale(); G.walk.L = L; const f = G.m.forms[0], P = C.flat(f), c = zoneC(), up_ = DESK.matches ? 0 : 20; B = { atoms: f.atoms.map((a, i) => mk(a.el, c.x + P[i][0] * L, c.y - up_ - P[i][1] * L)), bonds: [] };
+    askBond(null); G.arm = null; arcs = null; say(''); G.walk = { steps: WORKED.steps(G.m, has('lone')), keep: B, i: 0, hot: [] }; busy = true; $('play').classList.add('walking'); put(DESK.matches ? $('zone') : $('deck'), $('lesson')); $('lesson').hidden = false; size(); scale(); G.walk.L = L; const f = G.m.forms[0], P = answerAt(f), c = zoneC(), up_ = DESK.matches ? 0 : 20; B = { atoms: f.atoms.map((a, i) => mk(a.el, c.x + P[i][0] * L, c.y - up_ - P[i][1] * L)), bonds: [] };
     POSE.act('pointer', { stay: true, loops: 2 }); walkTo(0); $('lsF').focus({ preventScroll: true });
   }
   function walkTo(i) {

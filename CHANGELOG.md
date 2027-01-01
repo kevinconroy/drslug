@@ -2,6 +2,17 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.16, December 31, 2026
+
+**Written structures follow OpenStax 4.4 and 4.5.**
+
+- Lone pairs were placed one after another, so two on the same side came out lopsided (water, CO₂, CH₂O, KrF₂). They're now placed together: on the sides of the letter, and even.
+- The layout is the book's. Chains run straight, bonds meet at right angles, NH₃ has its pair on top and an H underneath, and only centers like CO₃²⁻ and BF₃, and C=C, use 120°. Every resonance form keeps its letters in the same places.
+- Formal charges sit beside their own atom, clear of dots, bonds and brackets. In NO₃⁻, two of them used to run together.
+- The same drawing is used on the finish screen, in paper answers, exam pictures, review cards, worked hints and when the game draws the answer. Levels about shape still draw the answer nearer the real shape.
+- The finish screen says "3D shape: bent".
+- `tests/paperform.test.js` reads every drawing: 124 compounds, every resonance form, and the lone pairs on the bigger molecules.
+
 ## 2.15, December 30, 2026
 
 **Suggests what to practice next.**

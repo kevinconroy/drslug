@@ -1,6 +1,6 @@
 // Every idea has a review, it isn't about the question that follows, and its pictures draw.
 const J = process.env.GAME ? process.env.GAME + '/js/' : __dirname + '/../js/';
-for (const f of [...require('./files.js'), 'review']) require(J + f + '.js');
+for (const f of [...require('./files.js'), 'molfig', 'review']) require(J + f + '.js');
 const bad = [], used = new Set(); let n = 0, pics = 0;
 // every pill has two real colors and a name
 Object.values(COACH.ALL).flatMap(i => i.keys).filter(k => k.includes(':')).forEach(k => { const i = CARDS.get(k); if (!i.els || i.els.length < 2 && !/^(size|ie)/.test(k) && !i.els.length || i.els.some(e => !DATA.ELEMENTS[e]) || !i.text || !(i.d > 0)) bad.push([k, 'pill', JSON.stringify(i.els), i.text, i.d]); });
