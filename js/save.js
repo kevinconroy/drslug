@@ -143,7 +143,7 @@
       card({ h: 'Your progress is saved', p: `Your ${stars()} are backed up under ${addr()}. On another phone or computer, use this code:`, shown: true, go: 'Done', other: ['I have a code', () => typed()], alt: ['Change my email', () => ask()] }); $('mlSend').hidden = !canMail(); $('mlSend').textContent = 'Email me a link'; };
     $('mlSend').onclick = async e => { const b = e.currentTarget; b.textContent = 'Sending…'; try { const r = await email(addr(), { mine: true }); b.textContent = r.sent ? 'Sent. Check your email' : 'Couldn’t send it. Try later'; } catch (x) { b.textContent = 'Couldn’t send it. Try later'; } };
     $('mlLink').onclick = e => root.LINKS.send(e.currentTarget, { page: 'save', code }, 'My save in Dr. Slug’s Chemistry');
-    papers(); if (MAILS && addr() && canMail() && !jot('-more') && code) post({ email: addr(), code }).then(r => { if (r.ok) jot('-more', r.more ? '1' : '0'); }).catch(() => {}); // signed in before there were any
+    papers(); if (MAILS && addr() && canMail() && !jot('-more') && code) post({ email: addr(), code }).then(r => { if (r.ok) jot('-more', r.more ? '1' : '0'); if (r.more) document.dispatchEvent(new Event('slug-more')); }).catch(() => {}); // signed in before there were any
     $('mlForm').onsubmit = e => { e.preventDefault(); if (act && !$('mlGo').disabled) act(); }; D.addEventListener('close', () => { if (!mail) mail = jot('-mail', 'no'); });
     $('svMail').onclick = () => { $('opts').close(); mine_(); }; $('mapSave').onclick = () => mine_();
     api.hello = () => { if (MAILS && ok && !mail && !root.document.querySelector('dialog[open]')) ask(); };
