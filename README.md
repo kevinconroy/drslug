@@ -42,15 +42,17 @@ In Guided, an idea you're still learning comes up twice in a round, with other i
 | `slugchemistry.com/#/read/4.4` | The quiz for a section. `#/read/4` is the whole chapter |
 | `slugchemistry.com/#/round/lone/H2O,NH3,CH4` | Exactly these questions |
 | `slugchemistry.com/#/match/ions` | A Match up deck |
-| `slugchemistry.com/#/exam` | Practice exam. Its own copy button links to one exact exam |
+| `slugchemistry.com/#/exam` | Practice exams. `#/exam/m1`, `#/exam/m2` and `#/exam/f` open one, and `#/exam/m1/a?mode=exam` opens version A as an exam |
 
 The game has a copy button for each of these. Questions with numbers in them get `?n=...`, so everyone sees the same numbers.
 
-## Match up and Practice exam
+## Match up and Practice exams
 
 **Match up** is for facts you just have to know: ions, shapes, units, equations and key words, in 29 decks. Tap a word, then what goes with it. There's no timer, and pairs you miss come back. The decks are plain text in `js/facts.js`.
 
-**Practice exam** makes a sheet of 4, 8 or 14 written questions from the topics you pick, in one of two forms. *Like a CHEM 3A final* has an equation sheet, multiple choice, printed structures to mark up and long titled questions. *Like the OpenStax exercises* gives one task and a list from (a) on. Do it on paper or print it, mark it with the answer key, and it shows your score by topic. **Practice what I missed** starts a Guided round on the weak ones.
+**Practice exams** has midterm 1, midterm 2 and the final, three versions of each, in the style of CHEM 3A, with points and a scorecard for every question. The questions are our own. *Guided* teaches the idea behind each question, then checks the steps. *Exam* is the whole paper, then a marked copy. `papers/` has them as PDFs, with answer keys and tutor guides. After any change to the questions or lessons, run `python3 tools/make_papers.py`.
+
+**Build your own** makes a sheet of 4, 8 or 14 written questions from the topics you pick, in one of two forms. *Like a CHEM 3A final* has an equation sheet, multiple choice, printed structures to mark up and long titled questions. *Like the OpenStax exercises* gives one task and a list from (a) on. Do it on paper or print it, mark it with the answer key, and it shows your score by topic. **Practice what I missed** starts a Guided round on the weak ones.
 
 ## Chain mode
 
@@ -123,6 +125,7 @@ The first run takes a few minutes and ends by printing the address. Run it again
     node tests/scenes.test.js      # pictures: every one exists, and no two share a name
     node tests/maths.test.js       # parentheses in every line of math, and nothing else changed
     node tests/sums.test.js        # every printed line of arithmetic gives the answer that's printed
+    node tests/mock.test.js        # the practice midterms and finals: arithmetic, chemistry and marking
     node tests/exam.test.js        # both forms of the practice exam, printed structures and lists
     node tests/paper.test.js       # the exam questions for paper: every one can be made and has a model answer
     node tests/review.test.js      # the review before each question: every idea has one, and it doesn't give away the answer
@@ -151,7 +154,11 @@ The first run takes a few minutes and ends by printing the address. Run it again
 | `js/pack.js`, `js/ch08.js`, `js/ch10.js`, `js/ch12.js`, `js/ch13.js`, `js/ch16.js`, `js/ch18.js`, `js/ch20.js` | Chapters 8 and up. A pack holds a chapter's levels, cards, questions and reviews |
 | `js/scenes2.js`, `js/scenes3.js`, `js/scenes4.js`, `js/scenes5.js` | The pictures and hands-on steps for those chapters |
 | `js/facts.js`, `js/match.js` | Match up: the decks, and the game |
-| `js/exam.js` | Practice exam: the sheet, the answer key and the score |
+| `js/mockq.js`, `js/mocks.js` | Practice midterms and finals: the questions with their scorecards, and what goes in each version |
+| `js/mockmark.js`, `js/mockteach.js` | Marking them line by line, and the lesson behind each kind of question |
+| `js/mock.js`, `js/mockdraw.js`, `js/mockprint.js` | Their screens, drawings and printed pages |
+| `papers/`, `tools/make_papers.py` | The PDFs, and what makes them |
+| `js/exam.js` | The sheet you build yourself, its answer key and the score |
 | `js/sets.js` | OpenStax-style lists for the practice exam |
 | `js/given.js`, `js/molfig.js` | Questions on a printed structure, and the structures |
 | `js/maths.js` | Parentheses in every line of math |

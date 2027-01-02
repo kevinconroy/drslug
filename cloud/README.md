@@ -25,6 +25,12 @@ To add someone: in the dashboard, **Email Service, Email Routing, Destination ad
 
 It needs the binding `EMAIL` (type: send email) and the variables `EMAILS`, `FROM` (the sender, at a domain set up under Email Sending) and `HOME` (the game's address, with a slash on the end). Without them everything else works, and everyone uses a code.
 
+## Private papers
+
+A practice exam can have a version that only some accounts can open. It's kept in the table `papers`, one row for each exam (`m1`, `m2` or `f`), with the same JSON that `js/mocks.js` uses for a version. It's never in this project, because that's public.
+
+The variable `PAPERS` in the dashboard lists the addresses that can open them. They have to be in `EMAILS` too. Typing the address isn't enough: the link we email to it carries a pass, and the game sends that pass to get the papers. To take access away, delete the rows from `passes`, and take the address out of `PAPERS`.
+
 ## Set up another one
 
 1. Run `npx wrangler login`, then `npx wrangler d1 create dr-slug-saves`.

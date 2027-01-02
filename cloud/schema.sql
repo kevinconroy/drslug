@@ -6,3 +6,6 @@ CREATE TABLE IF NOT EXISTS keys (id INTEGER PRIMARY KEY, k TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS emails (mail TEXT NOT NULL, code TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (mail, code)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS sent (mail TEXT NOT NULL, who TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS sent_at ON sent (at);
+-- Papers only some accounts can open. A pass comes in an emailed link, and only a keyed hash of it is kept
+CREATE TABLE IF NOT EXISTS papers (id TEXT PRIMARY KEY, body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS passes (pass TEXT PRIMARY KEY, mail TEXT NOT NULL, at INTEGER NOT NULL);

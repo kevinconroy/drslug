@@ -2,6 +2,22 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.17, January 1, 2027
+
+**Practice midterms and finals.**
+
+- Midterm 1 (17 questions, 94 points), midterm 2 (19, 84) and the final (27, 124), three versions of each. The questions are our own, in the style of CHEM 3A, with points and a scorecard for each one.
+- **Exam** is the whole paper with no help. Structures are drawn on screen: tap a bond, an atom or an arrow. Then you get the paper back marked, with the scorecard line behind every lost point. Work on paper counts: change a score by hand if a grader would.
+- **Guided** teaches the idea behind each question first, with a worked example, then checks each step and explains it.
+- 55 lessons, one for each kind of question: the idea, the steps, a worked example, the usual mistake and quick questions. "Your plan" puts the ones that cost the most points on top, and drills them.
+- "Know by heart" has the tables to learn for each exam, and opens the matching Match up decks.
+- `papers/` has every exam as a PDF with room to work, an answer key with the scorecards, and a tutor guide for each exam. `tools/make_papers.py` makes them from the same questions.
+- `js/mockmark.js` marks line by line from the scorecard: wrong units, rounding, a missing lone pair, or a mistake that follows from your own earlier answer. Numbers are checked with every sensible molar mass and rounding.
+- Checked by two outside readers. One answered every question without seeing the key. The other flipped a coin to answer right or wrong, and said what each answer should score.
+- The save service can hold extra versions for chosen accounts (`PAPERS`).
+- "Practice exam" on the first page is now "Practice exams". The sheet you build yourself is under "Build your own".
+- `tests/mock.test.js` builds every exam, checks the arithmetic and the chemistry, and marks right and wrong answers of every kind.
+
 ## 2.16, December 31, 2026
 
 **Written structures follow OpenStax 4.4 and 4.5.**
@@ -80,7 +96,7 @@ Players see a short version of this under **Settings**. Update `js/version.js` a
 
 ## 2.9, December 30, 2026
 
-**Questions that look like her exams, and a second reader for every answer.**
+**Questions set out like a CHEM 3A exam, and a second reader for every answer.**
 
 - **Practice exam** has two forms. *Like a CHEM 3A final* follows a real UCSC final: a sheet of equations and constants, multiple choice you answer with a letter, a printed structure to mark up (lone pairs, hydrogen-bonding hydrogens, orbitals in the sigma and pi bonds), and long questions with titles. *Like the OpenStax exercises* gives one task and then (a), (b), (c) and so on, in 31 kinds (`js/sets.js`). New files: `js/molfig.js` draws black-on-white structures, `js/given.js` asks about them.
 - **Parentheses.** `js/maths.js` adds them wherever two operations share a line, such as `(0.75 × 0.08206 × 295) ÷ 10.0`. It adds nothing else, and `tests/maths.test.js` checks that on 250,000 lines.

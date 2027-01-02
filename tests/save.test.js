@@ -12,6 +12,7 @@ ok('a saved test always has a length', S.clean({ stars: {}, test: { levels: ['lo
 // merging keeps the best of both, and the round in progress
 const m = S.merge({ stars: { first: [3, 0, 0] }, best: { first: 10 }, at: 1, run }, { stars: { first: [1, 2, 0], lone: [1, 0, 0] }, best: { first: 20 }, at: 2 });
 ok('best stars', m.stars.first.join() === '3,2,0' && m.stars.lone[0] === 1); ok('best score', m.best.first === 20); ok('the round survives a newer save', !!m.run);
+{ const A = { stars: {}, at: 5, mocks: { 'm1a.exam': { at: 5, n: 1, a: { 1: 0 } }, 'f t.exam': { at: 1, a: {} } }, mockKnow: { en: { r: .5, n: 2, at: 5 } }, mockLog: [{ id: 'm1', at: 5, got: 50, of: 94 }] }, B = { stars: {}, at: 9, mocks: { 'm1a.exam': { at: 9, n: 1, a: { 1: 2 } }, 'm2b.guided': { at: 2, n: 1, a: {} } }, mockKnow: { en: { r: 1, n: 3, at: 9 } }, mockLog: [{ id: 'm2', at: 9, got: 60, of: 84 }] }, both = S.merge(A, B); ok('practice exams: the newer paper, every exam, every score', both.mocks['m1a.exam'].a[1] === 2 && both.mocks['m2b.guided'] && both.mockKnow.en.r === 1 && both.mockLog.length === 2); ok('and in the other order', S.merge(B, A).mocks['m1a.exam'].a[1] === 2); }
 ok('an erase beats an older save', !S.merge({ stars: {}, wiped: 5, at: 5 }, { stars: { first: [3, 0, 0] }, at: 2 }).stars.first);
 // two tabs
 const A = tab(), a = A.load(), B = tab(), b = B.load(); b.stars = { first: [3, 0, 0] }; B.write(); a.sound = false; A.write();
