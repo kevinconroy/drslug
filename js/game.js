@@ -1164,7 +1164,7 @@ $('book').innerHTML = BOOK.map(c => { const l = secs(c.n), got = l.filter(s => b
     if (P === 'round') return linked(o.list, o, lv);
     if (P === 'level') { sheet(lv, o.mode); if (o.lost) $('shT').insertAdjacentHTML('afterend', '<p>The question in that link isn’t in the game now, so here’s its level.</p>'); return; }
     if (P === 'read') return o.sec ? readSheet(o.sec.includes('.') ? SECTIONS.find(s => s.n === o.sec) : +o.sec, o.mode) : readList();
-    if (P === 'match') { $('match').classList.toggle('still', calm()); return MATCH.open(o.deck ? { deck: o.deck } : {}); } if (P === 'exam') return EXAM.open(o.list || o.mock ? o : null);
+    if (P === 'match') { $('match').classList.toggle('still', calm()); return MATCH.open(o.deck ? { deck: o.deck } : {}); } if (P === 'exam') return EXAM.open(o.list || o.mock || o.own ? o : null);
     if (P === 'lewis') return lewis(); if (P === 'chain') return sheet(CHAIN.LEVEL); if (P === 'test') return sheet(null); if (P === 'save') { LINKS.show(null); if (o.key) { const same = SAVE.mine(o.code); SAVE.unlock(o.key).then(ok => { if (same && ok && !document.querySelector('dialog[open]')) EXAM.open(); }); if (same) return; } $('mapOpts').onclick(); return SAVE.link(o.code) || ($('opts').close(), lost('Saves aren’t backed up online yet, so there’s nothing to open.')); } lost();
   }
 

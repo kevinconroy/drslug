@@ -7,6 +7,8 @@
      #/read/4.4   #/read/4        the quiz for a section, or for a chapter
      #/exam   #/exam/final/...    the practice exams, or one exact exam
      #/exam/m1   #/exam/m1/a?mode=exam   midterm 1, or version A of it (m1, m2 or f, then a, b or c)
+     #/exam/m1/know   /lessons   /plan   /lesson/lewis     what to know by heart, the lessons, and one lesson
+     #/exam/own                   the sheet you build yourself
      #/match   #/match/ions       Match up, or one deck
      #/lewis  #/chain  #/test     the other ways to play
      #/save/K7QF-29TM-XWBA        pick up a save that's backed up online. An emailed link can have a few, with + between them
@@ -31,22 +33,22 @@
     if (page === 'question' || page === 'q') { const q = question(a); return q ? { page: 'question', q, n, mode } : LOST; }
     if (page === 'read') { if (!a) return { page: 'read' }; const sec = section(a.replace(/^ch(apter)?-?/, '')), q = b && question(b); return sec ? { page: 'read', sec, mode, ...(q ? { q, n } : {}) } : LOST; }
     if (page === 'round') { const L = level(a), list = (b || '').split(',').slice(0, MOST).map(x => into(x, L && L.id)).filter(x => x && !/^(mc$|set:)/.test(x.key)); return list.length ? { page: 'round', lv: L ? L.id : '', list, mode } : LOST; }
-    if (page === 'exam') { if (!a) return { page: 'exam' }; if (/^(m1|m2|f)$/.test(a)) return { page: 'exam', mock: a, ...(/^[abc]$/.test(b || '') ? { form: b, mode: mode || 'guided' } : {}) }; const list = (b || '').split(',').slice(0, MOST).map(x => into(x)).filter(x => x && x.lv); return list.length ? { page: 'exam', form: a === 'book' ? 'book' : 'final', list } : { page: 'exam' }; }
+    if (page === 'exam') { if (!a) return { page: 'exam' }; if (a === 'own') return { page: 'exam', own: 1 }; if (/^(m1|m2|f)$/.test(a)) return { page: 'exam', mock: a, ...(/^[abc]$/.test(b || '') ? { form: b, mode: mode || 'guided' } : /^(know|lessons|plan)$/.test(b || '') ? { view: b } : b === 'lesson' && /^[a-z0-9]{1,12}$/.test(c || '') ? { view: b, t: c } : {}) }; const list = (b || '').split(',').slice(0, MOST).map(x => into(x)).filter(x => x && x.lv); return list.length ? { page: 'exam', form: a === 'book' ? 'book' : 'final', list } : { page: 'exam' }; }
     if (page === 'match') { const d = a && now('deck', a); return { page: 'match', ...(d && root.FACTS.some(x => x.id === d) ? { deck: d } : {}) }; }
     if (page === 'save') { const key = /^[2-9A-HJ-NP-Z]{24}$/.test(b || '') ? { key: b } : {}, L = (a || '').split('+').map(c => c.toUpperCase().replace(/[^0-9A-Z]/g, '')).filter(c => /^[2-9A-HJ-NP-Z]{12}$/.test(c)); return L.length ? { page: 'save', code: L.slice(0, 5).join('+'), ...key } : LOST; }
     return ['lewis', 'chain', 'test'].includes(page) ? { page } : LOST;
   }
   function write(o) {
-    if (!o) return ''; const Q = [o.mode === 'exam' ? 'mode=exam' : '', o.q && o.n ? 'n=' + n36(o.n) : ''].filter(Boolean).join('&'), p = [o.page, ...({ level: [o.lv, o.q && slug(o.q)], question: [slug(o.q || '')], read: [o.sec, o.q && slug(o.q)], round: [o.lv || 'mix', (o.list || []).map(x => out({ ...x, lv: x.lv === o.lv ? '' : x.lv })).join(',')], exam: o.list ? [o.form, o.list.map(out).join(',')] : o.mock ? [o.mock, o.form] : [], match: [o.deck], save: [(o.code || '').split('+').map(c => c.replace(/(.{4})(?=.)/g, '$1-')).join('+')] }[o.page] || [])].filter(Boolean).join('/'); return `/${p}${Q ? '?' + Q : ''}`;
+    if (!o) return ''; const Q = [o.mode === 'exam' ? 'mode=exam' : '', o.q && o.n ? 'n=' + n36(o.n) : ''].filter(Boolean).join('&'), p = [o.page, ...({ level: [o.lv, o.q && slug(o.q)], question: [slug(o.q || '')], read: [o.sec, o.q && slug(o.q)], round: [o.lv || 'mix', (o.list || []).map(x => out({ ...x, lv: x.lv === o.lv ? '' : x.lv })).join(',')], exam: o.list ? [o.form, o.list.map(out).join(',')] : o.mock ? [o.mock, o.form || o.view, o.t] : o.own ? ['own'] : [], match: [o.deck], save: [(o.code || '').split('+').map(c => c.replace(/(.{4})(?=.)/g, '$1-')).join('+')] }[o.page] || [])].filter(Boolean).join('/'); return `/${p}${Q ? '?' + Q : ''}`;
   }
 
   /* ---------- the address bar ---------- */
-  let cur = '', deep = false, L = null; // deep: the first page sits under this one, so Back goes there and not off the site
+  let cur = '', deep = false, nav = false, L = null; // deep: the first page sits under this one, so Back goes there and not off the site
   const clean = () => root.location.pathname + root.location.search, title = document_ => { if (root.document) root.document.title = document_ ? `${document_}: Dr. Slug’s Chemistry` : 'Dr. Slug’s Chemistry'; };
   function show(o, name) { // put this place in the address bar
-    const h = write(o); title(name); if (h === cur) return; const down = !cur && h; cur = h; try { if (down && !deep) { root.history.pushState({ deep: 1 }, '', '#' + h); deep = true; } else root.history.replaceState(deep ? { deep: 1 } : null, '', h ? '#' + h : clean()); } catch (e) {} } // some browsers and embedded pages don't allow this. The game works the same without it
+    const h = write(o); title(name); if (h === cur) return; const down = !cur && h, turn = !nav && /^\/exam/.test(cur) && /^\/exam/.test(h); cur = h; try { if (turn) root.history.pushState(deep ? { deep: 1 } : null, '', '#' + h); /* the exams are pages, so Back goes to the one before */ else if (down && !deep) { root.history.pushState({ deep: 1 }, '', '#' + h); deep = true; } else root.history.replaceState(deep ? { deep: 1 } : null, '', h ? '#' + h : clean()); } catch (e) {} } // some browsers and embedded pages don't allow this. The game works the same without it
   function start(open) { // open(place): go there. Called once now if the page was opened from a link, then on Back, Forward and new links
-    L = open; const go = () => { const h = root.location.hash.replace(/^#/, ''); if (h === cur) return; cur = h && h[0] !== '/' ? '/' + h : h; L(read(h)); }; root.addEventListener('popstate', e => { deep = !!(e.state && e.state.deep); go(); }); root.addEventListener('hashchange', go); try { deep = !!(root.history.state && root.history.state.deep); } catch (e) {} go();
+    L = open; const go = () => { const h = root.location.hash.replace(/^#/, ''); if (h === cur) return; cur = h && h[0] !== '/' ? '/' + h : h; nav = true; try { L(read(h)); } finally { nav = false; } }; root.addEventListener('popstate', e => { deep = !!(e.state && e.state.deep); go(); }); root.addEventListener('hashchange', go); try { deep = !!(root.history.state && root.history.state.deep); } catch (e) {} go();
   }
   const home = () => /(^|\.)slugchemistry\.com$|^localhost$|^127\.|\.github\.io$/.test(root.location.hostname) ? root.location.origin + root.location.pathname : (root.SLUG_INFO || {}).site || 'https://slugchemistry.com/', url = o => home() + '#' + write(o); // a copy of the game shown somewhere else still gives links to the real one
   /* Send a link: the phone's own share sheet, or a copy on a computer. b is the button, which says what happened. */

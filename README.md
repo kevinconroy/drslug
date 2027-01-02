@@ -42,7 +42,7 @@ In Guided, an idea you're still learning comes up twice in a round, with other i
 | `slugchemistry.com/#/read/4.4` | The quiz for a section. `#/read/4` is the whole chapter |
 | `slugchemistry.com/#/round/lone/H2O,NH3,CH4` | Exactly these questions |
 | `slugchemistry.com/#/match/ions` | A Match up deck |
-| `slugchemistry.com/#/exam` | Practice exams. `#/exam/m1`, `#/exam/m2` and `#/exam/f` open one, and `#/exam/m1/a?mode=exam` opens version A as an exam |
+| `slugchemistry.com/#/exam` | Practice exams. `#/exam/m1`, `#/exam/m2` and `#/exam/f` open one, and `#/exam/m1/a?mode=exam` opens version A as an exam. Add `/know`, `/lessons` or `/lesson/lewis` to an exam for what to know by heart, its lessons, or one lesson |
 
 The game has a copy button for each of these. Questions with numbers in them get `?n=...`, so everyone sees the same numbers.
 

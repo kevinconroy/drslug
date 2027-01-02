@@ -2,6 +2,14 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.18, January 1, 2027
+
+**Exams are full pages.**
+
+- The practice exams, lessons and "Build your own" fill the screen. The title, the way back and Home stay at the top, and the buttons stay at the bottom. On a wide screen, the exams and their versions sit side by side.
+- Each page has its own address, so Back goes to the page before, as on any website. `#/exam/m1/know`, `/lessons`, `/plan`, `/lesson/lewis` and `#/exam/own` are new.
+- Escape no longer shuts an exam.
+
 ## 2.17, January 1, 2027
 
 **Practice midterms and finals.**

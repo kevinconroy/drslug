@@ -1,7 +1,8 @@
 /* What players see under Settings. Add a line at the top of news with each update, and put the GitHub address in repo to show the "Report a mistake" link. */
 globalThis.SLUG_INFO = {
-  version: '2.17', date: 'January 1, 2027', repo: 'https://github.com/kevinconroy/drslug', site: 'https://slugchemistry.com/',
+  version: '2.18', date: 'January 1, 2027', repo: 'https://github.com/kevinconroy/drslug', site: 'https://slugchemistry.com/',
   news: [
+    ['2.18', 'January 1, 2027', ['Exams fill the whole page, with the buttons always at the bottom', 'Back goes to the page you were on, and every lesson has its own link']],
     ['2.17', 'January 1, 2027', ['Practice midterms and finals: three versions of midterm 1, midterm 2 and the final, set out and marked like a CHEM 3A exam', 'Guided teaches the idea behind every question, then checks your steps. Exam gives you the whole paper, then marks it with a scorecard', 'Your plan shows which topics cost you the most points, and drills them', 'Every exam prints as a PDF with room to work, an answer key and a tutor guide']],
     ['2.16', 'December 31, 2026', ['Structures on paper are written the way your textbook writes them. Water is H–O–H with a pair above and a pair below, and ammonia has its pair on top', 'Formal charges sit beside the right atom', 'The finish screen gives the 3D shape by name, since the written structure shows bonds and pairs, not the shape']],
     ['2.15', 'December 30, 2026', ['The first page suggests your next step for every kind of practice, from how your last rounds went, and says why', 'It adjusts to you. Get things right the first time and it moves on faster, to longer rounds and Exam. After a hard round it goes over the same thing, or steps back to what it builds on', 'Come back after a break and a quick review is first', 'Build a test can pick your shakiest topics']],
