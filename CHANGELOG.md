@@ -2,6 +2,18 @@
 
 Players see a short version of this under **Settings**. Update `js/version.js` at the same time.
 
+## 2.19, January 2, 2027
+
+**Bond angles in 3D, and a tutorial on VSEPR.**
+
+- The bond angle step is a ball-and-stick model in 3D. Drag beside it to turn it. Drag a ringed atom, or move the slider, to change the angle. "Flat" turns the two bonds to face you, so what you see is the real angle.
+- Arrows and two bars show the pushes: the two bonds push each other apart, and everything else pushes them together. They're equal only at the stable angle. Guided shows them from the start, and Exam shows them after you answer.
+- The magnets and glowing spots are gone. The angle goes exactly where you put it.
+- The rules under the slider run from small to big, like the slider, with a line from each one to its spot. Tap a rule to try it.
+- `js/push.js` works out the pushes: each region is a point on a ball, and points push apart with 1/distance². One rule, that a lone pair pushes 1.25 times as hard as a bond, gives 109.5° for CH₄, 106.7° for NH₃ (measured: 107°) and 104.4° for H₂O (measured: 104.5°). For other molecules, the pushes are scaled to balance at the measured angle.
+- Molecule shapes (`js/vsepr.js`, `#/vsepr`): 14 short steps on VSEPR with the same model. Push it out of shape, let go, and watch it settle. It has four quick checks, and a page where you can try every shape from 2 to 6 regions. Review cards and exam lessons about shapes open it too.
+- Fixed: since 2.17, a style meant for the exams put pale ovals over the symbols in the periodic table. `tests/styles.test.js` now checks for that.
+
 ## 2.18, January 1, 2027
 
 **Exams are full pages.**

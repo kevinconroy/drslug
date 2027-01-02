@@ -42,6 +42,7 @@ In Guided, an idea you're still learning comes up twice in a round, with other i
 | `slugchemistry.com/#/read/4.4` | The quiz for a section. `#/read/4` is the whole chapter |
 | `slugchemistry.com/#/round/lone/H2O,NH3,CH4` | Exactly these questions |
 | `slugchemistry.com/#/match/ions` | A Match up deck |
+| `slugchemistry.com/#/vsepr` | The VSEPR tutorial. `#/vsepr/5` opens one step |
 | `slugchemistry.com/#/exam` | Practice exams. `#/exam/m1`, `#/exam/m2` and `#/exam/f` open one, and `#/exam/m1/a?mode=exam` opens version A as an exam. Add `/know`, `/lessons` or `/lesson/lewis` to an exam for what to know by heart, its lessons, or one lesson |
 
 The game has a copy button for each of these. Questions with numbers in them get `?n=...`, so everyone sees the same numbers.
@@ -154,6 +155,7 @@ The first run takes a few minutes and ends by printing the address. Run it again
 | `js/pack.js`, `js/ch08.js`, `js/ch10.js`, `js/ch12.js`, `js/ch13.js`, `js/ch16.js`, `js/ch18.js`, `js/ch20.js` | Chapters 8 and up. A pack holds a chapter's levels, cards, questions and reviews |
 | `js/scenes2.js`, `js/scenes3.js`, `js/scenes4.js`, `js/scenes5.js` | The pictures and hands-on steps for those chapters |
 | `js/facts.js`, `js/match.js` | Match up: the decks, and the game |
+| `js/push.js`, `js/vsepr.js` | How hard electrons push each other, the 3D model for bond angles, and the VSEPR tutorial |
 | `js/mockq.js`, `js/mocks.js` | Practice midterms and finals: the questions with their scorecards, and what goes in each version |
 | `js/mockmark.js`, `js/mockteach.js` | Marking them line by line, and the lesson behind each kind of question |
 | `js/mock.js`, `js/mockdraw.js`, `js/mockprint.js` | Their screens, drawings and printed pages |
